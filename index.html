@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!--
+  DRUMPF TOWER — index.html
+  All screens live here and are shown/hidden by js/ui.js.
+  Scripts are plain <script> tags (no build step). Load order matters.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drumpf Tower</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- TITLE -->
+  <section id="screen-intro" class="screen">
+    <h1 class="title">Drumpf Tower</h1>
+    <div class="art-frame">
+      <img id="intro-art" src="img/title.jpg" width="1672" height="941"
+           alt="A gothic tower on a misty cliff in a thunderstorm, with lightning, bats and a full moon">
+      <!-- Speaker icon: waves while the wind plays, a cross while it's silent. -->
+      <button id="btn-sound" aria-label="Play wind (M)" title="Play wind (M)">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <path fill="currentColor" d="M3 9h4l6-5v16l-6-5H3z"/>
+          <g class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M16 9a4.5 4.5 0 0 1 0 6"/><path d="M18.500 6a8.500 8.500 0 0 1 0 12"/>
+          </g>
+          <path class="cross" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/>
+        </svg>
+      </button>
+    </div>
+    <p class="subtitle">&hellip;Once was a lich so consumed by his own narcissism and megalomania that
+      his body shriveled and bloated so hideously that he was trapped in his own sad domain. There he festers still,
+      ringed by sycophantic monsters who applaud his every wheeze in a deadly maze known as Drumpf&nbsp;Tower. Yet his corruption spills out upon the landscape.
+      Only an able-bodied adventurer can destroy this monstrosity and restore our lands&hellip;</p>
+    <div class="title-actions">
+      <button id="btn-begin" class="btn">Dare you enter?</button>
+      <div class="saved-row load-game hidden">
+        <button id="btn-load">Continue saved game</button>
+        <button id="btn-delete-save" aria-label="Delete saved game" title="Delete saved game">&#10005;</button>
+      </div>
+    </div>
+    <!-- Creator credit, pinned to the browser window. The year is set by main.js. -->
+    <footer class="credit">
+      <a class="credit-link" href="https://randalseanharrison.com" target="_blank" rel="noopener" title="randalseanharrison.com (opens in a new tab)">
+        <img src="img/portrait.jpg" width="45" height="45" alt="Portrait of the creator: visit randalseanharrison.com">
+      </a>
+      <span>Copyright <span id="copyright-year">2026</span></span>
+    </footer>
+  </section>
+
+  <!-- CHARACTER CREATION -->
+  <section id="screen-create" class="screen hidden">
+    <canvas id="create-portrait" class="portrait" width="128" height="128"></canvas>
+    <p id="roll-why" class="note"></p>
+    <table id="roll-table"></table>
+    <p id="roll-hp"></p>
+    <p id="roll-ability" class="note"></p>
+    <hr class="rule">
+    <h2 id="create-title">Play a Hero?</h2>
+    <p id="roll-role" class="note"></p>
+    <div class="buttons">
+      <button id="btn-reroll" class="btn">Re-roll [R]</button>
+      <button id="btn-accept" class="btn primary">Accept [Enter]</button>
+      <button id="btn-create-quit" class="btn quit">Quit [Esc]</button>
+    </div>
+  </section>
+
+  <!-- DUNGEON -->
+  <section id="screen-explore" class="screen hidden">
+    <div class="hud-layout">
+      <aside class="sidebar">
+        <h3>Chronicle</h3>
+        <div id="message-log"></div>
+        <p class="note">Move: Arrows / WASD</p>
+      </aside>
+      <div class="map-wrap">
+        <canvas id="map-canvas"></canvas>
+      </div>
+      <aside class="sidebar">
+        <h3 id="hud-name"></h3>
+        <div id="hud-stats"></div>
+        <button id="btn-heal" class="btn small"></button>
+        <div class="panel-actions">
+          <button id="btn-save" class="btn small">Save [V]</button>
+          <button id="btn-quit" class="btn small quit">Quit [Esc]</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ENCOUNTER (split view) -->
+  <section id="screen-combat" class="screen hidden">
+    <h2 id="combat-title">Encounter!</h2>
+    <div class="split">
+      <div class="panel" id="panel-monster">
+        <canvas id="monster-portrait" class="portrait" width="128" height="128"></canvas>
+        <div class="card"></div>
+        <!-- Skull and crossbones: flashes here when the monster dies. -->
+        <div id="death-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 106">
+            <g class="bones">
+              <path d="M14 62 L86 92 M86 62 L14 92"/>
+              <circle cx="12" cy="66.5" r="6"/><circle cx="16" cy="57.5" r="6"/>
+              <circle cx="84" cy="96.5" r="6"/><circle cx="88" cy="87.5" r="6"/>
+              <circle cx="88" cy="66.5" r="6"/><circle cx="84" cy="57.5" r="6"/>
+              <circle cx="16" cy="96.5" r="6"/><circle cx="12" cy="87.5" r="6"/>
+            </g>
+            <path class="skull" d="M50 4 C30 4 19 18 19 35 C19 45 24 52 32 55 V64 Q32 69 37 69 H63 Q68 69 68 64 V55 C76 52 81 45 81 35 C81 18 70 4 50 4 Z"/>
+            <g class="holes">
+              <ellipse cx="37" cy="37" rx="8.5" ry="9"/><ellipse cx="63" cy="37" rx="8.5" ry="9"/>
+              <path d="M50 45 L44.5 55 H55.5 Z"/>
+              <path class="teeth" d="M42 60 V69 M50 60 V69 M58 60 V69"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="panel" id="panel-hero">
+        <canvas id="hero-portrait" class="portrait" width="128" height="128"></canvas>
+        <div class="card"></div>
+      </div>
+    </div>
+    <div id="combat-log"></div>
+    <div class="buttons">
+      <button id="btn-fight" class="btn primary">Fight [F]</button>
+      <button id="btn-ability" class="btn primary"></button>
+      <button id="btn-flee" class="btn">Flee [R]</button>
+      <button id="btn-cast" class="btn">Cast [C]</button>
+      <button id="btn-continue" class="btn primary hidden">Continue [Enter]</button>
+    </div>
+    <div id="spell-bar" class="buttons hidden"></div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section id="screen-dead" class="screen hidden">
+    <h2 class="danger">You have perished</h2>
+    <p id="dead-summary"></p>
+    <div class="buttons">
+      <button id="btn-restart" class="btn primary">New Hero [Enter]</button>
+      <button id="btn-dead-load" class="btn load-game hidden">Load save [L]</button>
+    </div>
+  </section>
+
+  <!-- WANDERING MONK (shop) -->
+  <div id="shop" class="hidden">
+    <div class="modal-box wide">
+      <div class="shop-head">
+        <canvas id="shop-portrait" width="64" height="64"></canvas>
+        <h2>The Wandering Monk</h2>
+      </div>
+      <p id="shop-gold"></p>
+      <div id="shop-wares"></div>
+      <div id="shop-curses"></div>
+      <p id="shop-note" aria-live="polite"></p>
+      <div class="buttons"><button id="shop-leave" class="btn">Leave [Esc]</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL PROMPT (treasure, stairs) -->
+  <div id="modal" class="hidden">
+    <div class="modal-box">
+      <div id="modal-wheel" class="hidden"><i class="pointer"></i><div class="wheel"></div></div>
+      <p id="modal-text"></p>
+      <div id="modal-choices" class="hidden"></div>
+      <div class="buttons">
+        <button id="modal-yes" class="btn primary"></button>
+        <button id="modal-no" class="btn"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/classes.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/treasure.js"></script>
+  <script src="js/combat.js"></script>
+  <script src="js/spells.js"></script>
+  <script src="js/abilities.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

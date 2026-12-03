@@ -1,0 +1,49 @@
+/* DRUMPF TOWER — classes.js
+   Hero classes, and the rule that picks one from a set of rolled stats.
+
+   Each class weighs three stats, always 0.5 / 0.3 / 0.2, so no class gets a
+   head start. The highest weighted score wins; ties are broken at random.
+   The first two stats listed are highlighted on the creation screen.
+
+   To add a class: add an entry here, a sprite in sprites.js, and an ability
+   with the same id in abilities.js. */
+
+const CLASSES = [
+  { id: 'fighter',  name: 'Fighter',  sprite: 'knight',   weights: { str: 0.5, con: 0.3, dex: 0.2 },
+    role: 'A master of weapons who wins by standing firm and hitting hard.',
+    hit: 'Your sword bites',        miss: 'You swing boldly at empty air.' },
+  { id: 'paladin',  name: 'Paladin',  sprite: 'paladin',  weights: { str: 0.5, cha: 0.3, wis: 0.2 },
+    role: 'A holy warrior sworn to smite evil with hammer and conviction.',
+    hit: 'Your hammer rings out',   miss: 'You smite the floor instead.' },
+  { id: 'ranger',   name: 'Ranger',   sprite: 'ranger',   weights: { dex: 0.5, wis: 0.3, con: 0.2 },
+    role: 'A sharp-eyed hunter who strikes swiftly with bow and arrow.',
+    hit: 'Your arrow strikes',      miss: 'Your arrow sails into the dark.' },
+  { id: 'thief',    name: 'Thief',    sprite: 'thief',    weights: { dex: 0.5, int: 0.3, cha: 0.2 },
+    role: 'A nimble rogue who finds more treasure and can dodge the traps that guard it.',
+    hit: 'Your dagger finds a gap', miss: 'You stab a suspicious shadow.' },
+  { id: 'wizard',   name: 'Wizard',   sprite: 'wizard',   weights: { int: 0.5, wis: 0.3, dex: 0.2 },
+    role: 'A scholar of magic whose power comes from study and sharp wits.',
+    hit: 'Your staff cracks down',  miss: 'Your staff whooshes past.' },
+  { id: 'sorcerer', name: 'Sorcerer', sprite: 'sorcerer', weights: { cha: 0.5, con: 0.3, int: 0.2 },
+    role: 'A born spellcaster whose wild magic flows from sheer force of will.',
+    hit: 'Your orb thumps home',    miss: 'Your orb merely glows at it.' },
+  { id: 'cleric',   name: 'Cleric',   sprite: 'cleric',   weights: { wis: 0.5, con: 0.3, str: 0.2 },
+    role: 'A devoted healer who calls down sacred fire on the wicked.',
+    hit: 'Your mace thuds',         miss: 'Your mace swings wide.' }
+];
+
+const Classes = {
+  find(id) { return CLASSES.find(c => c.id === id); },
+
+  score(cls, roll) {
+    return Object.entries(cls.weights).reduce((sum, [stat, w]) => sum + roll[stat].total * w, 0);
+  },
+
+  // Pick the class these rolled stats suit best.
+  choose(roll) {
+    const best = Math.max(...CLASSES.map(c => this.score(c, roll)));
+    return pick(CLASSES.filter(c => this.score(c, roll) > best - 0.001));
+  },
+
+  keyStats(cls) { return Object.keys(cls.weights).slice(0, 2); }
+};

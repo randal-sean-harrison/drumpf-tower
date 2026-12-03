@@ -1,0 +1,308 @@
+/* DRUMPF TOWER — style.css
+   Limited 8-bit palette lives in :root. Change colors here. */
+
+/* Pirata One's zero has a bar through it and reads like an 8, so the zero
+   (and only the zero) is borrowed from Germania One, enlarged to match. */
+@font-face {
+  font-family: "Gothic Zero";
+  src: url(https://fonts.gstatic.com/s/germaniaone/v21/Fh4yPjrqIyv2ucM2qzBjeS3uywhPF6iqeg.woff2) format("woff2");
+  unicode-range: U+0030;
+  size-adjust: 114%;
+  font-display: swap;
+}
+
+:root {
+  --bg: #1a1a1a;
+  --panel: #24222a;
+  --line: #5a5466;
+  --text: #e8e4d8;
+  --dim: #948e9e;
+  --accent: #dd6d3c;        /* the orange in the castle windows on the title art */
+  --gothic: "Gothic Zero", "Pirata One", serif;   /* used on every screen */
+  --red: #d9534f;
+  --green: #7bc67e;
+  --blue: #5b8fd9;
+
+  /* Font sizes: change these to scale all the text. */
+  --font-sm: 11px;
+  --font: 13px;
+  --font-h: 24px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: var(--font)/1.8 "Press Start 2P", monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* centres the active screen vertically... */
+  align-items: center;       /* ...and horizontally */
+  padding: 16px;
+}
+
+canvas { image-rendering: pixelated; display: block; max-width: 100%; }
+
+.screen { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; width: 100%; max-width: 820px; }
+.hidden { display: none !important; }
+
+h2 { color: var(--accent); font-size: var(--font-h); }
+h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
+.note { color: var(--dim); font-size: var(--font-sm); }
+.danger { color: var(--red); }
+/* Character creation uses the gothic font. It runs small, so sizes are larger. */
+#screen-create { --font-sm: 19px; --font: 22px; --font-h: 44px; gap: 10px; font: var(--font)/1.3 var(--gothic); letter-spacing: 2.5px; word-spacing: 3px; }
+#screen-create h2 { font-weight: 400; line-height: 1.15; letter-spacing: 3px; }
+#screen-create .btn { padding: 6px 18px; letter-spacing: inherit; word-spacing: inherit; }  /* buttons don't inherit spacing by default */
+#screen-create .buttons { margin-top: 16px; }
+.rule { width: min(480px, 100%); border: 0; border-top: 3px solid var(--line); margin: 16px 0; }
+#roll-role { max-width: 820px; color: var(--text); }
+#roll-ability { max-width: 820px; }
+#roll-ability strong { color: var(--green); font-weight: normal; }
+
+/* Title */
+/* --art-room is the height kept free for the title, story and button. */
+#screen-intro { gap: 14px; max-width: 1060px; --art-room: 435px; --extra-line: 0px; --save-row: 0px; }
+#screen-intro.has-save { --save-row: 68px; }
+.title { color: var(--accent); font: 400 112px/1.1 var(--gothic); letter-spacing: 3px; text-shadow: 0 4px 0 #000, 0 0 28px rgba(221, 109, 60, .45); animation: title-in 2.4s ease-out both; }
+.subtitle { max-width: 1040px; margin: 28px 0; color: #b9bcc8; font: 22px/1.35 var(--gothic); letter-spacing: 1px; animation: title-in 2.4s 1s ease-out both; }
+/* The height limit leaves room for the title above and the button below. */
+/* The frame sets the picture's size and anchors the speaker icon to it. */
+.art-frame { position: relative; width: min(800px, 100%, (100vh - var(--art-room) - var(--extra-line) - var(--save-row)) * 1.777); }
+#intro-art { display: block; width: 100%; height: auto; border: 1px solid rgba(221, 109, 60, .5); box-shadow: 0 0 44px rgba(0, 0, 0, .9), 0 0 24px rgba(221, 109, 60, .18); }
+@keyframes title-in { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+
+/* Buttons */
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.btn { font: inherit; color: var(--text); background: var(--panel); border: 3px solid var(--line); padding: 10px 14px; cursor: pointer; box-shadow: 3px 3px 0 #000; }
+.btn:hover, .btn:focus-visible { border-color: var(--accent); outline: none; }
+.btn.primary { color: var(--accent); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+.btn.small { font-size: var(--font-sm); padding: 10px; }
+.btn.unaffordable { color: var(--dim); opacity: .6; }
+.btn:disabled { opacity: .4; cursor: default; }
+
+/* Title screen call to action: solid orange. */
+#btn-begin { background: var(--accent); color: #140a06; border-color: var(--accent); font: 28px/1.3 var(--gothic); letter-spacing: 1px; padding: 6px 24px; }
+#btn-begin:hover, #btn-begin:focus-visible { background: #000; color: var(--accent); border-color: #000; }
+
+/* Under it, when there's a save: a plain orange link and a small delete X. */
+.title-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.saved-row { display: flex; align-items: center; padding-left: 44px; margin-top: 28px; }   /* balances the X, so the words sit centred */
+#btn-load, #btn-delete-save { background: none; border: 0; color: var(--accent); cursor: pointer; font: 26px/1.3 var(--gothic); letter-spacing: 1px; }
+#btn-load { padding: 0 14px 0 0; }
+#btn-load:hover { text-decoration: underline; text-underline-offset: 5px; }
+#btn-delete-save { width: 30px; height: 30px; border-radius: 50%; font-size: 18px; line-height: 30px; }
+#btn-delete-save:hover { background: var(--accent); color: #fff; }
+#btn-load:focus-visible, #btn-delete-save:focus-visible { outline: 2px solid var(--accent); }
+
+/* Wind on/off: an orange circle in the picture's bottom right corner. */
+#btn-sound { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #ff7a1a; color: #fff; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .7); opacity: .35; transition: opacity .2s; }
+#btn-sound:hover, #btn-sound:focus-visible { opacity: .75; background: #ff9440; }
+#btn-sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#btn-sound .waves, #btn-sound.on .cross { display: none; }
+#btn-sound.on .waves { display: inline; }
+
+/* Creator credit: round portrait in the window's bottom left corner. */
+.credit { position: fixed; left: 3rem; bottom: 3rem; display: flex; align-items: center; gap: 16px; font: 20px/1.3 var(--gothic); letter-spacing: 1.5px; color: #b9bcc8; }
+.credit img { display: block; width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+/* It's a link: orange ring and arrow badge, and it swells under the mouse. */
+.credit-link { position: relative; display: block; border-radius: 50%; cursor: pointer; transition: transform .2s ease; }
+.credit-link img { box-shadow: 0 0 0 2px var(--accent); transition: box-shadow .2s ease; }
+.credit-link::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 19px; height: 19px; border-radius: 50%; border: 2px solid var(--bg); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 9 9 3M4 3h5v5'/%3E%3C/svg%3E") center / 11px no-repeat; }
+.credit-link:hover, .credit-link:focus-visible { transform: scale(1.25); outline: none; }
+.credit-link:hover img, .credit-link:focus-visible img { box-shadow: 0 0 0 2px var(--accent), 0 0 16px 3px rgba(221, 109, 60, .75); }
+
+/* Tables of stats */
+table { border-collapse: collapse; }
+td { padding: 4px 12px; text-align: left; }
+td.num { text-align: right; color: var(--accent); }
+tr.key td { color: var(--accent); }
+#roll-table td { padding: 0 10px; line-height: 1.25; }
+/* Only the class's two key stats are orange; the rest stay white. */
+#roll-table td.num { color: var(--text); }
+#roll-table tr.key td { color: var(--accent); }
+
+/* The dungeon screen and its yes/no popups use the gothic font, spaced out
+   like character creation. */
+#screen-explore, #modal, #shop { --font-sm: 19px; --font: 23px; font: var(--font)/1.35 var(--gothic); letter-spacing: 2.5px; word-spacing: 3px; }
+#screen-explore h3 { font-weight: 400; font-size: 28px; line-height: 1.2; }
+#screen-explore .btn, #modal .btn, #shop .btn { padding: 6px 12px; letter-spacing: inherit; word-spacing: inherit; }
+#screen-explore #message-log { line-height: 1.35; }
+
+/* Dungeon layout: equal side columns keep the map dead centre. */
+#screen-explore { max-width: 1200px; }
+.hud-layout { display: grid; grid-template-columns: minmax(215px, 260px) max-content minmax(215px, 260px); gap: 16px; align-items: stretch; justify-content: center; }
+.map-wrap { border: 4px solid var(--line); align-self: start; background: #000; }
+.sidebar { background: var(--panel); border: 4px solid var(--line); padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* The map alone sets the row height, so both panels match it exactly. */
+.hud-layout > .sidebar { height: 0; min-height: 100%; overflow-y: auto; }
+#hud-stats table { width: 100%; }
+#screen-explore #btn-heal { padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }   /* stays on one line in a narrow panel */
+/* Save and Quit share a row pinned to the bottom of the hero panel. */
+.panel-actions { margin-top: auto; display: flex; gap: 8px; }
+#screen-explore .panel-actions .btn { flex: 1; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }
+.btn.quit { color: var(--red); }
+#hud-stats td { padding: 0; font-size: var(--font-sm); }
+#message-log { flex: 1 1 0; min-height: 200px; overflow-y: auto; font-size: var(--font-sm); line-height: 1.7; background: var(--bg); padding: 8px; }
+#message-log p { color: var(--dim); }
+#message-log p + p { margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--line); }  /* rule between events */
+#message-log p:first-child { color: var(--text); }
+#message-log p.good, p.good { color: var(--green) !important; }
+#message-log p.bad, p.bad { color: var(--red) !important; }
+
+.lvl { margin-left: 2em; font-size: var(--font-sm); }
+.vitals { margin: 10px 0; }   /* breathing room around HP and Mana */
+.bar { height: 10px; background: #000; border: 2px solid var(--line); }
+.bar span { display: block; height: 100%; transition: width .3s; }
+.bar.hp span { background: var(--red); }
+.bar.mp span { background: var(--blue); }
+
+/* Fights and the death screen: gothic too, set tight enough that a fight
+   still fits a short window. */
+#screen-combat, #screen-dead { --font-sm: 18px; --font: 22px; --font-h: 38px; font: var(--font)/1.3 var(--gothic); letter-spacing: 2.5px; word-spacing: 3px; }
+#screen-combat h2, #screen-dead h2 { font-weight: 400; line-height: 1.15; }
+#screen-combat h3 { font-weight: 400; font-size: 26px; line-height: 1.15; margin: 0; }
+/* Death screen: let each part breathe. */
+#screen-dead h2 { margin-bottom: 20px; }
+#dead-summary { max-width: 600px; line-height: 1.7; }
+#screen-dead .buttons { margin-top: 36px; }
+#screen-combat .btn, #screen-dead .btn { padding: 6px 14px; letter-spacing: inherit; word-spacing: inherit; }
+#screen-combat .panel .card { line-height: 1.15; }
+#screen-combat .vitals { margin: 8px 0; }
+
+/* Encounter split view */
+#screen-combat { max-width: 920px; gap: 12px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.panel { background: var(--panel); border: 4px solid var(--line); padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.panel .card { width: 100%; font-size: var(--font-sm); line-height: 1.7; }
+.panel .card td { padding: 0 4px; }
+.panel .card table { width: 100%; }
+.portrait { background: #000; border: 3px solid var(--line); }
+/* Hit animations: a panel shakes and lights up in its --flash color.
+   .good = you struck the monster, .bad = something struck you. */
+.panel.hit { animation: struck .65s ease-out; }
+.panel.hit.good { --flash: var(--green); --tint: #2f5236; }
+.panel.hit.bad  { --flash: var(--red);   --tint: #572a2e; }
+@keyframes struck {
+  10% { transform: translateX(-9px); }
+  22% { transform: translateX(9px); }
+  34% { transform: translateX(-5px); }
+  46% { transform: translateX(0); }
+  10%, 65% { border-color: var(--flash); background-color: var(--tint); box-shadow: 0 0 34px var(--flash); }
+}
+/* A slain monster: the skull and crossbones pops up over its panel, then fades. */
+#panel-monster { position: relative; }
+#death-mark { position: absolute; left: 50%; top: 50%; width: 200px; max-width: 80%; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -50%); }
+#death-mark svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 0 14px rgba(0, 0, 0, .9)); }
+#death-mark .bones { fill: var(--accent); }
+#death-mark .bones path { stroke: var(--accent); stroke-width: 9; stroke-linecap: round; }
+#death-mark .skull { fill: var(--accent); stroke: #0b0b0f; stroke-width: 3; }
+#death-mark .holes { fill: #0b0b0f; }
+#death-mark .teeth { stroke: #0b0b0f; stroke-width: 2.5; }
+#death-mark.show { animation: death-mark 2.2s ease-out; }
+@keyframes death-mark {
+  0%   { opacity: 0; visibility: visible; transform: translate(-50%, -50%) scale(.4); }
+  12%  { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1.15); }
+  20%  { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+  55%  { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; visibility: visible; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+#combat-log { width: 100%; height: 100px; flex-shrink: 0; overflow-y: auto; background: var(--panel); border: 4px solid var(--line); padding: 8px 10px; text-align: left; font-size: var(--font-sm); }
+
+/* Modal */
+#modal, #shop { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; }
+.modal-box { background: var(--panel); border: 4px solid var(--accent); padding: 24px; max-width: 460px; display: flex; flex-direction: column; gap: 20px; }
+
+/* Level-up choices: two columns of stat buttons. */
+.modal-box.wide { max-width: 720px; width: 100%; gap: 16px; }
+#modal-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#modal .btn.choice { display: flex; flex-direction: column; align-items: center; line-height: 1.3; padding: 6px 8px; }
+.btn.choice small { font-size: var(--font-sm); color: var(--dim); }
+.btn.choice.better small { color: var(--green); }
+.btn.choice.key span { color: var(--accent); }   /* the class's most important stats */
+
+/* Merchant: one row per service: what it is, how much, and the buy button. */
+.shop-head { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.shop-head h2 { font-weight: 400; font-size: 36px; }
+#shop-portrait { background: #000; border: 3px solid var(--line); }
+#shop-wares { display: flex; flex-direction: column; gap: 10px; }
+.shop-ware { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; align-items: center; text-align: left; padding-top: 10px; border-top: 2px solid var(--line); }
+.shop-ware > div:first-child { flex: 1 1 150px; min-width: 0; }   /* name and price take the spare room */
+#shop .shop-ware .buy { flex: 0 0 200px; }
+.shop-ware strong { display: block; font-weight: 400; color: var(--accent); }
+.shop-ware small { display: block; font-size: var(--font-sm); color: var(--dim); }
+.qty { display: flex; gap: 6px; align-items: center; }
+.qty input { width: 76px; font: inherit; text-align: center; color: var(--text); background: #000; border: 3px solid var(--line); padding: 5px 2px; -moz-appearance: textfield; appearance: textfield; }
+.qty input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.qty input:focus { border-color: var(--accent); outline: none; }
+#shop .qty .btn { padding: 6px 10px; }
+#shop-curses { padding-top: 10px; border-top: 2px solid var(--line); }
+#shop-curses strong { font-weight: 400; color: var(--accent); margin-right: 10px; }
+#shop-curses small { font-size: var(--font-sm); color: var(--dim); }
+#shop-curses .buttons { margin-top: 6px; gap: 8px; }
+#shop-curses .btn { font-size: var(--font-sm); }
+#shop-curses .btn:disabled .lost { color: inherit; }
+/* The monk's window is extra wide and only ever scrolls up and down. */
+#shop .modal-box { max-width: 860px; max-height: 97vh; overflow: hidden auto; gap: 10px; padding: 16px 24px; }
+.lost { color: var(--red); }
+.gained { color: var(--green); }
+#shop-note { font-size: var(--font-sm); color: var(--dim); }
+#shop-note.good { color: var(--green); }
+
+/* The thief's wheel of chance: a spinning SVG under a fixed pointer. */
+#modal-wheel { position: relative; width: 220px; height: 220px; margin: 0 auto; }
+#modal-wheel .wheel { width: 100%; height: 100%; border-radius: 50%; border: 5px solid var(--accent); box-shadow: 4px 4px 0 #000; }
+#modal-wheel svg { display: block; width: 100%; height: 100%; }
+#modal-wheel path { stroke: #140a06; stroke-width: 2; }
+#modal-wheel path.good { fill: #3f7d4a; }
+#modal-wheel path.bad { fill: #8f2f35; }
+#modal-wheel text { fill: #fff; font: 32px var(--gothic); text-anchor: middle; dominant-baseline: central; letter-spacing: 0; }
+#modal-wheel circle { fill: var(--accent); stroke: #140a06; stroke-width: 3; }
+#modal-wheel .pointer { position: absolute; left: 50%; top: -10px; z-index: 1; margin-left: -14px; border: 14px solid transparent; border-top: 26px solid #fff; border-bottom: 0; filter: drop-shadow(0 3px 0 #000); }
+#modal-wheel.win .wheel { box-shadow: 0 0 34px 6px var(--green); }
+#modal-wheel.lose .wheel { box-shadow: 0 0 34px 6px var(--red); }
+
+/* Too narrow for three columns: map on top, panels side by side below. */
+@media (max-width: 1125px) {
+  .hud-layout { grid-template-columns: repeat(2, minmax(0, 308px)); }  /* together as wide as the map */
+  .map-wrap { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+  .hud-layout > .sidebar { height: auto; min-height: 0; }
+}
+
+/* Short browser windows: shrink pictures so screens still fit. */
+@media (max-height: 820px) {
+  .title { font-size: 88px; }
+  #screen-intro { --art-room: 405px; }
+  .panel .portrait { width: 96px; }
+  #create-portrait { width: 96px; }
+  .rule { margin: 12px 0; }
+  #combat-log { height: 78px; }
+}
+
+/* Narrower windows wrap the story onto a fifth line. */
+@media (max-width: 1070px) {
+  #screen-intro { --extra-line: 30px; }
+}
+
+@media (max-width: 600px) {
+  :root { --font-sm: 9px; --font: 11px; --font-h: 18px; }
+  #screen-create { --font-sm: 16px; --font: 19px; --font-h: 34px; }
+  #screen-explore, #modal, #shop { --font-sm: 16px; --font: 19px; }
+  .shop-ware { flex-direction: column; text-align: center; }
+  .shop-ware > div:first-child, #shop .shop-ware .buy { flex: none; }
+  #shop .modal-box { gap: 10px; }
+  #modal-choices { grid-template-columns: 1fr; gap: 6px; }
+  .modal-box.wide { padding: 14px; max-height: 94vh; overflow-y: auto; }
+  #screen-combat, #screen-dead { --font-sm: 15px; --font: 18px; --font-h: 30px; }
+  .title { font-size: 54px; }
+  #btn-sound { width: 36px; height: 36px; right: 6px; bottom: 6px; }
+  .credit { position: static; align-self: flex-start; margin: 12px 0 2rem 2rem; }   /* no room to float on phones; with the page padding this is still 3rem */
+  #btn-sound svg { width: 21px; height: 21px; }
+  .subtitle { font-size: 19px; }
+  .split { gap: 8px; }
+  .panel { padding: 8px; }
+}

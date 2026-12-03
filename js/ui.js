@@ -1,0 +1,262 @@
+/* DRUMPF TOWER — ui.js
+   All DOM work (jQuery): screens, HUD, message log, prompts,
+   character-creation table, and combat panels. */
+
+// What each stat does, shown on the level-up choices.
+const STAT_USES = {
+  str: 'weapon damage', int: 'spell power and mana', wis: 'healing and mana',
+  con: '+1 max HP', dex: 'hitting and dodging', cha: 'Holy Smite and Wild Surge'
+};
+
+const UI = {
+  showScreen(name) {
+    state.screen = name;
+    $('.screen').addClass('hidden');
+    $(`#screen-${name}`).removeClass('hidden');
+    if (name === 'intro' || name === 'dead') this.refreshLoadButtons();
+    Sound.update();
+    if (document.activeElement) document.activeElement.blur();  // so Enter can't re-click a hidden button
+  },
+
+  // Only offer to load when there is something to load.
+  refreshLoadButtons() {
+    const saved = Save.exists();
+    $('.load-game').toggleClass('hidden', !saved);
+    $('#screen-intro').toggleClass('has-save', saved);   // leaves room for the extra row
+  },
+
+  /* ---- message log ---- */
+  log(text, kind) {
+    state.log.push({ text, kind });
+    if (state.log.length > 60) state.log.shift();
+    this.renderLog();
+  },
+
+  renderLog() {
+    const $log = $('#message-log').empty();
+    // Newest first: prepending in order leaves the latest entry on top.
+    state.log.forEach(e => $('<p>').addClass(e.kind || '').text(e.text).prependTo($log));
+    $log.scrollTop(0);
+  },
+
+  bar(value, max, kind) {
+    return `<div class="bar ${kind}"><span style="width:${100 * value / max}%"></span></div>`;
+  },
+
+  rows(pairs) {
+    return '<table>' + pairs.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('') + '</table>';
+  },
+
+  // Class name with the hero's own level beside it.
+  heroTitle() {
+    return `${Player.heroClass().name}<span class="lvl">LVL ${state.player.level}</span>`;
+  },
+
+  heroRows() {
+    const p = state.player;
+    const vitals = this.rows([['HP', `${p.hp}/${p.maxHp}`]]) + this.bar(p.hp, p.maxHp, 'hp') +
+      this.rows([['Mana', `${p.mp}/${p.maxMp}`]]) + this.bar(p.mp, p.maxMp, 'mp');
+    return `<div class="vitals">${vitals}</div>` + this.rows([
+      ['XP', `${p.xp}/${Player.xpToLevel()}`], ['Gold', p.gold],
+      ...STATS.map(([key, name]) => {
+        const net = Player.netChange(key);     // (+n) green or (-n) red, left of the score
+        const tag = net ? `<span class="${net > 0 ? 'gained' : 'lost'}">(${net > 0 ? '+' : ''}${net})</span> ` : '';
+        return [name, tag + p.stats[key]];
+      })
+    ]);
+  },
+
+  updateHud() {
+    $('#hud-stats').html(this.rows([['Storey', state.depth]]) + this.heroRows());   // floor of the tower
+    $('#hud-name').html(this.heroTitle());
+    const heal = Magic.find('heal');
+    $('#btn-heal').text(`${heal.name} · ${heal.cost} Mana [H]`).toggleClass('unaffordable', state.player.mp < heal.cost);
+  },
+
+  /* ---- yes / no prompt ---- */
+  prompt(text, yesLabel, noLabel, onYes, onNo) {
+    state.modal = { onYes, onNo };
+    $('#modal-wheel, #modal-choices').addClass('hidden');
+    $('.modal-box').removeClass('wide');
+    $('#modal-text').text(text);
+    $('#modal-yes').text(yesLabel).toggleClass('hidden', !onYes);
+    $('#modal-no').text(noLabel).toggleClass('hidden', !onNo);
+    $('#modal').removeClass('hidden');
+  },
+
+  answer(yes) {
+    const modal = state.modal;
+    const action = modal && (yes ? modal.onYes : modal.onNo);
+    if (!action) return;               // no such choice right now
+    state.modal = null;
+    $('#modal').addClass('hidden');
+    if (document.activeElement) document.activeElement.blur();
+    action();
+  },
+
+  /* ---- wheel of chance popup ---- */
+  // Six equal slices numbered 1-6 clockwise, with 1 starting at the top.
+  // Winning numbers are green, losing ones red.
+  wheelSvg(target) {
+    const point = (deg) => {
+      const rad = (deg - 90) * Math.PI / 180;
+      return `${(96 * Math.cos(rad)).toFixed(2)} ${(96 * Math.sin(rad)).toFixed(2)}`;
+    };
+    const slices = [1, 2, 3, 4, 5, 6].map(n => {
+      const mid = (n - 1) * 60;
+      return `<path d="M0 0 L${point(mid - 30)} A96 96 0 0 1 ${point(mid + 30)} Z" class="${n >= target ? 'good' : 'bad'}"/>
+        <text transform="rotate(${mid}) translate(0 -62)">${n}</text>`;
+    }).join('');
+    return `<svg viewBox="-100 -100 200 200" aria-hidden="true">${slices}<circle r="16"/></svg>`;
+  },
+
+  // Ask the player to spin, then call onDone(true) if the wheel stops on
+  // `target` or higher. Only the [Y] / Enter choice exists: no backing out.
+  wheelCheck(text, target, results, onDone) {
+    const stage = (message, label, onYes) => {
+      this.prompt(message, label, '', onYes, null);
+      state.modal.enter = true;
+      $('#modal-wheel').removeClass('hidden');
+    };
+    const spin = () => {
+      stage(text, '', null);                      // no buttons while it spins
+      const roll = die(6), success = roll >= target;
+      // Several full turns, then stop with slice `roll` under the pointer,
+      // a little off-centre so it doesn't look rigged.
+      const angle = 360 * CONFIG.WHEEL_TURNS + (360 - (roll - 1) * 60) + (Math.random() * 44 - 22);
+      const $wheel = $('#modal-wheel .wheel');
+      void $wheel[0].offsetWidth;                 // start from rest
+      $wheel.css({ transition: `transform ${CONFIG.WHEEL_TIME}ms cubic-bezier(.12, .62, .12, 1)`,
+        transform: `rotate(${angle}deg)` });
+      const spinning = state.modal;
+      setTimeout(() => {
+        if (state.modal !== spinning) return;
+        stage(`The wheel stops on ${roll}. ${success ? results.win : results.lose}`, 'Continue [Y]', () => onDone(success));
+        $('#modal-wheel').addClass(success ? 'win' : 'lose');
+      }, CONFIG.WHEEL_TIME + 150);
+    };
+    stage(text, 'Spin the wheel [Y]', spin);
+    $('#modal-wheel').removeClass('win lose').find('.wheel').removeAttr('style').html(this.wheelSvg(target));
+  },
+
+  /* ---- level up ---- */
+  // One popup per level gained: see what improved, then raise a stat by 1.
+  // It can't be dismissed without choosing (unless every stat is already 18).
+  levelUp() {
+    const p = state.player;
+    const level = p.level - state.pendingLevels + 1;
+    const options = STATS.filter(([key]) => p.stats[key] < 18);
+    this.prompt(`LEVEL UP! You reach level ${level}. +6 max HP, +2 max Mana, and you are fully restored.` +
+      (options.length ? ' Choose a stat to raise:' : ''),
+      options.length ? '' : 'Continue [Y]', '',
+      options.length ? null : () => this.finishLevelUp(), null);
+    if (!options.length) return;
+
+    const keyStats = Classes.keyStats(Player.heroClass());   // orange, as on the roll screen
+    $('.modal-box').addClass('wide');
+    $('#modal-choices').removeClass('hidden').html(STATS.map(([key, name], i) => {
+      const score = p.stats[key], maxed = score >= 18;
+      const better = key !== 'con' && modifier(score + 1) > modifier(score);
+      const effect = better ? `bonus rises to ${modifier(score + 1) >= 0 ? '+' : ''}${modifier(score + 1)}!` : STAT_USES[key];
+      return `<button class="btn choice${better ? ' better' : ''}${keyStats.includes(key) ? ' key' : ''}" data-stat="${key}" ${maxed ? 'disabled' : ''}>
+        <span>${name} ${score}${maxed ? ' (max)' : ` → ${score + 1}`} [${i + 1}]</span>
+        <small>${effect}</small></button>`;
+    }).join(''));
+    state.modal.choose = (key) => {
+      if (!options.some(o => o[0] === key)) return;
+      state.modal = null;
+      $('#modal').addClass('hidden');
+      Player.adjustStat(key, 1);
+      this.log(`${STATS.find(s => s[0] === key)[1]} rises to ${p.stats[key]}.`, 'good');
+      this.finishLevelUp();
+    };
+  },
+
+  finishLevelUp() {
+    const p = state.player;
+    p.hp = p.maxHp;                     // include anything the new point added
+    p.mp = p.maxMp;
+    state.pendingLevels--;
+    this.updateHud();
+    if (state.pendingLevels > 0) return this.levelUp();
+    if (state.shopAfterLevel) {
+      state.shopAfterLevel = false;
+      Shop.open();
+    }
+  },
+
+  /* ---- character creation ---- */
+  renderRoll() {
+    const roll = state.roll, cls = state.rollClass, best = Classes.keyStats(cls);
+    $('#create-title').text(`Play a ${cls.name}?`);
+    $('#roll-role').text(cls.role);
+    $('#roll-why').text(`Best fit: ${best.map(k => STATS.find(s => s[0] === k)[1]).join(' + ')}`);
+    $('#roll-table').html(STATS.map(([key, name]) => {
+      const mod = modifier(roll[key].total);
+      return `<tr class="${best.includes(key) ? 'key' : ''}"><td>${name}</td><td class="num">${roll[key].total}</td>
+        <td>(${mod >= 0 ? '+' : ''}${mod})</td></tr>`;
+    }).join(''));
+    $('#roll-hp').html(`Hit Points: ${Player.maxHpFor(roll.con.total, 1)}  (8 + CON)<br>` +
+      `Mana: ${Player.maxMpFor(roll.int.total, roll.wis.total, 1)}  (4 + INT &amp; WIS bonuses)`);
+    const ability = ABILITIES[cls.id];
+    $('#roll-ability').html(`<strong>Ability: ${ability.name} (every ${CONFIG.ABILITY_EVERY} turns)</strong><br>${ability.hint}`);
+    drawPortrait($('#create-portrait')[0], cls.sprite);
+  },
+
+  /* ---- combat ---- */
+  // One button per entry in SPELLS, plus Back. Built once at startup.
+  buildSpellBar() {
+    const buttons = SPELLS.map((s, i) =>
+      `<button class="btn small" data-spell="${s.id}">${s.name} · ${s.cost} Mana [${i + 1}]</button>`);
+    buttons.push('<button class="btn small" id="btn-spell-back">Back [C]</button>');
+    $('#spell-bar').html(buttons.join(''));
+  },
+
+  openCombat() {
+    $('#combat-log').empty();
+    $('#death-mark').removeClass('show');       // no leftovers from the last kill
+    drawPortrait($('#monster-portrait')[0], state.combat.monster.sprite);
+    drawPortrait($('#hero-portrait')[0], Player.heroClass().sprite, true);   // face the monster
+    this.updateCombat();
+  },
+
+  updateCombat() {
+    const m = state.combat.monster, { over, menu } = state.combat;
+    $('#panel-monster .card').html(`<h3>${m.name}</h3>` +
+      this.rows([['Level', m.level], ['HP', `${m.hp}/${m.maxHp}`], ['Attack', `1d${m.attack}`]]) +
+      this.bar(m.hp, m.maxHp, 'hp') +
+      (m.dazed ? this.rows([['Status', 'Befuddled']]) : ''));
+    $('#panel-hero .card').html(`<h3>${this.heroTitle()}</h3>` + this.heroRows() +
+      this.rows([['Attack', `1d8${modifier(state.player.stats.str) >= 0 ? '+' : ''}${modifier(state.player.stats.str) + state.player.level - 1}`]]));
+    const ability = Abilities.current();
+    const busy = !!state.combat.busy;       // waiting for the monster to reply
+    const wait = state.combat.abilityCooldown - (busy && state.combat.abilityCooldown ? 1 : 0);
+    $('#btn-ability').text(`${ability.name}${wait ? ` (${wait})` : ''} [Q]`).attr('title', ability.hint)
+      .toggleClass('unaffordable', wait > 0);
+    $('#btn-fight, #btn-ability, #btn-flee, #btn-cast').toggleClass('hidden', over || menu);
+    $('#spell-bar').toggleClass('hidden', over || !menu);
+    SPELLS.forEach(s => $(`[data-spell="${s.id}"]`).toggleClass('unaffordable', state.player.mp < s.cost));
+    $('#btn-continue').toggleClass('hidden', !over);
+    $('#btn-fight, #btn-ability, #btn-flee, #btn-cast').prop('disabled', busy);
+  },
+
+  combatLog(text, kind) {
+    const $log = $('#combat-log');
+    $('<p>').addClass(kind || '').text(text).appendTo($log);
+    $log.scrollTop($log[0].scrollHeight);
+  },
+
+  // The monster is dead: flash the skull and crossbones, then let it fade.
+  deathMark() {
+    const $mark = $('#death-mark').removeClass('show');
+    void $mark[0].offsetWidth;                  // restart the CSS animation
+    $mark.addClass('show').one('animationend', () => $mark.removeClass('show'));
+  },
+
+  // kind: 'good' (green, you landed a blow) or 'bad' (red, you took one).
+  flash(selector, kind) {
+    const $el = $(selector).removeClass('hit good bad');
+    void $el[0].offsetWidth;            // restart the CSS animation
+    $el.addClass(`hit ${kind}`).one('animationend', () => $el.removeClass('hit good bad'));
+  }
+};

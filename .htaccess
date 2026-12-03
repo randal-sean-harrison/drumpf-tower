@@ -1,0 +1,8 @@
+# DRUMPF TOWER — .htaccess
+# Makes the browser check with the server before reusing a saved copy, so edits
+# show up on a normal reload. Unchanged files are still not re-downloaded.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js|svg|jpg)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

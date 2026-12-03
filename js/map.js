@@ -1,0 +1,212 @@
+/* DRUMPF TOWER — map.js
+   Random level generation, tile queries, fog of war, and canvas rendering.
+   A level is: { tiles[y][x], seen[y][x], start: {x, y}, rooms[] } */
+
+const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4 };
+
+const GameMap = {
+  canvas: null,
+  ctx: null,
+
+  init(canvas) {
+    this.canvas = canvas;
+    canvas.width = CONFIG.VIEW_COLS * CONFIG.TILE;
+    canvas.height = CONFIG.VIEW_ROWS * CONFIG.TILE;
+    this.ctx = canvas.getContext('2d');
+  },
+
+  grid(fill) {
+    return Array.from({ length: CONFIG.ROWS }, () => Array(CONFIG.COLS).fill(fill));
+  },
+
+  // Scatter non-overlapping rooms, then tunnel each one to the previous room.
+  // Because every room links to the one before it, the whole level is reachable.
+  carveLayout() {
+    const tiles = this.grid(TILES.WALL);
+    const rooms = [];
+    const carve = (x, y) => { tiles[y][x] = TILES.FLOOR; };
+
+    for (let i = 0; i < CONFIG.ROOM_ATTEMPTS || rooms.length < 2; i++) {
+      const w = 3 + rand(3), h = 3 + rand(3);
+      const x = 1 + rand(CONFIG.COLS - w - 1), y = 1 + rand(CONFIG.ROWS - h - 1);
+      const overlaps = rooms.some(r =>
+        x <= r.x + r.w && x + w >= r.x && y <= r.y + r.h && y + h >= r.y);
+      if (overlaps) continue;
+
+      const room = { x, y, w, h, cx: x + (w >> 1), cy: y + (h >> 1) };
+      for (let ry = y; ry < y + h; ry++)
+        for (let rx = x; rx < x + w; rx++) carve(rx, ry);
+
+      const prev = rooms[rooms.length - 1];
+      if (prev) {
+        let { cx, cy } = prev;
+        while (cx !== room.cx) { carve(cx, cy); cx += Math.sign(room.cx - cx); }
+        while (cy !== room.cy) { carve(cx, cy); cy += Math.sign(room.cy - cy); }
+      }
+      rooms.push(room);
+    }
+    return { tiles, rooms };
+  },
+
+  generate() {
+    const thief = state.player && state.player.classId === 'thief';
+    const chests = CONFIG.TREASURES + (thief ? CONFIG.THIEF_EXTRA_CHESTS : 0);
+
+    // Each chest needs a room of its own, so re-roll the layout until there are
+    // enough rooms (or settle for the roomiest one found).
+    let layout = this.carveLayout();
+    for (let i = 0; i < CONFIG.LAYOUT_RETRIES && layout.rooms.length < chests; i++) {
+      const next = this.carveLayout();
+      if (next.rooms.length > layout.rooms.length) layout = next;
+    }
+    const { tiles, rooms } = layout;
+
+    const start = { x: rooms[0].cx, y: rooms[0].cy };
+    const level = { tiles, seen: this.grid(false), start, rooms };
+
+    // Stairs go in whichever room is farthest from the start.
+    const dist = r => Math.abs(r.cx - start.x) + Math.abs(r.cy - start.y);
+    const far = rooms.slice(1).sort((a, b) => dist(b) - dist(a))[0];
+    tiles[far.cy][far.cx] = TILES.STAIRS;
+
+    this.placeChests(level, chests);
+    if (state.depth % 2 === 0) this.placeMerchant(level);   // even storeys only
+    return level;
+  },
+
+  // The wandering monk (the shop), somewhere in a room: preferably not the starting room or one
+  // that already holds a chest.
+  placeMerchant(level) {
+    const { tiles, rooms, start } = level;
+    const spotsIn = (r) => {
+      const spots = [];
+      for (let y = r.y; y < r.y + r.h; y++)
+        for (let x = r.x; x < r.x + r.w; x++)
+          if (tiles[y][x] === TILES.FLOOR && !(x === start.x && y === start.y)) spots.push({ x, y });
+      return spots;
+    };
+    const hasChest = (r) => tiles.slice(r.y, r.y + r.h).some(row => row.slice(r.x, r.x + r.w).includes(TILES.TREASURE));
+    const quiet = rooms.slice(1).filter(r => !hasChest(r) && spotsIn(r).length);
+    const spot = pick(spotsIn(quiet.length ? pick(quiet) : pick(rooms)));
+    tiles[spot.y][spot.x] = TILES.MERCHANT;
+  },
+
+  // Chests go only in rooms, and never more than one to a room.
+  placeChests(level, count) {
+    const { tiles, rooms, start } = level;
+    const unused = [...rooms];
+    let placed = 0;
+    while (unused.length && placed < count) {
+      const r = unused.splice(rand(unused.length), 1)[0];   // a random room
+      const spots = [];
+      for (let y = r.y; y < r.y + r.h; y++)
+        for (let x = r.x; x < r.x + r.w; x++)
+          if (tiles[y][x] === TILES.FLOOR && !(x === start.x && y === start.y)) spots.push({ x, y });
+      if (!spots.length) continue;
+      const spot = pick(spots);
+      tiles[spot.y][spot.x] = TILES.TREASURE;
+      placed++;
+    }
+  },
+
+  randomFloor(level, avoid) {
+    const open = [];
+    level.tiles.forEach((row, y) => row.forEach((t, x) => {
+      if (t === TILES.FLOOR && !(avoid && avoid.x === x && avoid.y === y)) open.push({ x, y });
+    }));
+    return open.length ? pick(open) : null;
+  },
+
+  tileAt(x, y) {
+    if (x < 0 || y < 0 || x >= CONFIG.COLS || y >= CONFIG.ROWS) return TILES.WALL;
+    return state.level.tiles[y][x];
+  },
+
+  isWalkable(x, y) { return this.tileAt(x, y) !== TILES.WALL; },
+
+  // Within torch range and no wall in the way (walls themselves can be seen).
+  isVisible(x, y) {
+    const p = state.player;
+    const dx = x - p.x, dy = y - p.y;
+    if (Math.hypot(dx, dy) > CONFIG.TORCH_RADIUS) return false;
+    const steps = Math.max(Math.abs(dx), Math.abs(dy)) * 2;
+    for (let i = 1; i < steps; i++) {
+      const tx = Math.round(p.x + dx * i / steps), ty = Math.round(p.y + dy * i / steps);
+      if ((tx !== x || ty !== y) && this.tileAt(tx, ty) === TILES.WALL) return false;
+    }
+    return true;
+  },
+
+  revealAroundPlayer() {
+    for (let y = 0; y < CONFIG.ROWS; y++)
+      for (let x = 0; x < CONFIG.COLS; x++)
+        if (this.isVisible(x, y)) state.level.seen[y][x] = true;
+  },
+
+  // Camera target: player centred, clamped to the map edges.
+  cameraTarget() {
+    const clamp = (v, max) => Math.max(0, Math.min(v, Math.max(0, max)));
+    return {
+      x: clamp(state.player.x - (CONFIG.VIEW_COLS - 1) / 2, CONFIG.COLS - CONFIG.VIEW_COLS),
+      y: clamp(state.player.y - (CONFIG.VIEW_ROWS - 1) / 2, CONFIG.ROWS - CONFIG.VIEW_ROWS)
+    };
+  },
+
+  snapCamera() { Object.assign(state.camera, this.cameraTarget()); },
+
+  drawTile(type, x, y, sx, sy) {
+    const ctx = this.ctx, T = CONFIG.TILE;
+    // Fill a rectangle given in 16x16 art pixels, snapped to whole screen pixels.
+    const art = (ax, ay, w, h) => {
+      const u = T / 16, x0 = Math.round(ax * u), y0 = Math.round(ay * u);
+      ctx.fillRect(sx + x0, sy + y0, Math.round((ax + w) * u) - x0, Math.round((ay + h) * u) - y0);
+    };
+    if (type === TILES.WALL) {
+      ctx.fillStyle = '#5a5466'; ctx.fillRect(sx, sy, T, T);
+      ctx.fillStyle = '#2f2b38';                          // mortar lines
+      art(0, 7, 16, 1);
+      art(0, 15, 16, 1);
+      art(5, 0, 1, 7);
+      art(11, 8, 1, 7);
+      ctx.fillStyle = '#77708a'; art(0, 0, 16, 1);
+      return;
+    }
+    ctx.fillStyle = '#3b3643'; ctx.fillRect(sx, sy, T, T);
+    ctx.fillStyle = '#524c5c';                            // floor pebbles
+    const seed = (x * 7 + y * 13) % 11;
+    art(seed, (seed * 5) % 13, 2, 1);
+    art((seed * 3) % 14, 12, 1, 1);
+    if (type === TILES.TREASURE) drawSprite(ctx, 'chest', sx, sy, T);
+    if (type === TILES.STAIRS) drawSprite(ctx, 'stairs', sx, sy, T);
+    if (type === TILES.MERCHANT) drawSprite(ctx, 'monk', sx, sy, T);
+  },
+
+  render(time) {
+    if (!state.level || !state.player) return;
+    const ctx = this.ctx, T = CONFIG.TILE, cam = state.camera;
+
+    const target = this.cameraTarget();                   // smooth scroll
+    cam.x += (target.x - cam.x) * 0.2;
+    cam.y += (target.y - cam.y) * 0.2;
+
+    ctx.fillStyle = '#0d0d10';
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+    const camX = Math.round(cam.x * T), camY = Math.round(cam.y * T);
+    for (let y = Math.floor(cam.y); y <= cam.y + CONFIG.VIEW_ROWS && y < CONFIG.ROWS; y++) {
+      for (let x = Math.floor(cam.x); x <= cam.x + CONFIG.VIEW_COLS && x < CONFIG.COLS; x++) {
+        if (x < 0 || y < 0 || !state.level.seen[y][x]) continue;
+        const sx = x * T - camX, sy = y * T - camY;
+        this.drawTile(state.level.tiles[y][x], x, y, sx, sy);
+
+        // Remembered tiles are dim; lit tiles fade with distance and flicker.
+        const d = Math.hypot(x - state.player.x, y - state.player.y);
+        const flicker = Math.sin(time / 110) * 0.025 + Math.sin(time / 47) * 0.015;
+        const dark = this.isVisible(x, y) ? Math.max(0, d / CONFIG.TORCH_RADIUS * 0.45 + flicker) : 0.68;
+        ctx.fillStyle = `rgba(5,4,10,${dark})`;
+        ctx.fillRect(sx, sy, T, T);
+      }
+    }
+    Player.draw(ctx, camX, camY, time);
+  }
+};
