@@ -10,10 +10,14 @@ const GameMap = {
 
   init(canvas) {
     this.canvas = canvas;
-    canvas.width = CONFIG.VIEW_COLS * CONFIG.TILE;
-    canvas.height = CONFIG.VIEW_ROWS * CONFIG.TILE;
+    canvas.width = CONFIG.VIEW_COLS * this.tilePx();
+    canvas.height = CONFIG.VIEW_ROWS * this.tilePx();
+    canvas.style.width = `${CONFIG.VIEW_COLS * CONFIG.TILE}px`;
     this.ctx = canvas.getContext('2d');
   },
+
+  // Size of one tile on the canvas itself (see DRAW_SCALE in state.js).
+  tilePx() { return CONFIG.TILE * CONFIG.DRAW_SCALE; },
 
   grid(fill) {
     return Array.from({ length: CONFIG.ROWS }, () => Array(CONFIG.COLS).fill(fill));
@@ -70,9 +74,11 @@ const GameMap = {
     tiles[far.cy][far.cx] = TILES.STAIRS;
 
     this.placeChests(level, chests);
-    if (state.depth % 2 === 0) this.placeMerchant(level);   // even storeys only
+    if (this.hasMonk(state.depth)) this.placeMerchant(level);
     return level;
   },
+
+  hasMonk(depth) { return depth % CONFIG.MONK_EVERY === 0; },
 
   // The wandering monk (the shop), somewhere in a room: preferably not the starting room or one
   // that already holds a chest.
@@ -117,8 +123,16 @@ const GameMap = {
     return open.length ? pick(open) : null;
   },
 
+  // Size of the level in play (an older saved level may be smaller than CONFIG).
+  cols() { return state.level.tiles[0].length; },
+  rows() { return state.level.tiles.length; },
+
+  chestsLeft() {
+    return state.level.tiles.reduce((n, row) => n + row.filter(t => t === TILES.TREASURE).length, 0);
+  },
+
   tileAt(x, y) {
-    if (x < 0 || y < 0 || x >= CONFIG.COLS || y >= CONFIG.ROWS) return TILES.WALL;
+    if (x < 0 || y < 0 || x >= this.cols() || y >= this.rows()) return TILES.WALL;
     return state.level.tiles[y][x];
   },
 
@@ -138,8 +152,8 @@ const GameMap = {
   },
 
   revealAroundPlayer() {
-    for (let y = 0; y < CONFIG.ROWS; y++)
-      for (let x = 0; x < CONFIG.COLS; x++)
+    for (let y = 0; y < this.rows(); y++)
+      for (let x = 0; x < this.cols(); x++)
         if (this.isVisible(x, y)) state.level.seen[y][x] = true;
   },
 
@@ -147,15 +161,15 @@ const GameMap = {
   cameraTarget() {
     const clamp = (v, max) => Math.max(0, Math.min(v, Math.max(0, max)));
     return {
-      x: clamp(state.player.x - (CONFIG.VIEW_COLS - 1) / 2, CONFIG.COLS - CONFIG.VIEW_COLS),
-      y: clamp(state.player.y - (CONFIG.VIEW_ROWS - 1) / 2, CONFIG.ROWS - CONFIG.VIEW_ROWS)
+      x: clamp(state.player.x - (CONFIG.VIEW_COLS - 1) / 2, this.cols() - CONFIG.VIEW_COLS),
+      y: clamp(state.player.y - (CONFIG.VIEW_ROWS - 1) / 2, this.rows() - CONFIG.VIEW_ROWS)
     };
   },
 
   snapCamera() { Object.assign(state.camera, this.cameraTarget()); },
 
   drawTile(type, x, y, sx, sy) {
-    const ctx = this.ctx, T = CONFIG.TILE;
+    const ctx = this.ctx, T = this.tilePx();
     // Fill a rectangle given in 16x16 art pixels, snapped to whole screen pixels.
     const art = (ax, ay, w, h) => {
       const u = T / 16, x0 = Math.round(ax * u), y0 = Math.round(ay * u);
@@ -183,7 +197,7 @@ const GameMap = {
 
   render(time) {
     if (!state.level || !state.player) return;
-    const ctx = this.ctx, T = CONFIG.TILE, cam = state.camera;
+    const ctx = this.ctx, T = this.tilePx(), cam = state.camera;
 
     const target = this.cameraTarget();                   // smooth scroll
     cam.x += (target.x - cam.x) * 0.2;
@@ -193,8 +207,8 @@ const GameMap = {
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
     const camX = Math.round(cam.x * T), camY = Math.round(cam.y * T);
-    for (let y = Math.floor(cam.y); y <= cam.y + CONFIG.VIEW_ROWS && y < CONFIG.ROWS; y++) {
-      for (let x = Math.floor(cam.x); x <= cam.x + CONFIG.VIEW_COLS && x < CONFIG.COLS; x++) {
+    for (let y = Math.floor(cam.y); y <= cam.y + CONFIG.VIEW_ROWS && y < this.rows(); y++) {
+      for (let x = Math.floor(cam.x); x <= cam.x + CONFIG.VIEW_COLS && x < this.cols(); x++) {
         if (x < 0 || y < 0 || !state.level.seen[y][x]) continue;
         const sx = x * T - camX, sy = y * T - camY;
         this.drawTile(state.level.tiles[y][x], x, y, sx, sy);

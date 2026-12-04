@@ -1,13 +1,18 @@
 /* DRUMPF TOWER — treasure.js
    The take-it-or-leave-it prompt and the random boon / trap tables.
-   Thieves get a spin of the wheel to dodge a trap (and more chests: see map.js).
+   Every class gets a spin of the wheel to dodge a trap. Thieves dodge more
+   often, and loot the coffer when they do (they also find more: see map.js).
+   Opening every chest on a storey earns a bonus (checkCleared).
    To add an outcome, push another function that returns a message. Give it a
    `pointless()` test if there are times it shouldn't be offered. */
 
 const Treasure = {
+  // Gold found in a coffer, for a purse or a thief's loot (sizes: see state.js).
+  purse() { return CONFIG.PURSE_START + die(20) * 2 + CONFIG.PURSE_STEP * (state.depth - 1); },
+
   boons: [
     () => {
-      const gold = die(20) * 5 * state.depth;
+      const gold = Treasure.purse();
       state.player.gold += gold;
       return `A purse of ${gold} gold! It smells faintly of cheese.`;
     },
@@ -52,12 +57,12 @@ const Treasure = {
     state.level.tiles[p.y][p.x] = TILES.FLOOR;   // used up (before any teleport)
     if (Math.random() < CONFIG.BOON_CHANCE) return this.resolve(this.boons, 'good');
 
-    const spring = () => this.resolve(this.traps, 'bad');
-    if (p.classId !== 'thief') return spring();
-    UI.wheelCheck(`A trap! Your thief's reflexes get a chance. Land on ${CONFIG.THIEF_EVADE_ROLL} or higher to dodge it.`,
-      CONFIG.THIEF_EVADE_ROLL,
-      { win: 'Nimble fingers! You dodge the trap.', lose: 'Too slow! The trap catches you.' },
-      (dodged) => dodged ? this.dodge() : spring());
+    const thief = p.classId === 'thief';
+    const target = thief ? CONFIG.THIEF_EVADE_ROLL : CONFIG.EVADE_ROLL;
+    UI.wheelCheck(`A trap! ${thief ? "Your thief's reflexes serve you well." : 'Quick, jump clear.'} Land on ${target} or higher to dodge it.`,
+      target,
+      { win: thief ? 'Nimble fingers! You dodge the trap.' : 'You leap clear!', lose: 'Too slow! The trap catches you.' },
+      (dodged) => dodged ? this.dodge() : this.resolve(this.traps, 'bad'));
   },
 
   // Apply one random outcome from a table and report it.
@@ -65,14 +70,35 @@ const Treasure = {
     const useful = table.filter(outcome => !(outcome.pointless && outcome.pointless()));
     UI.log(pick(useful)(), kind);
     UI.updateHud();
-    if (state.player.hp <= 0) Game.die('a coffer with opinions');
+    if (state.player.hp <= 0) return Game.die('a coffer with opinions');
+    this.checkCleared();
   },
 
-  // A thief who beats the trap also gets to loot the coffer.
+  // Beating the trap means no harm. Only a thief also loots the coffer.
   dodge() {
-    const gold = die(10) * 3 * state.depth;
-    state.player.gold += gold;
-    UI.log(`You slip past the trap and pocket ${gold} gold.`, 'good');
+    if (state.player.classId === 'thief') {
+      const gold = this.purse();
+      state.player.gold += gold;
+      UI.log(`You slip past the trap and pocket ${gold} gold.`, 'good');
+    } else {
+      UI.log('You leap clear of the trap, empty-handed but unharmed.', 'good');
+    }
     UI.updateHud();
+    this.checkCleared();
+  },
+
+  // Gold for emptying a storey: starts low and climbs gently.
+  clearBonus(depth) { return CONFIG.CLEAR_BONUS_START + CONFIG.CLEAR_BONUS_STEP * (depth - 1); },
+
+  // Called after each opened chest: was that the last one on this storey?
+  checkCleared() {
+    if (GameMap.chestsLeft()) return;
+    const gold = this.clearBonus(state.depth);
+    state.player.gold += gold;
+    const message = `Every coffer on storey ${state.depth} is yours! Bonus: ${gold} gold.`;
+    UI.log(message, 'good');
+    UI.updateHud();
+    UI.prompt(message, 'Continue [Enter]', '', () => {}, null);
+    state.modal.enter = true;
   }
 };

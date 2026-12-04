@@ -22,12 +22,14 @@ const Player = {
 
   heroClass() { return Classes.find(state.player.classId); },
 
-  create(roll, classId) {
+  // `id` tells one hero's save from another's.
+  create(roll, classId, name) {
     const stats = {};
     STATS.forEach(([key]) => { stats[key] = roll[key].total; });
     const hp = this.maxHpFor(stats.con, 1);
     const mp = this.maxMpFor(stats.int, stats.wis, 1);
-    return { classId, x: 0, y: 0, facingLeft: false, stats, level: 1, xp: 0, gold: 0, hp, maxHp: hp, mp, maxMp: mp, kills: 0, changes: {} };
+    const id = Date.now().toString(36) + rand(1e6).toString(36);
+    return { id, name: (name || '').replace(/\s+/g, ' ').trim(), classId, x: 0, y: 0, facingLeft: false, stats, level: 1, xp: 0, gold: 0, hp, maxHp: hp, mp, maxMp: mp, kills: 0, changes: {} };
   },
 
   // Recompute max HP and mana from stats and level, trimming any overflow.
@@ -121,7 +123,7 @@ const Player = {
   },
 
   draw(ctx, camX, camY, time) {
-    const p = state.player, T = CONFIG.TILE;
+    const p = state.player, T = GameMap.tilePx();
     const bob = Math.floor(time / 400) % 2 ? Math.round(T / 16) : 0;  // idle breathing
     drawSprite(ctx, this.heroClass().sprite, p.x * T - camX, p.y * T - camY - bob, T, p.facingLeft);
   }

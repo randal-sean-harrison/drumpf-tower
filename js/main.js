@@ -10,6 +10,7 @@ const KEY_MOVES = {
 
 const Game = {
   toCreation() {
+    $('#hero-name').val('');          // a new hero, a new name (re-rolling keeps it)
     UI.showScreen('create');
     this.reroll();
   },
@@ -22,12 +23,12 @@ const Game = {
   },
 
   accept() {
-    state.player = Player.create(state.roll, state.rollClass.id);
+    state.player = Player.create(state.roll, state.rollClass.id, $('#hero-name').val());
     state.depth = 1;
     state.log = [];
     this.enterLevel();
     UI.showScreen('explore');
-    UI.log('You are cautiously bold as you step forth into Drumpf Tower... The screams and howls of Drumpf\'s tortured slaves echo from above...');
+    UI.log('You step forth cautiously into Drumpf Tower... The screams and howls of Drumpf\'s tortured slaves echo from above. Where will you go from here?...');
   },
 
   enterLevel() {
@@ -46,7 +47,14 @@ const Game = {
     Player.restoreMana(state.player.maxMp);
     UI.updateHud();
     UI.log(`Storey ${state.depth}. The air grows grumpier. Your mana returns.${healed ? ` You catch your breath (+${healed} HP).` : ''}`);
-    if (state.depth % 2 === 0) UI.log('A small bell chimes. A wandering monk is resting on this storey.', 'good');
+    if (GameMap.hasMonk(state.depth)) UI.log('A small bell chimes. A wandering monk is resting on this storey.', 'good');
+  },
+
+  // Said at the stairs while chests are still unopened on this storey.
+  chestReminder() {
+    const left = GameMap.chestsLeft();
+    if (!left) return '';
+    return ` ${left} ${left === 1 ? 'coffer remains. Clear it' : 'coffers remain. Clear them'} for ${Treasure.clearBonus(state.depth)} gold.`;
   },
 
   step(dx, dy) {
@@ -63,7 +71,7 @@ const Game = {
     if (tile === TILES.TREASURE) return Treasure.offer();
     if (tile === TILES.MERCHANT) return Shop.open();
     if (tile === TILES.STAIRS) {
-      return UI.prompt('A stairwell stretches up into the dark. Go higher?',
+      return UI.prompt(`A stairwell stretches up into the dark.${this.chestReminder()} Go higher?`,
         'Ascend [Y]', 'Stay [N]',
         () => this.descend(),
         () => UI.log('You decide this floor still has charm.'));
@@ -79,11 +87,12 @@ const Game = {
   },
 
   die(cause) {
-    const { level, kills, gold } = state.player;    // "no" reads better than 0 in a sentence
-    $('#dead-summary').text(`A ${Player.heroClass().name} LVL ${level}, you were slain by ${cause} on storey ${state.depth}. ` +
+    const { name, level, kills, gold } = state.player;    // "no" reads better than 0 in a sentence
+    $('#dead-summary').text(`${name ? `${name}, a` : 'A'} ${Player.heroClass().name} LVL ${level}, you were slain by ${cause} on storey ${state.depth}. ` +
       `You vanquished ${kills || 'no'} ${kills === 1 ? 'foe' : 'foes'} and left behind ${gold || 'no'} gold. ` +
       'So many chances! So many choices! You really should have brushed more—and voted!');
     UI.showScreen('dead');
+    Sound.boom();                        // your own skull pops up
   },
 
   restart() {
@@ -99,7 +108,7 @@ const Game = {
   // Ask first: quitting does not save.
   quit() {
     if (state.screen !== 'explore' || state.modal) return;
-    UI.prompt(`Leave your ${Player.heroClass().name}? Anything since your last save will be lost.`,
+    UI.prompt(`Leave ${state.player.name || `your ${Player.heroClass().name}`}? Anything since your last save will be lost.`,
       'Quit [Y]', 'Keep playing [N]',
       () => this.toTitle(),
       () => {});
@@ -108,8 +117,14 @@ const Game = {
   onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Enter' && $(e.target).is('.credit-link')) return;   // let the link work
+    if ($(e.target).is('#hero-name')) {        // typing a name: letters aren't shortcuts
+      if (e.key === 'Enter' && !e.repeat && !(e.originalEvent || e).isComposing) { e.preventDefault(); this.accept(); }
+      if (e.key === 'Escape') e.target.blur();
+      return;
+    }
     const key = e.key.toLowerCase();
     if (state.modal && state.modal.shop) return Shop.onKey(e, key);   // lets you type amounts
+    if (state.modal && state.modal.slots) return Slots.onKey(e, key);
     if (KEY_MOVES[key] || key === 'enter') e.preventDefault();
     const once = !e.repeat;   // actions ignore auto-repeat; only walking repeats
 
@@ -122,19 +137,19 @@ const Game = {
       }
       const deleteKey = modal.del && (key === 'backspace' || key === 'delete');
       if (deleteKey) e.preventDefault();
-      if (once && (key === 'y' || (key === 'enter' && modal.enter))) UI.answer(true);
+      if (once && ((key === 'y' && !modal.noY) || (key === 'enter' && modal.enter))) UI.answer(true);
       else if (once && (key === 'n' || key === 'escape' || deleteKey)) UI.answer(false);
       return;
     }
     if (state.screen === 'explore') {
       if (KEY_MOVES[key]) this.step(...KEY_MOVES[key]);
       if (once && key === 'h') Magic.cast('heal');
-      if (once && key === 'v') Save.write();
+      if (once && key === 'v') Slots.open('save');
       if (once && key === 'escape') this.quit();
       return;
     }
     if (!once) return;
-    if (key === 'l' && (state.screen === 'intro' || state.screen === 'dead')) return Save.load();
+    if (key === 'l' && (state.screen === 'intro' || state.screen === 'dead')) return Slots.open('load');
     if (state.screen === 'intro' && key === 'm') return Sound.toggle();
     if (state.screen === 'intro' && key === 'enter') this.toCreation();
     else if (state.screen === 'create') {
@@ -164,10 +179,11 @@ const Game = {
 $(function () {
   GameMap.init($('#map-canvas')[0]);
 
+  $('#death-mark svg').clone().appendTo('#dead-mark');     // one drawing, two places
   $('#btn-begin').on('click', () => Game.toCreation());
-  $('#btn-load, #btn-dead-load').on('click', () => Save.load());
-  $('#btn-delete-save').on('click', function () { this.blur(); Save.confirmDelete(); });
-  $('#btn-save').on('click', function () { this.blur(); Save.write(); });
+  $('#btn-load, #btn-dead-load').on('click', function () { this.blur(); Slots.open('load'); });
+  $('#btn-save').on('click', function () { this.blur(); Slots.open('save'); });
+  Slots.init();
   UI.refreshLoadButtons();
   $('#btn-sound').on('click', function () { this.blur(); Sound.toggle(); });
   Sound.init();

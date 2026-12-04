@@ -39,7 +39,6 @@
       <button id="btn-begin" class="btn">Dare you enter?</button>
       <div class="saved-row load-game hidden">
         <button id="btn-load">Continue saved game</button>
-        <button id="btn-delete-save" aria-label="Delete saved game" title="Delete saved game">&#10005;</button>
       </div>
     </div>
     <!-- Creator credit, pinned to the browser window. The year is set by main.js. -->
@@ -61,6 +60,7 @@
     <hr class="rule">
     <h2 id="create-title">Play a Hero?</h2>
     <p id="roll-role" class="note"></p>
+    <input id="hero-name" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Your hero's name">
     <div class="buttons">
       <button id="btn-reroll" class="btn">Re-roll [R]</button>
       <button id="btn-accept" class="btn primary">Accept [Enter]</button>
@@ -98,8 +98,9 @@
       <div class="panel" id="panel-monster">
         <canvas id="monster-portrait" class="portrait" width="128" height="128"></canvas>
         <div class="card"></div>
-        <!-- Skull and crossbones: flashes here when the monster dies. -->
-        <div id="death-mark" aria-hidden="true">
+        <!-- Skull and crossbones: flashes here when the monster dies, and is
+             copied to the top of the death screen. -->
+        <div id="death-mark" class="skull-mark" aria-hidden="true">
           <svg viewBox="0 0 100 106">
             <g class="bones">
               <path d="M14 62 L86 92 M86 62 L14 92"/>
@@ -135,6 +136,7 @@
 
   <!-- GAME OVER -->
   <section id="screen-dead" class="screen hidden">
+    <div id="dead-mark" class="skull-mark" aria-hidden="true"></div>   <!-- filled from #death-mark -->
     <h2 class="danger">You have perished</h2>
     <p id="dead-summary"></p>
     <div class="buttons">
@@ -155,6 +157,15 @@
       <div id="shop-curses"></div>
       <p id="shop-note" aria-live="polite"></p>
       <div class="buttons"><button id="shop-leave" class="btn">Leave [Esc]</button></div>
+    </div>
+  </div>
+
+  <!-- SAVE SLOTS: the rows are built by js/slots.js -->
+  <div id="slots" class="hidden">
+    <div class="modal-box wide">
+      <h2 id="slots-title"></h2>
+      <div id="slot-list"></div>
+      <div class="buttons"><button id="slots-close" class="btn">Cancel [Esc]</button></div>
     </div>
   </div>
 
@@ -179,6 +190,7 @@
   <script src="js/player.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/save.js"></script>
+  <script src="js/slots.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/treasure.js"></script>
   <script src="js/combat.js"></script>

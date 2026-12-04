@@ -3,20 +3,27 @@
    Inspect the running game by typing `state` in the browser console. */
 
 const CONFIG = {
-  COLS: 20,              // dungeon width in tiles
-  ROWS: 20,              // dungeon height in tiles
-  TILE: 48,              // on-screen tile size in px (32 or 48 give the sharpest pixels)
+  COLS: 23,              // dungeon width in tiles
+  ROWS: 23,              // dungeon height in tiles
+  TILE: 40,              // on-screen tile size in px
+  DRAW_SCALE: 2,         // the map is drawn this much larger, then shown smaller, to keep pixels even
   VIEW_COLS: 13,         // camera width in tiles
-  VIEW_ROWS: 13,         // camera height in tiles
+  VIEW_ROWS: 15,         // camera height in tiles (tall enough to match the side panels)
   TORCH_RADIUS: 4.5,     // how far the hero can see, in tiles
-  ROOM_ATTEMPTS: 40,     // higher = more rooms
+  ROOM_ATTEMPTS: 55,     // higher = more rooms
   LAYOUT_RETRIES: 600,   // extra layouts to try when chests outnumber rooms
-  TREASURES: 7,          // treasure tiles per level
-  THIEF_EXTRA_CHESTS: 3, // thieves find this many more per level
-  THIEF_EVADE_ROLL: 4,   // thief dodges a trap if the wheel stops on this or higher (4 = 50%)
+  TREASURES: 8,          // treasure tiles per level
+  PURSE_START: 10,       // a gold purse in a chest, or a thief's loot: this, plus twice a d20 roll (2-40)...
+  PURSE_STEP: 5,         // ...plus this much more for each storey above the first
+  CLEAR_BONUS_START: 25, // gold for opening every chest on storey 1...
+  CLEAR_BONUS_STEP: 5,   // ...plus this much more for each storey above it
+  THIEF_EXTRA_CHESTS: 2, // thieves find this many more per level
+  MONK_EVERY: 3,         // the monk rests on every Nth storey (3 = storeys 3, 6, 9...)
+  THIEF_EVADE_ROLL: 3,   // thief dodges a trap if the wheel stops on this or higher (3 = 67%)
+  EVADE_ROLL: 5,         // every other class needs this or higher (5 = 33%)
   ENCOUNTER_CHANCE: 0.07,// chance of a monster per step
   SAFE_STEPS: 4,         // guaranteed quiet steps after a fight or new level
-  BOON_CHANCE: 0.6,      // otherwise a treasure is a trap
+  BOON_CHANCE: 0.5,      // otherwise a treasure is a trap
   XP_PER_LEVEL: 60,      // next level needs (your LVL x this) XP; higher = tougher
   HEAL_PRICE: 2,         // monk: gold per hit point
   MANA_PRICE: 2,         // monk: gold per mana point
@@ -26,8 +33,8 @@ const CONFIG = {
   MANA_REGEN_STEPS: 8,   // walk this many steps to recover 1 mana
   ABILITY_EVERY: 3,      // class ability is usable every Nth combat turn
   TURN_DELAY: 900,       // ms pause between your move and the monster's reply
-  WHEEL_TIME: 3600,      // ms the trap wheel spins before stopping
-  WHEEL_TURNS: 5         // full turns it makes first
+  WHEEL_TIME: 2000,      // ms the trap wheel spins before stopping
+  WHEEL_TURNS: 3         // full turns it makes first
 };
 
 const STATS = [
@@ -45,6 +52,7 @@ function resetState() {
     roll: null,          // pending character-creation roll
     rollClass: null,     // class that roll suits best (see classes.js)
     player: null,
+    slot: null,          // save slot this hero was loaded from or last saved to
     level: null,         // current dungeon level (see map.js)
     depth: 1,
     safeSteps: CONFIG.SAFE_STEPS,

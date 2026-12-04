@@ -67,11 +67,13 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
 #screen-intro { gap: 14px; max-width: 1060px; --art-room: 435px; --extra-line: 0px; --save-row: 0px; }
 #screen-intro.has-save { --save-row: 68px; }
 .title { color: var(--accent); font: 400 112px/1.1 var(--gothic); letter-spacing: 3px; text-shadow: 0 4px 0 #000, 0 0 28px rgba(221, 109, 60, .45); animation: title-in 2.4s ease-out both; }
-.subtitle { max-width: 1040px; margin: 28px 0; color: #b9bcc8; font: 22px/1.35 var(--gothic); letter-spacing: 1px; animation: title-in 2.4s 1s ease-out both; }
+.subtitle { max-width: 1040px; text-align: left; margin: 28px 0; color: #b9bcc8; font: 22px/1.35 var(--gothic); letter-spacing: 1px; animation: title-in 2.4s 1s ease-out both; }
 /* The height limit leaves room for the title above and the button below. */
 /* The frame sets the picture's size and anchors the speaker icon to it. */
-.art-frame { position: relative; width: min(800px, 100%, (100vh - var(--art-room) - var(--extra-line) - var(--save-row)) * 1.777); }
-#intro-art { display: block; width: 100%; height: auto; border: 1px solid rgba(221, 109, 60, .5); box-shadow: 0 0 44px rgba(0, 0, 0, .9), 0 0 24px rgba(221, 109, 60, .18); }
+.art-frame { position: relative; width: min(960px, 100%, (100vh - var(--art-room) - var(--extra-line) - var(--save-row)) * 2.15); }  /* raise 2.15 for a bigger picture */
+/* Only the top 75% of the picture shows (941px x .75 = 706px). The file itself
+   is untouched: change the 706 to crop more or less. */
+#intro-art { display: block; width: 100%; height: auto; aspect-ratio: 1672 / 706; object-fit: cover; object-position: top; border: 1px solid rgba(221, 109, 60, .5); box-shadow: 0 0 44px rgba(0, 0, 0, .9), 0 0 24px rgba(221, 109, 60, .18); }
 @keyframes title-in { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
 
 /* Buttons */
@@ -88,15 +90,12 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
 #btn-begin { background: var(--accent); color: #140a06; border-color: var(--accent); font: 28px/1.3 var(--gothic); letter-spacing: 1px; padding: 6px 24px; }
 #btn-begin:hover, #btn-begin:focus-visible { background: #000; color: var(--accent); border-color: #000; }
 
-/* Under it, when there's a save: a plain orange link and a small delete X. */
+/* Under it, when there's a save: a plain orange link. */
 .title-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.saved-row { display: flex; align-items: center; padding-left: 44px; margin-top: 28px; }   /* balances the X, so the words sit centred */
-#btn-load, #btn-delete-save { background: none; border: 0; color: var(--accent); cursor: pointer; font: 26px/1.3 var(--gothic); letter-spacing: 1px; }
-#btn-load { padding: 0 14px 0 0; }
+.saved-row { display: flex; align-items: center; margin-top: 28px; }
+#btn-load { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: 26px/1.3 var(--gothic); letter-spacing: 1px; }
 #btn-load:hover { text-decoration: underline; text-underline-offset: 5px; }
-#btn-delete-save { width: 30px; height: 30px; border-radius: 50%; font-size: 18px; line-height: 30px; }
-#btn-delete-save:hover { background: var(--accent); color: #fff; }
-#btn-load:focus-visible, #btn-delete-save:focus-visible { outline: 2px solid var(--accent); }
+#btn-load:focus-visible { outline: 2px solid var(--accent); }
 
 /* Wind on/off: an orange circle in the picture's bottom right corner. */
 #btn-sound { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #ff7a1a; color: #fff; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .7); opacity: .35; transition: opacity .2s; }
@@ -127,9 +126,9 @@ tr.key td { color: var(--accent); }
 
 /* The dungeon screen and its yes/no popups use the gothic font, spaced out
    like character creation. */
-#screen-explore, #modal, #shop { --font-sm: 19px; --font: 23px; font: var(--font)/1.35 var(--gothic); letter-spacing: 2.5px; word-spacing: 3px; }
+#screen-explore, #modal, #shop, #slots { --font-sm: 19px; --font: 23px; font: var(--font)/1.35 var(--gothic); letter-spacing: 2.5px; word-spacing: 3px; }
 #screen-explore h3 { font-weight: 400; font-size: 28px; line-height: 1.2; }
-#screen-explore .btn, #modal .btn, #shop .btn { padding: 6px 12px; letter-spacing: inherit; word-spacing: inherit; }
+#screen-explore .btn, #modal .btn, #shop .btn, #slots .btn { padding: 6px 12px; letter-spacing: inherit; word-spacing: inherit; }
 #screen-explore #message-log { line-height: 1.35; }
 
 /* Dungeon layout: equal side columns keep the map dead centre. */
@@ -167,6 +166,13 @@ tr.key td { color: var(--accent); }
 #screen-combat h3 { font-weight: 400; font-size: 26px; line-height: 1.15; margin: 0; }
 /* Death screen: let each part breathe. */
 #screen-dead h2 { margin-bottom: 20px; }
+/* Your own skull and crossbones: pops in above the bad news and stays. */
+#dead-mark { width: 130px; animation: dead-mark .6s ease-out; }
+@keyframes dead-mark {
+  0%   { opacity: 0; transform: scale(.4); }
+  70%  { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
 #dead-summary { max-width: 600px; line-height: 1.7; }
 #screen-dead .buttons { margin-top: 36px; }
 #screen-combat .btn, #screen-dead .btn { padding: 6px 14px; letter-spacing: inherit; word-spacing: inherit; }
@@ -196,12 +202,12 @@ tr.key td { color: var(--accent); }
 /* A slain monster: the skull and crossbones pops up over its panel, then fades. */
 #panel-monster { position: relative; }
 #death-mark { position: absolute; left: 50%; top: 50%; width: 200px; max-width: 80%; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -50%); }
-#death-mark svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 0 14px rgba(0, 0, 0, .9)); }
-#death-mark .bones { fill: var(--accent); }
-#death-mark .bones path { stroke: var(--accent); stroke-width: 9; stroke-linecap: round; }
-#death-mark .skull { fill: var(--accent); stroke: #0b0b0f; stroke-width: 3; }
-#death-mark .holes { fill: #0b0b0f; }
-#death-mark .teeth { stroke: #0b0b0f; stroke-width: 2.5; }
+.skull-mark svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 0 14px rgba(0, 0, 0, .9)); }
+.skull-mark .bones { fill: var(--accent); }
+.skull-mark .bones path { stroke: var(--accent); stroke-width: 9; stroke-linecap: round; }
+.skull-mark .skull { fill: var(--accent); stroke: #0b0b0f; stroke-width: 3; }
+.skull-mark .holes { fill: #0b0b0f; }
+.skull-mark .teeth { stroke: #0b0b0f; stroke-width: 2.5; }
 #death-mark.show { animation: death-mark 2.2s ease-out; }
 @keyframes death-mark {
   0%   { opacity: 0; visibility: visible; transform: translate(-50%, -50%) scale(.4); }
@@ -214,7 +220,7 @@ tr.key td { color: var(--accent); }
 #combat-log { width: 100%; height: 100px; flex-shrink: 0; overflow-y: auto; background: var(--panel); border: 4px solid var(--line); padding: 8px 10px; text-align: left; font-size: var(--font-sm); }
 
 /* Modal */
-#modal, #shop { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; }
+#modal, #shop, #slots { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; }
 .modal-box { background: var(--panel); border: 4px solid var(--accent); padding: 24px; max-width: 460px; display: flex; flex-direction: column; gap: 20px; }
 
 /* Level-up choices: two columns of stat buttons. */
@@ -253,6 +259,36 @@ tr.key td { color: var(--accent); }
 #shop-note { font-size: var(--font-sm); color: var(--dim); }
 #shop-note.good { color: var(--green); }
 
+/* Hero names: the class follows, smaller. The save-slot list shows it in
+   small capitals; the player panels show it in ordinary letters. */
+.hero-role { font-size: .72em; color: var(--text); }
+.hero-class { font-size: .72em; font-variant: small-caps; color: var(--text); }
+.hero-name { overflow-wrap: anywhere; }
+#hud-name .hero-sub { display: block; }
+#screen-create #hero-name { width: min(320px, 100%); margin-top: 8px; padding: 6px 12px; font: inherit; letter-spacing: inherit; text-align: center; color: var(--accent); background: #000; border: 3px solid var(--line); }
+#screen-create #hero-name::placeholder { color: var(--dim); }
+#screen-create #hero-name:focus { border-color: var(--accent); outline: none; }
+
+@media (max-height: 820px) {
+  #screen-create { gap: 6px; }
+  #screen-create .rule { margin: 8px 0; }
+  #screen-create .buttons { margin-top: 10px; }
+  #screen-create #hero-name { margin-top: 2px; padding: 4px 12px; }
+}
+
+/* Save slots: one wide button each, with a delete X beside it when loading. */
+#slots .modal-box { max-width: 560px; max-height: 97vh; overflow: hidden auto; }
+#slots h2 { font-weight: 400; font-size: 34px; }
+#slot-list { display: flex; flex-direction: column; gap: 12px; }
+.slot { display: flex; gap: 12px; align-items: center; }
+#slots .slot-pick { flex: 1; min-width: 0; display: flex; gap: 16px; align-items: center; text-align: left; padding: 8px 14px; }
+.slot-pick .num { color: var(--dim); }
+.slot-pick strong { display: block; font-weight: 400; color: var(--accent); overflow-wrap: anywhere; }
+.slot-pick small { display: block; font-size: var(--font-sm); color: var(--dim); }
+.slot.current .slot-pick { border-color: var(--accent); }
+#slots .slot-delete { flex: 0 0 44px; align-self: stretch; padding: 0; }
+.slot-delete:hover { color: var(--accent); }
+
 /* The thief's wheel of chance: a spinning SVG under a fixed pointer. */
 #modal-wheel { position: relative; width: 220px; height: 220px; margin: 0 auto; }
 #modal-wheel .wheel { width: 100%; height: 100%; border-radius: 50%; border: 5px solid var(--accent); box-shadow: 4px 4px 0 #000; }
@@ -267,8 +303,8 @@ tr.key td { color: var(--accent); }
 #modal-wheel.lose .wheel { box-shadow: 0 0 34px 6px var(--red); }
 
 /* Too narrow for three columns: map on top, panels side by side below. */
-@media (max-width: 1125px) {
-  .hud-layout { grid-template-columns: repeat(2, minmax(0, 308px)); }  /* together as wide as the map */
+@media (max-width: 1024px) {
+  .hud-layout { grid-template-columns: repeat(2, minmax(0, 256px)); }  /* together as wide as the map */
   .map-wrap { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
   .hud-layout > .sidebar { height: auto; min-height: 0; }
 }
@@ -291,7 +327,7 @@ tr.key td { color: var(--accent); }
 @media (max-width: 600px) {
   :root { --font-sm: 9px; --font: 11px; --font-h: 18px; }
   #screen-create { --font-sm: 16px; --font: 19px; --font-h: 34px; }
-  #screen-explore, #modal, #shop { --font-sm: 16px; --font: 19px; }
+  #screen-explore, #modal, #shop, #slots { --font-sm: 16px; --font: 19px; }
   .shop-ware { flex-direction: column; text-align: center; }
   .shop-ware > div:first-child, #shop .shop-ware .buy { flex: none; }
   #shop .modal-box { gap: 10px; }

@@ -47,9 +47,21 @@ const UI = {
     return '<table>' + pairs.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('') + '</table>';
   },
 
-  // Class name with the hero's own level beside it.
+  // Names are typed by the player, so never drop them into HTML unescaped.
+  escape(text) { return $('<i>').text(text).html(); },
+
+  // "Sarah (Cleric)", or just the class for a hero without a name.
+  nameTag(player) {
+    const cls = Classes.find(player.classId).name;
+    return player.name ? `${this.escape(player.name)} <span class="hero-class">(${cls})</span>` : cls;
+  },
+
+  // Name, class and the hero's own level. The side panel stacks them.
   heroTitle() {
-    return `${Player.heroClass().name}<span class="lvl">LVL ${state.player.level}</span>`;
+    const p = state.player, cls = Player.heroClass().name;
+    const level = `<span class="lvl">LVL ${p.level}</span>`;
+    if (!p.name) return cls + level;
+    return `<span class="hero-name">${this.escape(p.name)}</span> <span class="hero-sub"><span class="hero-role">${cls}</span>${level}</span>`;
   },
 
   heroRows() {
@@ -67,7 +79,7 @@ const UI = {
   },
 
   updateHud() {
-    $('#hud-stats').html(this.rows([['Storey', state.depth]]) + this.heroRows());   // floor of the tower
+    $('#hud-stats').html(this.rows([['Storey', state.depth], ['Chests left', GameMap.chestsLeft()]]) + this.heroRows());   // floor of the tower
     $('#hud-name').html(this.heroTitle());
     const heal = Magic.find('heal');
     $('#btn-heal').text(`${heal.name} · ${heal.cost} Mana [H]`).toggleClass('unaffordable', state.player.mp < heal.cost);
@@ -110,12 +122,13 @@ const UI = {
     return `<svg viewBox="-100 -100 200 200" aria-hidden="true">${slices}<circle r="16"/></svg>`;
   },
 
-  // Ask the player to spin, then call onDone(true) if the wheel stops on
-  // `target` or higher. Only the [Y] / Enter choice exists: no backing out.
+  // Spin the wheel straight away, then call onDone(true) if it stops on
+  // `target` or higher. There's no backing out; Enter (Return) closes the result.
   wheelCheck(text, target, results, onDone) {
     const stage = (message, label, onYes) => {
       this.prompt(message, label, '', onYes, null);
       state.modal.enter = true;
+      state.modal.noY = true;                    // this popup answers to Enter, not Y
       $('#modal-wheel').removeClass('hidden');
     };
     const spin = () => {
@@ -131,12 +144,12 @@ const UI = {
       const spinning = state.modal;
       setTimeout(() => {
         if (state.modal !== spinning) return;
-        stage(`The wheel stops on ${roll}. ${success ? results.win : results.lose}`, 'Continue [Y]', () => onDone(success));
+        stage(`The wheel stops on ${roll}. ${success ? results.win : results.lose}`, success ? 'Noice! [Enter]' : 'Soldier bravely on [Enter]', () => onDone(success));
         $('#modal-wheel').addClass(success ? 'win' : 'lose');
       }, CONFIG.WHEEL_TIME + 150);
     };
-    stage(text, 'Spin the wheel [Y]', spin);
     $('#modal-wheel').removeClass('win lose').find('.wheel').removeAttr('style').html(this.wheelSvg(target));
+    spin();
   },
 
   /* ---- level up ---- */
@@ -190,6 +203,7 @@ const UI = {
     const roll = state.roll, cls = state.rollClass, best = Classes.keyStats(cls);
     $('#create-title').text(`Play a ${cls.name}?`);
     $('#roll-role').text(cls.role);
+    $('#hero-name').attr('placeholder', `Name your ${cls.name}?`);
     $('#roll-why').text(`Best fit: ${best.map(k => STATS.find(s => s[0] === k)[1]).join(' + ')}`);
     $('#roll-table').html(STATS.map(([key, name]) => {
       const mod = modifier(roll[key].total);
@@ -248,6 +262,7 @@ const UI = {
 
   // The monster is dead: flash the skull and crossbones, then let it fade.
   deathMark() {
+    Sound.boom();
     const $mark = $('#death-mark').removeClass('show');
     void $mark[0].offsetWidth;                  // restart the CSS animation
     $mark.addClass('show').one('animationend', () => $mark.removeClass('show'));
