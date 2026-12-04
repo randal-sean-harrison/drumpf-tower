@@ -236,10 +236,14 @@ const UI = {
 
   updateCombat() {
     const m = state.combat.monster, { over, menu } = state.combat;
-    $('#panel-monster .card').html(`<h3>${m.name}</h3>` +
+    $('#panel-monster .card').html(`<h3>${this.escape(m.personalName)}</h3>` +
+      `<p class="monster-type">(${m.name})</p>` +
+      `<p class="monster-about">${this.escape(m.description)}</p>` +
+      '<div class="monster-stats">' +
       this.rows([['Level', m.level], ['HP', `${m.hp}/${m.maxHp}`], ['Attack', `1d${m.attack}`]]) +
       this.bar(m.hp, m.maxHp, 'hp') +
-      (m.dazed ? this.rows([['Status', 'Befuddled']]) : ''));
+      (m.dazed ? this.rows([['Status', 'Befuddled']]) : '') +
+      '</div>');
     $('#panel-hero .card').html(`<h3>${this.heroTitle()}</h3>` + this.heroRows() +
       this.rows([['Attack', `1d8${modifier(state.player.stats.str) >= 0 ? '+' : ''}${modifier(state.player.stats.str) + state.player.level - 1}`]]));
     const ability = Abilities.current();

@@ -1,20 +1,6 @@
 /* DRUMPF TOWER — combat.js
-   Monster roster and turn-based fighting.
+   Turn-based fighting. The monsters themselves are listed in monsters.js.
    Spells live in spells.js, class abilities in abilities.js. */
-
-const MONSTERS = [
-  // name, sprite, level (also the earliest depth-tier it shows up), hp, attack die, flavor
-  // curse (optional): chance that a hit also drains 1 point from a random ability
-  { name: 'Belfry Bat',       sprite: 'bat',      level: 1, hp: 6,  attack: 4,  intro: 'flaps at your face.' },
-  { name: 'Cellar Pudding',   sprite: 'slime',    level: 1, hp: 9,  attack: 4,  intro: 'wobbles menacingly.' },
-  { name: 'Sewer Rat',        sprite: 'rat',      level: 1, hp: 7,  attack: 4,  intro: 'eyes your bootlaces hungrily.' },
-  { name: 'Cobweb Spider',    sprite: 'spider',   level: 1, hp: 8,  attack: 4,  curse: 0.08, intro: 'drops in on a very smug thread.' },
-  { name: 'Candle Imp',       sprite: 'imp',      level: 2, hp: 11, attack: 6,  curse: 0.10, intro: 'would love to set you alight.' },
-  { name: 'Mildew Goblin',    sprite: 'goblin',   level: 2, hp: 12, attack: 6,  intro: 'demands a toll.' },
-  { name: 'Sulking Skeleton', sprite: 'skeleton', level: 3, hp: 16, attack: 8,  curse: 0.12, intro: 'rattles with resentment.' },
-  { name: 'Gravel Ogre',      sprite: 'ogre',     level: 4, hp: 26, attack: 10, intro: 'was having a nap.' },
-  { name: 'Rent Wraith',      sprite: 'wraith',   level: 5, hp: 30, attack: 12, curse: 0.20, intro: 'says you owe back-rent.' }
-];
 
 const Combat = {
   spawn() {

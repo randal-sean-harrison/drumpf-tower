@@ -199,6 +199,11 @@ tr.key td { color: var(--accent); }
   46% { transform: translateX(0); }
   10%, 65% { border-color: var(--flash); background-color: var(--tint); box-shadow: 0 0 34px var(--flash); }
 }
+/* Monster's own name, then its type, a short description, and a gap before the numbers. */
+.monster-type { color: var(--text); }
+.monster-about { margin-top: 8px; color: var(--dim); line-height: 1.35; }
+.monster-stats { margin-top: 18px; }
+
 /* A slain monster: the skull and crossbones pops up over its panel, then fades. */
 #panel-monster { position: relative; }
 #death-mark { position: absolute; left: 50%; top: 50%; width: 200px; max-width: 80%; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -50%); }

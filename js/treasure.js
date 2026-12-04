@@ -39,7 +39,7 @@ const Treasure = {
       const spot = GameMap.randomFloor(state.level, state.player);
       Player.place(spot);
       GameMap.revealAroundPlayer();
-      return 'The lid yawns, the floor lurches... you are somewhere else!';
+      return 'The lid yawns, the floor lurches... you find you are somewhere else!';
     }
   ],
 
