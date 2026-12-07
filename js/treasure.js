@@ -3,18 +3,82 @@
    Every class gets a spin of the wheel to dodge a trap. Thieves dodge more
    often, and loot the coffer when they do (they also find more: see map.js).
    Opening every chest on a storey earns a bonus (checkCleared).
+   Two traps start a fight: the Mimic (in monsters.js) and the alarm bell.
    To add an outcome, push another function that returns a message. Give it a
    `pointless()` test if there are times it shouldn't be offered. */
+
+// What you see when you step onto a chest: one is picked at random. Add your own.
+const CHEST_SIGHTS = [
+  'A battered coffer sits here, looking innocent. Far too innocent.',
+  'A gilded chest squats in the corner, monogrammed with a large and tasteless D.',
+  'A chest bears a sign: "THE BEST CHEST. EVERYONE SAYS SO."',
+  'A dusty strongbox hums a tuneless little song to itself.',
+  'A coffer sits here, its lock grinning at you in a way locks should not.',
+  'An iron-banded trunk. Someone has scratched "NOT A TRAP" into the lid.',
+  'A squat little chest wheezes as you approach. Probably the hinges.',
+  'A chest sits in a puddle of something. You decide not to ask what.',
+  'A lacquered box gleams under your torch, far too polished for this filthy place.',
+  'A crate stamped "Tremendous Valuables (Do Not Audit)".',
+  'An old sea chest, miles from any sea, smelling faintly of herring.',
+  'A coffer wrapped in red tape. Somebody really did not want this opened.',
+  'A heavy chest with gold-plated corners. The plating is already peeling.',
+  'A small casket with a note: "Open me. Nobody gets hurt. Trust me."'
+];
+
+// What a purse of gold smells of: one line from either list, at random.
+// Each finishes the sentence "It smells of ...". Add or change lines freely.
+const PURSE_SMELLS = {
+ good: [
+   "Elderberry pie cooling on a witch’s windowsill.",
+   "Warm bread tucked under a baker’s cloak.",
+   "Honey cakes fresh from the abbey oven.",
+   "Orange peel and cloves. Someone spends Yule in style.",
+   "The cedar chest where a dragon keeps its good waistcoats.",
+   "Garlic butter sizzling in a tavern skillet.",
+   "Peppermint strong enough to wake the dead.",
+   "Roast apples stuffed with brown sugar and a generous splash of brandy.",
+   "Pipe tobacco with a sweet curl of cherry smoke.",
+   "Wild lavender crushed under a ranger’s bedroll.",
+   "Rosemary and the crisp corner of a roast potato.",
+   "Warm beeswax from a chapel full of birthday candles.",
+   "Cinnamon buns. There’s even a little icing on the drawstring.",
+   "Mulled cider made by an innkeeper with a heavy hand for rum.",
+   "Fresh pine and the first clean breath outside a dungeon."
+ ],
+ bad: [
+   "Cheese old enough to remember the king’s grandfather.",
+   "A knight’s left boot after a six-month siege.",
+   "A troll’s breath, with a little mint fighting for its life.",
+   "Pickled herring in a distinctly unpickled state.",
+   "A wet owlbear. Both halves.",
+   "The last inch of ale in the communal tankard.",
+   "Whatever woke up.",
+   "A boiled egg the previous adventurer packed for luck.",
+   "The rag the goblin cook uses to clean his other rag.",
+   "A saddle blanket peeled off a rented mule.",
+   "Cabbage soup on its third king.",
+   "A moat at low water and high summer.",
+   "Mushrooms growing inside something that ought to be hollow.",
+   "A privy with excellent acoustics and very poor ventilation.",
+   "A skunk. Judging by the knots, it tied the sack itself."
+ ]
+};
 
 const Treasure = {
   // Gold found in a coffer, for a purse or a thief's loot (sizes: see state.js).
   purse() { return CONFIG.PURSE_START + die(20) * 2 + CONFIG.PURSE_STEP * (state.depth - 1); },
 
+  // "It smells of ...", from PURSE_SMELLS.
+  smell() {
+    const line = pick(pick([PURSE_SMELLS.good, PURSE_SMELLS.bad]));
+    return `It smells of ${line[0].toLowerCase() + line.slice(1)}`;
+  },
+
   boons: [
     () => {
       const gold = Treasure.purse();
       state.player.gold += gold;
-      return `A purse of ${gold} gold! It smells faintly of cheese.`;
+      return `A purse of ${gold} gold! ${Treasure.smell()}`;
     },
     Object.assign(
       () => `A warm cordial. You recover ${Player.heal(die(8) + 4)} HP.`,
@@ -40,11 +104,53 @@ const Treasure = {
       Player.place(spot);
       GameMap.revealAroundPlayer();
       return 'The lid yawns, the floor lurches... you find you are somewhere else!';
-    }
+    },
+    () => {                                   // mimic: the chest itself attacks
+      Treasure.fight = Combat.make(MONSTERS.find(m => m.sprite === 'mimic'));
+      return 'The coffer yawns wide, showing rows of teeth. It was never a chest at all!';
+    },
+    () => {                                   // alarm: a random monster comes running
+      Treasure.fight = Combat.spawn();
+      return 'A shrill little bell clangs inside the lid. Something heard it...';
+    },
+    () => {
+      state.player.poison = CONFIG.POISON_STEPS;
+      return `A green cloud puffs out. You feel queasy: poisoned for ${CONFIG.POISON_STEPS} steps.`;
+    },
+    Object.assign(() => {
+      state.player.mp = 0;
+      return 'A purple glow slurps up every last drop of your Mana.';
+    }, { pointless: () => state.player.mp === 0 }),
+    Object.assign(() => {
+      const gold = Math.min(state.player.gold, die(50));
+      state.player.gold -= gold;
+      return `A grubby little hand darts out and snatches ${gold} gold.`;
+    }, { pointless: () => state.player.gold === 0 }),
+    () => {
+      const dmg = die(6) + state.depth;
+      Player.hurt(dmg);
+      if (state.player.hp > 0) {
+        Player.place(GameMap.randomFloor(state.level, state.player));
+        GameMap.revealAroundPlayer();
+      }
+      return `A trapdoor! You drop through, take ${dmg} damage, and land somewhere else.`;
+    },
+    Object.assign(() => {
+      const p = state.player, before = p.stats.cha;
+      p.stats.cha = Math.max(3, before - CONFIG.TAN_LOSS);
+      p.tan = before - p.stats.cha;           // given back on the next storey (Player.washOff)
+      Player.recalcMaximums();
+      return `A nozzle hisses and coats you in streaky orange. Charisma -${p.tan} until the next storey.`;
+    }, { pointless: () => state.player.tan > 0 || state.player.stats.cha <= 3 }),
+    Object.assign(() => {
+      const p = state.player, xp = Math.min(p.xp, die(10) + 5 * state.depth);
+      p.xp -= xp;                             // never below this level's start
+      return `A spiteful mirror mocks your haircut. You lose ${xp} XP.`;
+    }, { pointless: () => state.player.xp === 0 })
   ],
 
   offer() {
-    UI.prompt('A battered coffer sits here, looking innocent. Far too innocent.',
+    UI.prompt(pick(CHEST_SIGHTS),
       'Open it [Enter]', 'Leave it [Del]',
       () => this.open(),
       () => UI.log('You leave the coffer alone. It looks disappointed.'));
@@ -59,27 +165,43 @@ const Treasure = {
 
     const thief = p.classId === 'thief';
     const target = thief ? CONFIG.THIEF_EVADE_ROLL : CONFIG.EVADE_ROLL;
+    // A thief who dodges also loots the coffer: decided now, so the wheel's result can say so.
+    const gold = thief ? this.purse() : 0;
+    const loot = { gold, text: `You slip past the trap and pocket ${gold} gold. ${this.smell()}` };
     UI.wheelCheck(`A trap! ${thief ? "Your thief's reflexes serve you well." : 'Quick, jump clear.'} Land on ${target} or higher to dodge it.`,
       target,
-      { win: thief ? 'Nimble fingers! You dodge the trap.' : 'You leap clear!', lose: 'Too slow! The trap catches you.' },
-      (dodged) => dodged ? this.dodge() : this.resolve(this.traps, 'bad'));
+      { win: thief ? `Nimble fingers! ${loot.text}` : 'You leap clear!', lose: 'Too slow! The trap catches you.' },
+      (dodged) => dodged ? this.dodge(loot) : this.resolve(this.traps, 'bad'));
   },
 
-  // Apply one random outcome from a table and report it.
+  // Apply one random outcome from a table and report it. A trap that sets
+  // Treasure.fight starts a fight, and the storey is checked once you leave it.
   resolve(table, kind) {
     const useful = table.filter(outcome => !(outcome.pointless && outcome.pointless()));
-    UI.log(pick(useful)(), kind);
+    this.fight = null;
+    const message = pick(useful)();
+    UI.log(message, kind);
     UI.updateHud();
     if (state.player.hp <= 0) return Game.die('a coffer with opinions');
+    if (this.fight) return this.announce(message, this.fight, () => this.checkCleared());
     this.checkCleared();
   },
 
+  // A trap has called up a monster: say so before the fight begins.
+  // `after` runs once you walk away from the fight (chests pass checkCleared).
+  announce(message, monster, after) {
+    UI.prompt(`${message} A ${monster.name} attacks!`, 'To arms! [Enter]', '',
+      () => Combat.start(monster, after), null);
+    state.modal.enter = true;
+    state.modal.noY = true;                   // Enter, like the trap wheel
+  },
+
   // Beating the trap means no harm. Only a thief also loots the coffer.
-  dodge() {
+  // `loot` is the thief's haul from open(), shown on the wheel and paid here.
+  dodge(loot) {
     if (state.player.classId === 'thief') {
-      const gold = this.purse();
-      state.player.gold += gold;
-      UI.log(`You slip past the trap and pocket ${gold} gold.`, 'good');
+      state.player.gold += loot.gold;
+      UI.log(loot.text, 'good');
     } else {
       UI.log('You leap clear of the trap, empty-handed but unharmed.', 'good');
     }
@@ -98,6 +220,7 @@ const Treasure = {
     const message = `Every coffer on storey ${state.depth} is yours! Bonus: ${gold} gold.`;
     UI.log(message, 'good');
     UI.updateHud();
+    if (state.modal) return;                  // a level-up popup is open: the log will do
     UI.prompt(message, 'Continue [Enter]', '', () => {}, null);
     state.modal.enter = true;
   }

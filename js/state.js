@@ -23,6 +23,10 @@ const CONFIG = {
   EVADE_ROLL: 5,         // every other class needs this or higher (5 = 33%)
   ENCOUNTER_CHANCE: 0.07,// chance of a monster per step
   SAFE_STEPS: 4,         // guaranteed quiet steps after a fight or new level
+  FLOOR_TRAPS: 5,        // hidden floor traps per storey (thieves can see them)
+  STUCK_STEPS: 3,        // bear trap: tries it takes to pull free
+  POISON_STEPS: 8,       // gas trap: lose 1 HP per step for this many steps (never below 1 HP)
+  TAN_LOSS: 4,           // spray-tan trap: Charisma lost until the next storey
   BOON_CHANCE: 0.5,      // otherwise a treasure is a trap
   XP_PER_LEVEL: 60,      // next level needs (your LVL x this) XP; higher = tougher
   HEAL_PRICE: 2,         // monk: gold per hit point
@@ -50,7 +54,7 @@ function resetState() {
     screen: 'intro',     // intro | create | explore | combat | dead
     modal: null,         // active yes/no prompt, if any
     roll: null,          // pending character-creation roll
-    rollClass: null,     // class that roll suits best (see classes.js)
+    rollClass: null,     // class chosen on the creation screen
     player: null,
     slot: null,          // save slot this hero was loaded from or last saved to
     level: null,         // current dungeon level (see map.js)
@@ -72,4 +76,9 @@ resetState();
 const rand = (n) => Math.floor(Math.random() * n);          // 0 .. n-1
 const die = (sides) => 1 + rand(sides);                     // 1 .. sides
 const pick = (list) => list[rand(list.length)];
+const shuffle = (list) => {                                 // a shuffled copy
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) { const j = rand(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+};
 const modifier = (score) => Math.floor((score - 10) / 2);   // D&D style

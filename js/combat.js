@@ -5,17 +5,24 @@
 const Combat = {
   spawn() {
     const maxLevel = state.depth + 1;
-    let pool = MONSTERS.filter(m => m.level <= maxLevel);
+    let pool = MONSTERS.filter(m => m.level <= maxLevel && !m.trapOnly);
     if (pool.length > 1) pool = pool.filter(m => m.name !== state.lastMonster);  // no back-to-back repeats
     const base = pick(pool);
     state.lastMonster = base.name;
+    return this.make(base);
+  },
+
+  // A fighting copy of a monster from monsters.js, toughened for this storey.
+  make(base) {
     const bonus = Math.max(0, state.depth - base.level);   // old foes toughen up
     const hp = base.hp + bonus * 5;
     return { ...base, level: base.level + bonus, hp, maxHp: hp, dazed: 0 };
   },
 
-  start() {
-    state.combat = { monster: this.spawn(), over: false, menu: false, busy: false, abilityCooldown: 0 };
+  // monster: a particular foe (from make), or leave out for a random one.
+  // after: something to do once you walk away from the fight alive.
+  start(monster, after) {
+    state.combat = { monster: monster || this.spawn(), after, over: false, menu: false, busy: false, abilityCooldown: 0 };
     UI.showScreen('combat');
     UI.openCombat();
     UI.combatLog(`A ${state.combat.monster.name} ${state.combat.monster.intro}`);
@@ -130,7 +137,7 @@ const Combat = {
     p.kills++;
     UI.deathMark();
     UI.combatLog(`The ${m.name} is vanquished! +${xp} XP, +${gold} gold.`, 'good');
-    UI.log(`You defeated a ${m.name}.`, 'good');
+    UI.log(`You defeated a ${m.name}. +${xp} XP, +${gold} gold.`, 'good');
     const before = p.level;
     Player.gainXp(xp);
     if (p.level > before) UI.combatLog(`LEVEL UP! You are now level ${p.level}.`, 'good');
@@ -147,11 +154,13 @@ const Combat = {
   leave() {
     if (!state.combat || !state.combat.over) return;
     const cause = state.combat.cause || `a ${state.combat.monster.name}`;
+    const after = state.combat.after;
     state.combat = null;
     state.safeSteps = CONFIG.SAFE_STEPS;
     if (state.player.hp <= 0) return Game.die(cause);
     UI.showScreen('explore');
     UI.updateHud();
     if (state.pendingLevels > 0) UI.levelUp();
+    if (after) after();
   }
 };

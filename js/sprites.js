@@ -252,6 +252,18 @@ const SPRITES = {
     '..bbbbbyybbbbb..', '..bbbbbykbbbbb..', '..bbbbbbbbbbbb..', '..bBBBBBBBBBBb..',
     '..yy........yy..', '................', '................', '................'
   ],
+  mimic: [
+    '................', '..BBBBBBBBBBBB..', '.BbbbbbbbbbbbbB.', '.ByyyyyyyyyyyyB.',
+    '.BbrkbbbbbbrkbB.', '.BbbbbbbbbbbbbB.', '.BwkwkwkwkwkwkB.', '.BkkkkkkkkkkkkB.',
+    '.BkkkkrrrrkkkkB.', '.BkkkrrrrrrkkkB.', '.BkwkwkwkwkwkwB.', '.BbbbbbyybbbbbB.',
+    '.ByyyyyyyyyyyyB.', '.BbbbbbbbbbbbbB.', '..BBBBBBBBBBBB..', '................'
+  ],
+  floortrap: [
+    '................', '................', '..RRRRRRRRRRRR..', '..R..........R..',
+    '..R.s..s..s..R..', '..R.d..d..d..R..', '..R..........R..', '..R..s..s..s.R..',
+    '..R..d..d..d.R..', '..R..........R..', '..R.s..s..s..R..', '..R.d..d..d..R..',
+    '..R..........R..', '..RRRRRRRRRRRR..', '................', '................'
+  ],
   stairs: [
     'dddddddddddddddd', 'dkkkkkkkkkkkkkkd', 'dsssssssssssssdd', 'dkdddddddddddddd',
     'dkkkksssssssssdd', 'dkkkkddddddddddd', 'dkkkkkkssssssssd', 'dkkkkkkddddddddd',

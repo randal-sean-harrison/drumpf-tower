@@ -11,14 +11,22 @@ const KEY_MOVES = {
 const Game = {
   toCreation() {
     $('#hero-name').val('');          // a new hero, a new name (re-rolling keeps it)
+    state.rollClass = pick(CLASSES);  // start on a random class; the buttons change it
     UI.showScreen('create');
     this.reroll();
   },
 
-  // Roll fresh stats and let them decide the class.
+  // Roll fresh stats for the class currently chosen (best rolls to its key stats).
   reroll() {
-    state.roll = Player.rollStats();
-    state.rollClass = Classes.choose(state.roll);
+    state.roll = Player.rollStats(state.rollClass);
+    UI.renderRoll();
+  },
+
+  // A class button on the creation screen.
+  pickClass(id) {
+    if (!Classes.find(id)) return;
+    state.rollClass = Classes.find(id);
+    state.roll = Player.arrange(Object.values(state.roll), state.rollClass);   // same numbers, dealt for this class
     UI.renderRoll();
   },
 
@@ -28,7 +36,7 @@ const Game = {
     state.log = [];
     this.enterLevel();
     UI.showScreen('explore');
-    UI.log('You step forth cautiously into Drumpf Tower... The screams and howls of Drumpf\'s tortured slaves echo from above. Where will you go from here?...');
+    UI.log('You step forth cautiously into Drumpf Tower... The screams and howls of Drumpf\'s tortured servants echo from above. Where will you go from here?...');
   },
 
   enterLevel() {
@@ -43,6 +51,7 @@ const Game = {
   descend() {
     state.depth++;
     this.enterLevel();
+    Player.washOff();
     const healed = Player.heal(5);
     Player.restoreMana(state.player.maxMp);
     UI.updateHud();
@@ -61,7 +70,9 @@ const Game = {
     const now = performance.now();
     if (now - state.lastMove < CONFIG.MOVE_DELAY) return;
     state.lastMove = now;
+    if (FloorTraps.held()) return;                 // caught in a bear trap
     if (!Player.tryMove(dx, dy)) return;
+    Player.tickPoison();
     if (++state.steps % CONFIG.MANA_REGEN_STEPS === 0) {
       Player.restoreMana(1);
       UI.updateHud();
@@ -70,6 +81,7 @@ const Game = {
     const tile = GameMap.tileAt(state.player.x, state.player.y);
     if (tile === TILES.TREASURE) return Treasure.offer();
     if (tile === TILES.MERCHANT) return Shop.open();
+    if (tile === TILES.TRAP) return FloorTraps.spring();
     if (tile === TILES.STAIRS) {
       return UI.prompt(`A stairwell stretches up into the dark.${this.chestReminder()} Go higher?`,
         'Ascend [Y]', 'Stay [N]',
@@ -91,8 +103,29 @@ const Game = {
     $('#dead-summary').text(`${name ? `${name}, a` : 'A'} ${Player.heroClass().name} LVL ${level}, you were slain by ${cause} on storey ${state.depth}. ` +
       `You vanquished ${kills || 'no'} ${kills === 1 ? 'foe' : 'foes'} and left behind ${gold || 'no'} gold. ` +
       'So many chances! So many choices! You really should have brushed more—and voted!');
+    $('#trump-offer').toggleClass('hidden', !!state.player.trumped);
     UI.showScreen('dead');
     Sound.boom();                        // your own skull pops up
+  },
+
+  // Death screen, once per hero: get up again, but every ability becomes 5.
+  // The drop can't be bought back from the monk; later bonuses count from 5.
+  trumpCard() {
+    const p = state.player;
+    if (state.screen !== 'dead' || !p || p.trumped) return;
+    p.trumped = true;
+    STATS.forEach(([key]) => { p.stats[key] = 5; });
+    p.changes = {};
+    p.poison = 0;
+    p.tan = 0;
+    Player.recalcMaximums();
+    p.hp = p.maxHp;
+    p.mp = p.maxMp;
+    state.safeSteps = CONFIG.SAFE_STEPS;
+    UI.showScreen('explore');
+    UI.updateHud();
+    UI.log('You play the Trump card — the rules simply do not apply to folks this moronic... You stagger to your feet, somehow alive. Every ability is now 5.', 'good');
+    if (state.pendingLevels > 0) UI.levelUp();
   },
 
   restart() {
@@ -144,6 +177,7 @@ const Game = {
     if (state.screen === 'explore') {
       if (KEY_MOVES[key]) this.step(...KEY_MOVES[key]);
       if (once && key === 'h') Magic.cast('heal');
+      if (once && key === 'm') Music.toggle();
       if (once && key === 'v') Slots.open('save');
       if (once && key === 'escape') this.quit();
       return;
@@ -168,6 +202,7 @@ const Game = {
       }
       if (key === 'enter') Combat.leave();
     } else if (state.screen === 'dead' && key === 'enter') this.restart();
+    else if (state.screen === 'dead' && key === 't') this.trumpCard();
   },
 
   loop(time) {
@@ -189,6 +224,8 @@ $(function () {
   Sound.init();
   $('#copyright-year').text(new Date().getFullYear());
   $('#btn-reroll').on('click', () => Game.reroll());
+  $('#btn-trump').on('click', function () { this.blur(); Game.trumpCard(); });
+  $('#class-picker').on('click', '[data-class]', function () { Game.pickClass($(this).data('class')); this.blur(); });
   $('#btn-accept').on('click', () => Game.accept());
   $('#btn-create-quit').on('click', () => Game.toTitle());
   $('#btn-fight').on('click', () => Combat.fight());
@@ -199,6 +236,8 @@ $(function () {
   $('#spell-bar').on('click', '[data-spell]', function () { Magic.cast($(this).data('spell')); });
   $('#spell-bar').on('click', '#btn-spell-back', () => Combat.toggleSpells());
   $('#btn-heal').on('click', function () { this.blur(); Magic.cast('heal'); });
+  $('#btn-music-corner').on('click', function () { this.blur(); Music.toggle(); });
+  Music.init();
   $('#btn-quit').on('click', function () { this.blur(); Game.quit(); });
   $('#btn-continue').on('click', () => Combat.leave());
   $('#btn-restart').on('click', () => Game.restart());

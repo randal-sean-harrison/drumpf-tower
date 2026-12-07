@@ -58,11 +58,13 @@
     <p id="roll-hp"></p>
     <p id="roll-ability" class="note"></p>
     <hr class="rule">
-    <h2 id="create-title">Play a Hero?</h2>
+    <h2 id="create-title">Play a &hellip;</h2>
+    <!-- One button per class, built by ui.js; the chosen class's description shows below. -->
+    <div id="class-picker" class="buttons" role="group" aria-label="Choose your class"></div>
     <p id="roll-role" class="note"></p>
     <input id="hero-name" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Your hero's name">
     <div class="buttons">
-      <button id="btn-reroll" class="btn">Re-roll [R]</button>
+      <button id="btn-reroll" class="btn">Re-roll stats [R]</button>
       <button id="btn-accept" class="btn primary">Accept [Enter]</button>
       <button id="btn-create-quit" class="btn quit">Quit [Esc]</button>
     </div>
@@ -78,6 +80,16 @@
       </aside>
       <div class="map-wrap">
         <canvas id="map-canvas"></canvas>
+        <!-- Same speaker as the title picture, here for the music. -->
+        <button id="btn-music-corner" class="corner-sound" aria-label="Mute music (M)" title="Mute music (M)">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+            <path fill="currentColor" d="M3 9h4l6-5v16l-6-5H3z"/>
+            <g class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M16 9a4.5 4.5 0 0 1 0 6"/><path d="M18.500 6a8.500 8.500 0 0 1 0 12"/>
+            </g>
+            <path class="cross" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/>
+          </svg>
+        </button>
       </div>
       <aside class="sidebar">
         <h3 id="hud-name"></h3>
@@ -139,6 +151,11 @@
     <div id="dead-mark" class="skull-mark" aria-hidden="true"></div>   <!-- filled from #death-mark -->
     <h2 class="danger">You have perished</h2>
     <p id="dead-summary"></p>
+    <!-- Once per hero: cheat death, at a price (Game.trumpCard in main.js). -->
+    <div id="trump-offer">
+      <button id="btn-trump" class="btn">Play the Trump card [T]</button>
+      <p class="note">The rules simply don't apply to you. Through sheer idiocy you survive, but every ability drops to 5. Once per hero.</p>
+    </div>
     <div class="buttons">
       <button id="btn-restart" class="btn primary">New Hero [Enter]</button>
       <button id="btn-dead-load" class="btn load-game hidden">Load save [L]</button>
@@ -152,6 +169,7 @@
         <canvas id="shop-portrait" width="64" height="64"></canvas>
         <h2>The Wandering Monk</h2>
       </div>
+      <p class="shop-tagline">Really a tremendous, tremendous monk. In fact most people say he's the best monk.</p>
       <p id="shop-gold"></p>
       <div id="shop-wares"></div>
       <div id="shop-curses"></div>
@@ -192,7 +210,9 @@
   <script src="js/save.js"></script>
   <script src="js/slots.js"></script>
   <script src="js/sound.js"></script>
+  <script src="js/music.js"></script>
   <script src="js/treasure.js"></script>
+  <script src="js/floortraps.js"></script>
   <script src="js/monsters.js"></script>
   <script src="js/combat.js"></script>
   <script src="js/spells.js"></script>

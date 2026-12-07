@@ -12,6 +12,7 @@
    hp, attack    hit points, and the sides of its attack die
    curse         optional: chance that a hit also drains 1 point from an ability
    intro         finishes the line "A Sewer Rat ..." when a fight starts
+   trapOnly      optional: true means it only appears from a trapped chest
    Keep personalName and description inside double quotes, so apostrophes are
    fine. To use a double quote inside them, write \" instead. */
 const MONSTERS = [
@@ -77,5 +78,12 @@ const MONSTERS = [
     description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
     sprite: 'wraith', level: 5, hp: 30, attack: 12, curse: 0.20,
     intro: 'says you owe back-rent.'
+  },
+  {
+    name: 'Coffer Mimic',
+    personalName: "John Smith",
+    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+    sprite: 'mimic', level: 1, hp: 10, attack: 6, trapOnly: true,
+    intro: 'was never a chest at all.'
   }
 ];

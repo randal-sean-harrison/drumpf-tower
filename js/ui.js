@@ -15,6 +15,7 @@ const UI = {
     $(`#screen-${name}`).removeClass('hidden');
     if (name === 'intro' || name === 'dead') this.refreshLoadButtons();
     Sound.update();
+    Music.update();
     if (document.activeElement) document.activeElement.blur();  // so Enter can't re-click a hidden button
   },
 
@@ -72,14 +73,15 @@ const UI = {
       ['XP', `${p.xp}/${Player.xpToLevel()}`], ['Gold', p.gold],
       ...STATS.map(([key, name]) => {
         const net = Player.netChange(key);     // (+n) green or (-n) red, left of the score
-        const tag = net ? `<span class="${net > 0 ? 'gained' : 'lost'}">(${net > 0 ? '+' : ''}${net})</span> ` : '';
+        const tan = key === 'cha' && p.tan ? `<span class="tanned">(-${p.tan})</span> ` : '';   // orange: until next storey
+        const tag = tan + (net ? `<span class="${net > 0 ? 'gained' : 'lost'}">(${net > 0 ? '+' : ''}${net})</span> ` : '');
         return [name, tag + p.stats[key]];
       })
     ]);
   },
 
   updateHud() {
-    $('#hud-stats').html(this.rows([['Storey', state.depth], ['Chests left', GameMap.chestsLeft()]]) + this.heroRows());   // floor of the tower
+    $('#hud-stats').html(this.rows([['Storey', state.depth], ['Chests left', GameMap.chestsLeft()], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : [])]) + this.heroRows());   // floor of the tower
     $('#hud-name').html(this.heroTitle());
     const heal = Magic.find('heal');
     $('#btn-heal').text(`${heal.name} · ${heal.cost} Mana [H]`).toggleClass('unaffordable', state.player.mp < heal.cost);
@@ -144,7 +146,7 @@ const UI = {
       const spinning = state.modal;
       setTimeout(() => {
         if (state.modal !== spinning) return;
-        stage(`The wheel stops on ${roll}. ${success ? results.win : results.lose}`, success ? 'Noice! [Enter]' : 'Soldier bravely on [Enter]', () => onDone(success));
+        stage(`The wheel stops on ${roll}. ${success ? results.win : results.lose}`, success ? 'Bazinga! [Enter]' : 'Soldier bravely on [Enter]', () => onDone(success));
         $('#modal-wheel').addClass(success ? 'win' : 'lose');
       }, CONFIG.WHEEL_TIME + 150);
     };
@@ -201,7 +203,8 @@ const UI = {
   /* ---- character creation ---- */
   renderRoll() {
     const roll = state.roll, cls = state.rollClass, best = Classes.keyStats(cls);
-    $('#create-title').text(`Play a ${cls.name}?`);
+    $('#class-picker').html(CLASSES.map(c =>
+      `<button class="btn${c.id === cls.id ? ' selected' : ''}" data-class="${c.id}" aria-pressed="${c.id === cls.id}">${c.name}</button>`).join(''));
     $('#roll-role').text(cls.role);
     $('#hero-name').attr('placeholder', `Name your ${cls.name}?`);
     $('#roll-why').text(`Best fit: ${best.map(k => STATS.find(s => s[0] === k)[1]).join(' + ')}`);

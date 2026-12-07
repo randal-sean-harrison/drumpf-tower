@@ -19,7 +19,7 @@ const CLASSES = [
     role: 'A sharp-eyed hunter who strikes swiftly with bow and arrow.',
     hit: 'Your arrow strikes',      miss: 'Your arrow sails into the dark.' },
   { id: 'thief',    name: 'Thief',    sprite: 'thief',    weights: { dex: 0.5, int: 0.3, cha: 0.2 },
-    role: 'A nimble rogue who finds more treasure and is best at dodging the traps that guard it.',
+    role: 'A nimble rogue who finds more treasure and is best at dodging traps.',
     hit: 'Your dagger finds a gap', miss: 'You stab a suspicious shadow.' },
   { id: 'wizard',   name: 'Wizard',   sprite: 'wizard',   weights: { int: 0.5, wis: 0.3, dex: 0.2 },
     role: 'A scholar of magic whose power comes from study and sharp wits.',

@@ -8,9 +8,19 @@ const Player = {
     return { total: dice[0] + dice[1] + dice[2], dice };
   },
 
-  rollStats() {
+  // Six rolls, dealt out for a class: the two highest go to its two key
+  // stats (in random order), the other four to the other stats at random.
+  rollStats(cls) {
+    return this.arrange(STATS.map(() => this.rollStat()), cls);
+  },
+
+  // Deal out a set of six rolls for `cls` (also used when you switch class).
+  arrange(rolls, cls) {
+    const best = [...rolls].sort((a, b) => b.total - a.total);
+    const keys = shuffle(Classes.keyStats(cls));
+    const others = shuffle(STATS.map(([key]) => key).filter(key => !keys.includes(key)));
     const roll = {};
-    STATS.forEach(([key]) => { roll[key] = this.rollStat(); });
+    [...keys, ...others].forEach((key, i) => { roll[key] = best[i]; });
     return roll;
   },
 
@@ -88,6 +98,26 @@ const Player = {
 
   hurt(amount) {
     state.player.hp = Math.max(0, state.player.hp - amount);
+  },
+
+  // Gas trap: each step costs 1 HP, but the poison can't finish you off.
+  tickPoison() {
+    const p = state.player;
+    if (!p.poison) return;
+    p.poison--;
+    if (p.hp > 1) p.hp--;
+    if (!p.poison) UI.log('The poison wears off. You feel almost human again.', 'good');
+    UI.updateHud();
+  },
+
+  // Spray-tan trap: Charisma comes back on the next storey.
+  washOff() {
+    const p = state.player;
+    if (!p.tan) return;
+    p.stats.cha = Math.min(18, p.stats.cha + p.tan);
+    p.tan = 0;
+    this.recalcMaximums();
+    UI.log('The spray tan finally flakes off. Your Charisma returns.', 'good');
   },
 
   xpToLevel() { return state.player.level * CONFIG.XP_PER_LEVEL; },

@@ -2,7 +2,7 @@
    Random level generation, tile queries, fog of war, and canvas rendering.
    A level is: { tiles[y][x], seen[y][x], start: {x, y}, rooms[] } */
 
-const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4 };
+const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5 };   // TRAP: hidden floor trap
 
 const GameMap = {
   canvas: null,
@@ -75,6 +75,7 @@ const GameMap = {
 
     this.placeChests(level, chests);
     if (this.hasMonk(state.depth)) this.placeMerchant(level);
+    this.placeFloorTraps(level, CONFIG.FLOOR_TRAPS);
     return level;
   },
 
@@ -96,6 +97,31 @@ const GameMap = {
     const spot = pick(spotsIn(quiet.length ? pick(quiet) : pick(rooms)));
     tiles[spot.y][spot.x] = TILES.MERCHANT;
   },
+
+  // Floor traps go inside rooms only: never in corridors, never in a doorway
+  // (a room's edge square that opens onto the floor outside), never by the start.
+  placeFloorTraps(level, count) {
+    const { tiles, rooms, start } = level, spots = [];
+    const inside = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+    rooms.forEach(r => {
+      for (let y = r.y; y < r.y + r.h; y++) {
+        for (let x = r.x; x < r.x + r.w; x++) {
+          if (tiles[y][x] !== TILES.FLOOR || Math.abs(x - start.x) + Math.abs(y - start.y) < 4) continue;
+          const doorway = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
+            !inside(r, x + dx, y + dy) && this.isOpenAt(tiles, x + dx, y + dy));
+          if (!doorway) spots.push({ x, y });
+        }
+      }
+    });
+    level.traps = {};                         // "x,y" -> { kind, found } (see floortraps.js)
+    for (let i = 0; i < count && spots.length; i++) {
+      const spot = spots.splice(rand(spots.length), 1)[0];
+      tiles[spot.y][spot.x] = TILES.TRAP;
+      level.traps[`${spot.x},${spot.y}`] = { kind: rand(FloorTraps.kinds.length), found: false };
+    }
+  },
+
+  isOpenAt(tiles, x, y) { return y >= 0 && y < tiles.length && x >= 0 && x < tiles[0].length && tiles[y][x] !== TILES.WALL; },
 
   // Chests go only in rooms, and never more than one to a room.
   placeChests(level, count) {
@@ -193,6 +219,7 @@ const GameMap = {
     if (type === TILES.TREASURE) drawSprite(ctx, 'chest', sx, sy, T);
     if (type === TILES.STAIRS) drawSprite(ctx, 'stairs', sx, sy, T);
     if (type === TILES.MERCHANT) drawSprite(ctx, 'monk', sx, sy, T);
+    if (type === TILES.TRAP && FloorTraps.visible(x, y)) drawSprite(ctx, 'floortrap', sx, sy, T);   // thieves, or once found
   },
 
   render(time) {

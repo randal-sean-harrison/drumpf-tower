@@ -59,6 +59,10 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
 #screen-create .buttons { margin-top: 16px; }
 .rule { width: min(480px, 100%); border: 0; border-top: 3px solid var(--line); margin: 16px 0; }
 #roll-role { max-width: 820px; color: var(--text); }
+/* Class buttons under "Play a ...": the chosen one is lit orange. */
+#screen-create #class-picker { margin-top: 4px; gap: 8px; }
+#screen-create #class-picker .btn { padding: 4px 12px; font-size: var(--font-sm); }
+#screen-create #class-picker .btn.selected { color: var(--accent); border-color: var(--accent); }
 #roll-ability { max-width: 820px; }
 #roll-ability strong { color: var(--green); font-weight: normal; }
 
@@ -98,11 +102,11 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
 #btn-load:focus-visible { outline: 2px solid var(--accent); }
 
 /* Wind on/off: an orange circle in the picture's bottom right corner. */
-#btn-sound { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #ff7a1a; color: #fff; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .7); opacity: .35; transition: opacity .2s; }
-#btn-sound:hover, #btn-sound:focus-visible { opacity: .75; background: #ff9440; }
-#btn-sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-#btn-sound .waves, #btn-sound.on .cross { display: none; }
-#btn-sound.on .waves { display: inline; }
+#btn-sound, #btn-music-corner { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #ff7a1a; color: #fff; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .7); opacity: .35; transition: opacity .2s; }
+#btn-sound:hover, #btn-sound:focus-visible, #btn-music-corner:hover, #btn-music-corner:focus-visible { opacity: .75; background: #ff9440; }
+#btn-sound:focus-visible, #btn-music-corner:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#btn-sound .waves, #btn-sound.on .cross, #btn-music-corner .waves, #btn-music-corner.on .cross { display: none; }
+#btn-sound.on .waves, #btn-music-corner.on .waves { display: inline; }
 
 /* Creator credit: round portrait in the window's bottom left corner. */
 .credit { position: fixed; left: 3rem; bottom: 3rem; display: flex; align-items: center; gap: 16px; font: 20px/1.3 var(--gothic); letter-spacing: 1.5px; color: #b9bcc8; }
@@ -134,7 +138,7 @@ tr.key td { color: var(--accent); }
 /* Dungeon layout: equal side columns keep the map dead centre. */
 #screen-explore { max-width: 1200px; }
 .hud-layout { display: grid; grid-template-columns: minmax(215px, 260px) max-content minmax(215px, 260px); gap: 16px; align-items: stretch; justify-content: center; }
-.map-wrap { border: 4px solid var(--line); align-self: start; background: #000; }
+.map-wrap { position: relative; border: 4px solid var(--line); align-self: start; background: #000; }
 .sidebar { background: var(--panel); border: 4px solid var(--line); padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 /* The map alone sets the row height, so both panels match it exactly. */
 .hud-layout > .sidebar { height: 0; min-height: 100%; overflow-y: auto; }
@@ -175,6 +179,10 @@ tr.key td { color: var(--accent); }
 }
 #dead-summary { max-width: 600px; line-height: 1.7; }
 #screen-dead .buttons { margin-top: 36px; }
+#trump-offer { margin-top: 28px; max-width: 560px; }
+#screen-dead #btn-trump { color: var(--accent); border-color: var(--accent); }
+#trump-offer .note { margin-top: 10px; line-height: 1.4; }
+#trump-offer + .buttons { margin-top: 24px; }
 #screen-combat .btn, #screen-dead .btn { padding: 6px 14px; letter-spacing: inherit; word-spacing: inherit; }
 #screen-combat .panel .card { line-height: 1.15; }
 #screen-combat .vitals { margin: 8px 0; }
@@ -239,6 +247,7 @@ tr.key td { color: var(--accent); }
 /* Merchant: one row per service: what it is, how much, and the buy button. */
 .shop-head { display: flex; align-items: center; justify-content: center; gap: 16px; }
 .shop-head h2 { font-weight: 400; font-size: 36px; }
+.shop-tagline { margin-top: -4px; font-size: var(--font-sm); color: var(--dim); }
 #shop-portrait { background: #000; border: 3px solid var(--line); }
 #shop-wares { display: flex; flex-direction: column; gap: 10px; }
 .shop-ware { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; align-items: center; text-align: left; padding-top: 10px; border-top: 2px solid var(--line); }
@@ -261,6 +270,7 @@ tr.key td { color: var(--accent); }
 #shop .modal-box { max-width: 860px; max-height: 97vh; overflow: hidden auto; gap: 10px; padding: 16px 24px; }
 .lost { color: var(--red); }
 .gained { color: var(--green); }
+.tanned { color: var(--accent); }
 #shop-note { font-size: var(--font-sm); color: var(--dim); }
 #shop-note.good { color: var(--green); }
 
@@ -275,10 +285,11 @@ tr.key td { color: var(--accent); }
 #screen-create #hero-name:focus { border-color: var(--accent); outline: none; }
 
 @media (max-height: 820px) {
-  #screen-create { gap: 6px; }
-  #screen-create .rule { margin: 8px 0; }
-  #screen-create .buttons { margin-top: 10px; }
-  #screen-create #hero-name { margin-top: 2px; padding: 4px 12px; }
+  #screen-create { gap: 4px; --font-h: 38px; }
+  #screen-create .rule { margin: 4px 0; }
+  #screen-create .buttons { margin-top: 8px; }
+  #screen-create #class-picker { margin-top: 0; }
+  #screen-create #hero-name { margin-top: 2px; padding: 3px 12px; }
 }
 
 /* Save slots: one wide button each, with a delete X beside it when loading. */
@@ -319,7 +330,7 @@ tr.key td { color: var(--accent); }
   .title { font-size: 88px; }
   #screen-intro { --art-room: 405px; }
   .panel .portrait { width: 96px; }
-  #create-portrait { width: 96px; }
+  #create-portrait { width: 80px; }
   .rule { margin: 12px 0; }
   #combat-log { height: 78px; }
 }
