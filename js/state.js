@@ -26,7 +26,7 @@ const CONFIG = {
   FLOOR_TRAPS: 5,        // hidden floor traps per storey (thieves can see them)
   STUCK_STEPS: 3,        // bear trap: tries it takes to pull free
   POISON_STEPS: 8,       // gas trap: lose 1 HP per step for this many steps (never below 1 HP)
-  TAN_LOSS: 4,           // spray-tan trap: Charisma lost until the next storey
+  TAN_LOSS: 4,           // spray-tan trap: one of the class's two key stats, lost until the next storey
   BOON_CHANCE: 0.5,      // otherwise a treasure is a trap
   XP_PER_LEVEL: 60,      // next level needs (your LVL x this) XP; higher = tougher
   HEAL_PRICE: 2,         // monk: gold per hit point
@@ -35,7 +35,7 @@ const CONFIG = {
   RESTORE_PRICE: 25,     // monk: gold to win back 1 lost ability point
   MOVE_DELAY: 110,       // ms between steps when a key is held
   MANA_REGEN_STEPS: 8,   // walk this many steps to recover 1 mana
-  ABILITY_EVERY: 3,      // class ability is usable every Nth combat turn
+  ABILITY_EVERY: 4,      // class ability is usable every Nth combat turn (use on turn 1, ready again on turn 5)
   TURN_DELAY: 900,       // ms pause between your move and the monster's reply
   WHEEL_TIME: 2000,      // ms the trap wheel spins before stopping
   WHEEL_TURNS: 3         // full turns it makes first

@@ -65,19 +65,19 @@ const UI = {
     return `<span class="hero-name">${this.escape(p.name)}</span> <span class="hero-sub"><span class="hero-role">${cls}</span>${level}</span>`;
   },
 
-  heroRows() {
+  // `extra` rows (the fight screen's Attack) go under Gold. A thin line comes before the stats.
+  heroRows(extra = []) {
     const p = state.player;
     const vitals = this.rows([['HP', `${p.hp}/${p.maxHp}`]]) + this.bar(p.hp, p.maxHp, 'hp') +
       this.rows([['Mana', `${p.mp}/${p.maxMp}`]]) + this.bar(p.mp, p.maxMp, 'mp');
-    return `<div class="vitals">${vitals}</div>` + this.rows([
-      ['XP', `${p.xp}/${Player.xpToLevel()}`], ['Gold', p.gold],
-      ...STATS.map(([key, name]) => {
-        const net = Player.netChange(key);     // (+n) green or (-n) red, left of the score
-        const tan = key === 'cha' && p.tan ? `<span class="tanned">(-${p.tan})</span> ` : '';   // orange: until next storey
-        const tag = tan + (net ? `<span class="${net > 0 ? 'gained' : 'lost'}">(${net > 0 ? '+' : ''}${net})</span> ` : '');
-        return [name, tag + p.stats[key]];
-      })
-    ]);
+    const top = [['XP', `${p.xp}/${Player.xpToLevel()}`], ['Gold', p.gold], ...extra];
+    const stats = STATS.map(([key, name]) => {
+      const net = Player.netChange(key);     // (+n) green or (-n) red, left of the score
+      const tan = p.tan && key === Player.tanStat() ? `<span class="tanned">(-${p.tan})</span> ` : '';   // orange: until next storey
+      const tag = tan + (net ? `<span class="${net > 0 ? 'gained' : 'lost'}">(${net > 0 ? '+' : ''}${net})</span> ` : '');
+      return [name, tag + p.stats[key]];
+    });
+    return `<div class="vitals">${vitals}</div>` + this.rows(top) + '<hr class="stat-rule">' + this.rows(stats);
   },
 
   updateHud() {
@@ -146,7 +146,8 @@ const UI = {
       const spinning = state.modal;
       setTimeout(() => {
         if (state.modal !== spinning) return;
-        stage(`The wheel stops on ${roll}. ${success ? results.win : results.lose}`, success ? 'Bazinga! [Enter]' : 'Soldier bravely on [Enter]', () => onDone(success));
+        const lose = success ? '' : (typeof results.lose === 'function' ? results.lose() : results.lose);
+        stage(`The wheel stops on ${roll}. ${success ? results.win : lose}`, success ? 'Bazinga! [Enter]' : 'Soldier bravely on [Enter]', () => onDone(success));
         $('#modal-wheel').addClass(success ? 'win' : 'lose');
       }, CONFIG.WHEEL_TIME + 150);
     };
@@ -247,8 +248,8 @@ const UI = {
       this.bar(m.hp, m.maxHp, 'hp') +
       (m.dazed ? this.rows([['Status', 'Befuddled']]) : '') +
       '</div>');
-    $('#panel-hero .card').html(`<h3>${this.heroTitle()}</h3>` + this.heroRows() +
-      this.rows([['Attack', `1d8${modifier(state.player.stats.str) >= 0 ? '+' : ''}${modifier(state.player.stats.str) + state.player.level - 1}`]]));
+    $('#panel-hero .card').html(`<h3>${this.heroTitle()}</h3>` +
+      this.heroRows([['Attack', `1d8${modifier(state.player.stats.str) >= 0 ? '+' : ''}${modifier(state.player.stats.str) + state.player.level - 1}`]]));
     const ability = Abilities.current();
     const busy = !!state.combat.busy;       // waiting for the monster to reply
     const wait = state.combat.abilityCooldown - (busy && state.combat.abilityCooldown ? 1 : 0);

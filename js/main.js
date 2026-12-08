@@ -26,7 +26,7 @@ const Game = {
   pickClass(id) {
     if (!Classes.find(id)) return;
     state.rollClass = Classes.find(id);
-    state.roll = Player.arrange(Object.values(state.roll), state.rollClass);   // same numbers, dealt for this class
+    state.roll = Player.rollStats(state.rollClass);   // fresh roll, dealt for this class
     UI.renderRoll();
   },
 
@@ -118,6 +118,7 @@ const Game = {
     p.changes = {};
     p.poison = 0;
     p.tan = 0;
+    delete p.tanStat;
     Player.recalcMaximums();
     p.hp = p.maxHp;
     p.mp = p.maxMp;

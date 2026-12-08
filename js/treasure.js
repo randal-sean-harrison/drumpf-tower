@@ -16,7 +16,7 @@ const CHEST_SIGHTS = [
   'A coffer sits here, its lock grinning at you in a way locks should not.',
   'An iron-banded trunk. Someone has scratched "NOT A TRAP" into the lid.',
   'A squat little chest wheezes as you approach. Probably the hinges.',
-  'A chest sits in a puddle of something. You decide not to ask what.',
+  'A chest sits in a puddle of something. You hold your nose and lift the lid.',
   'A lacquered box gleams under your torch, far too polished for this filthy place.',
   'A crate stamped "Tremendous Valuables (Do Not Audit)".',
   'An old sea chest, miles from any sea, smelling faintly of herring.',
@@ -136,12 +136,15 @@ const Treasure = {
       return `A trapdoor! You drop through, take ${dmg} damage, and land somewhere else.`;
     },
     Object.assign(() => {
-      const p = state.player, before = p.stats.cha;
-      p.stats.cha = Math.max(3, before - CONFIG.TAN_LOSS);
-      p.tan = before - p.stats.cha;           // given back on the next storey (Player.washOff)
+      const p = state.player;
+      const key = pick(Player.tannable());    // one of the class's two key stats, at random
+      const before = p.stats[key];
+      p.stats[key] = Math.max(3, before - CONFIG.TAN_LOSS);
+      p.tan = before - p.stats[key];          // given back on the next storey (Player.washOff)
+      p.tanStat = key;
       Player.recalcMaximums();
-      return `A nozzle hisses and coats you in streaky orange. Charisma -${p.tan} until the next storey.`;
-    }, { pointless: () => state.player.tan > 0 || state.player.stats.cha <= 3 }),
+      return `A nozzle hisses and coats you in streaky orange. ${Player.statName(key)} -${p.tan} until the next storey.`;
+    }, { pointless: () => state.player.tan > 0 || !Player.tannable().length }),
     Object.assign(() => {
       const p = state.player, xp = Math.min(p.xp, die(10) + 5 * state.depth);
       p.xp -= xp;                             // never below this level's start
@@ -161,7 +164,7 @@ const Treasure = {
   open() {
     const p = state.player;
     state.level.tiles[p.y][p.x] = TILES.FLOOR;   // used up (before any teleport)
-    if (Math.random() < CONFIG.BOON_CHANCE) return this.resolve(this.boons, 'good');
+    if (Math.random() < CONFIG.BOON_CHANCE) return this.reward();
 
     const thief = p.classId === 'thief';
     const target = thief ? CONFIG.THIEF_EVADE_ROLL : CONFIG.EVADE_ROLL;
@@ -170,27 +173,43 @@ const Treasure = {
     const loot = { gold, text: `You slip past the trap and pocket ${gold} gold. ${this.smell()}` };
     UI.wheelCheck(`A trap! ${thief ? "Your thief's reflexes serve you well." : 'Quick, jump clear.'} Land on ${target} or higher to dodge it.`,
       target,
-      { win: thief ? `Nimble fingers! ${loot.text}` : 'You leap clear!', lose: 'Too slow! The trap catches you.' },
-      (dodged) => dodged ? this.dodge(loot) : this.resolve(this.traps, 'bad'));
+      { win: thief ? `Nimble fingers! ${loot.text}` : 'You leap clear!',
+        lose: () => `Too slow! ${this.spring()}` },     // the trap goes off as the wheel stops, so it can say what happened
+      (dodged) => dodged ? this.dodge(loot) : this.aftermath('a coffer with opinions'));
   },
 
-  // Apply one random outcome from a table and report it. A trap that sets
-  // Treasure.fight starts a fight, and the storey is checked once you leave it.
-  resolve(table, kind) {
-    const useful = table.filter(outcome => !(outcome.pointless && outcome.pointless()));
+  // A chest trap goes off: apply a random one, log it, and return its message.
+  spring() {
+    const useful = this.traps.filter(outcome => !(outcome.pointless && outcome.pointless()));
     this.fight = null;
     const message = pick(useful)();
-    UI.log(message, kind);
+    UI.log(message, 'bad');
     UI.updateHud();
-    if (state.player.hp <= 0) return Game.die('a coffer with opinions');
-    if (this.fight) return this.announce(message, this.fight, () => this.checkCleared());
+    return message;
+  },
+
+  // Once you've read what the trap did: death, a fight, or carry on.
+  aftermath(killer) {
+    if (state.player.hp <= 0) return Game.die(killer);
+    if (this.fight) return this.announce('', this.fight, () => this.checkCleared());
     this.checkCleared();
+  },
+
+  // No trap: apply a random boon, log it and show it in a popup.
+  // The storey is checked once you close it.
+  reward() {
+    const useful = this.boons.filter(outcome => !(outcome.pointless && outcome.pointless()));
+    const message = pick(useful)();
+    UI.log(message, 'good');
+    UI.updateHud();
+    UI.prompt(message, 'Continue [Enter]', '', () => this.checkCleared(), null);
+    state.modal.enter = true;
   },
 
   // A trap has called up a monster: say so before the fight begins.
   // `after` runs once you walk away from the fight (chests pass checkCleared).
   announce(message, monster, after) {
-    UI.prompt(`${message} A ${monster.name} attacks!`, 'To arms! [Enter]', '',
+    UI.prompt(`${message ? message + ' ' : ''}A ${monster.name} attacks!`, 'To arms! [Enter]', '',
       () => Combat.start(monster, after), null);
     state.modal.enter = true;
     state.modal.noY = true;                   // Enter, like the trap wheel

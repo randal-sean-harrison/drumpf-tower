@@ -110,14 +110,19 @@ const Player = {
     UI.updateHud();
   },
 
-  // Spray-tan trap: Charisma comes back on the next storey.
+  // Spray-tan trap: hits one of the class's two key stats; it comes back on the next storey.
+  tannable() { return Classes.keyStats(this.heroClass()).filter(key => state.player.stats[key] > 3); },
+  tanStat() { return state.player.tanStat || 'cha'; },     // older saves only tanned Charisma
+  statName(key) { return STATS.find(([k]) => k === key)[1]; },
   washOff() {
     const p = state.player;
     if (!p.tan) return;
-    p.stats.cha = Math.min(18, p.stats.cha + p.tan);
+    const key = this.tanStat();
+    p.stats[key] = Math.min(18, p.stats[key] + p.tan);
     p.tan = 0;
+    delete p.tanStat;
     this.recalcMaximums();
-    UI.log('The spray tan finally flakes off. Your Charisma returns.', 'good');
+    UI.log(`The spray tan finally flakes off. Your ${this.statName(key)} returns.`, 'good');
   },
 
   xpToLevel() { return state.player.level * CONFIG.XP_PER_LEVEL; },

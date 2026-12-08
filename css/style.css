@@ -143,7 +143,7 @@ tr.key td { color: var(--accent); }
 /* The map alone sets the row height, so both panels match it exactly. */
 .hud-layout > .sidebar { height: 0; min-height: 100%; overflow-y: auto; }
 #hud-stats table { width: 100%; }
-#screen-explore #btn-heal { padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }   /* stays on one line in a narrow panel */
+#screen-explore #btn-heal { margin-top: 8px; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }   /* stays on one line in a narrow panel */
 /* Save and Quit share a row pinned to the bottom of the hero panel. */
 .panel-actions { margin-top: auto; display: flex; gap: 8px; }
 #screen-explore .panel-actions .btn { flex: 1; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }
@@ -186,6 +186,7 @@ tr.key td { color: var(--accent); }
 #screen-combat .btn, #screen-dead .btn { padding: 6px 14px; letter-spacing: inherit; word-spacing: inherit; }
 #screen-combat .panel .card { line-height: 1.15; }
 #screen-combat .vitals { margin: 8px 0; }
+.stat-rule { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }   /* between Gold (or Attack) and the stats */
 
 /* Encounter split view */
 #screen-combat { max-width: 920px; gap: 12px; }
