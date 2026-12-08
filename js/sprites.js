@@ -7,7 +7,8 @@ const PALETTE = {
   r: '#d9534f', g: '#7bc67e', G: '#3f7d4a', y: '#f2c14e',
   b: '#8a5a33', B: '#5a3820', p: '#9d7bd8', P: '#5d4490',
   u: '#5b8fd9', U: '#35588f', f: '#e8b890', e: '#444a60',
-  n: '#e8909a', o: '#dd6d3c', R: '#8f2f35'
+  n: '#e8909a', o: '#dd6d3c', R: '#8f2f35',
+  c: '#4fb3a5', m: '#8a9a3c', l: '#c8a165'   // teal, moss, tan
 };
 
 const SPRITES = {
@@ -246,11 +247,390 @@ const SPRITES = {
     '.ppPPPPPPPPPPpp.', 'pp.PPPPyyPPPP.pp', 'w..PPPPPPPPPP..w', '...PPPPPPPPPP...',
     '..PPPPPPPPPPPP..', '..PP.PPPPPP.PP..', '..P...PP.P...P..', '................'
   ],
+  /* ---- the storey headliners (monsters.js), in storey order ---- */
+  kobold: [
+    '................', '................', '..s.....B..B....', '.sss....oooo....',
+    '..d....oooooo...', '..d...ooyooyoo..', '..d...oooooooo..', '..d....okwwko...',
+    '..d.....oooo....', '..ddoobbbbbboo..', '..d..obbbbbb.o..', '..d...bbbbbb..o.',
+    '..d...oo..oo...o', '..d...oo..oo..o.', '.....ooo..ooo...', '................'
+  ],
+  goblinraider: [
+    '................', '.....GGGGGG.....', '....GGGGGGGG....', 'G..GGggggggGG..G',
+    'GGGGgrggggrgGGGG', '...GggggggggG...', '....gkwkwkkg....', '.....gggggg.....',
+    '...BBBBBBBBBB...', '..gBBBBBBBBBBg..', '..g.BBByyBBB.gs.', '.....BBBBBB...s.',
+    '.....gg..gg.....', '.....gg..gg.....', '....ggg..ggg....', '................'
+  ],
+  grimlock: [
+    '................', '.....dddddd.....', '....dssssssd....', '....ssssssss....',
+    '....ssssssss....', '....sskkkkss....', '....sswwwwss....', '.....ssssss.....',
+    '..ssdddddddds...', '.ss.dddddddd.ss.', '.s..dddddddd..BB', '.s..eeeeeeee.BB.',
+    '....dddddddd....', '....ss....ss....', '....ss....ss....', '...sss....sss...'
+  ],
+  zombie: [
+    '................', '.....mmmmm......', '....mGmmmmm.....', '....mkmmkmm.....',
+    '....mmmmmmm.....', '.....mRRmm......', '......mmm.......', '...uuuuuuu......',
+    '..uuuuuuummmmm..', '..uuUuuuu.......', '..uuuuUuu.......', '...uuuuuu.......',
+    '...BBB.BB.......', '...mm..mm.......', '...mm...mm......', '..mmm...mmm.....'
+  ],
+  blight: [
+    '................', '..B....B....B...', '...B..BB...B....', '....BBbBB.B.....',
+    '.....BbbbB......', '....mBbbbBm.....', '...mmbrbrbmm....', '...mbbbbbbbm....',
+    '..B.bbkkkbb.B...', '.B..bbbbbbb..B..', 'B...BbbbbbB...B.', '.....bbbbb......',
+    '.....B.B.B......', '....B..B..B.....', '...B...B...B....', '................'
+  ],
+  rustmonster: [
+    '................', '................', '.o............o.', '..o..........o..',
+    '...o........o...', '....o.oooo.o....', '.....oooooo.....', '....ookookoo....',
+    '...oRoRoRoRoo...', '..ooRoRoRoRooo..', '..oooooooooooo..', '..RRRRRRRRRRRRo.',
+    '...R.R...R.R..o.', '...R.R...R.R.ooo', '................', '................'
+  ],
+  gnome: [
+    '................', '.......r........', '......rrr.......', '......rrr.......',
+    '.....rrrrr......', '....rrrrrrr.....', '.....fkffkf.....', '.....ffnfff.....',
+    '....wwwwwww.....', '....wwwwwww.....', '...uuwwwwwuu....', '..f.uuuwuuu.f...',
+    '....uuuuuuu.....', '....bb...bb.....', '...bbb...bbb....', '................'
+  ],
+  satyr: [
+    '................', '....d......d....', '....dd....dd....', '.....dbbbbd.....',
+    '.....ffffff.....', '.....fkffkf.....', '.....ffkkff.....', '......bbbb......',
+    '....ffffffff....', '...ff.ffff.yy...', '...f..ffff.yy...', '.....bbbbbb.....',
+    '.....bb..bb.....', '......b..b......', '.....bb..bb.....', '.....kk..kk.....'
+  ],
+  orc: [
+    '................', '.....GGGGGG.....', '....GGGGGGGG....', '....GrGGGGrG....',
+    '....GGGGGGGG....', '....GwGkkGwG....', '.....GGGGGG.....', '...GBBBBBBBBG...',
+    '..GGBBBBBBBBGG..', '..GGBBBRRBBBGGss', '..G.BBBBBBBB.Gds', '....BBBBBBBB..d.',
+    '....GGG..GGG..d.', '....GGG..GGG....', '...BBBB..BBBB...', '................'
+  ],
+  hobgoblin: [
+    '................', '.....ssssss.....', '....ssssssss....', '....soooooos....',
+    '....oyooooyo....', '....oooooooo....', '.....okkkko.....', '...ssssssssss...',
+    '..ossdssssdsso..', '..o.ssssssss.ow.', '....ssRRRRss..w.', '....ssssssss..w.',
+    '....ooo..ooo..y.', '....sss..sss....', '...ssss..ssss...', '................'
+  ],
+  gnoll: [
+    '................', '....ll....ll....', '....lll..lll....', '.....llllll.....',
+    '....llkllkll....', '....llllllll....', '.....lBBBBl.....', '.....lBkkBl.....',
+    '......lwwl......', '...lllbllblll...', '..ll.lbllbll.ll.', '..l..BBBBBBB..l.',
+    '.....lll.lll....', '.....ll...ll....', '....lll...lll...', '................'
+  ],
+  cockatrice: [
+    '................', '....rr..........', '...rrr..........', '...yyyy.........',
+    '.oyykyy.........', '..yyyyy...P..P..', '...yyyy..PP.PP..', '...ywwww.PPPPP..',
+    '...wwwwwwwPPPP..', '....wwwwwwwPP...', '....wwwwwwwww...', '.....wwwwwwwgg..',
+    '......o..o..ggg.', '......o..o...gg.', '.....oo.oo......', '................'
+  ],
+  wererat: [
+    '................', '....nn....nn....', '....nb....bn....', '.....bbbbbb.....',
+    '....bbrbbrbb....', '....bbbbbbbb....', '......bbbb......', '.......nn.......',
+    '...bbbbbbbbbb...', '..bb.BBBBBBb.bb.', '..f..BBBBBBB..f.', '.....BBBBBBB....',
+    '.....bb...bb....', '.....bb...bbnnn.', '....bbb..bbb...n', '..............n.'
+  ],
+  ghoul: [
+    '................', '.....eeeeee.....', '....eeeeeeee....', '....eyeeeeye....',
+    '....eeeeeeee....', '....ekwkwkwe....', '.....eRRRRe.....', '......eRRe......',
+    '...eeeeeeeeee...', '..e.eeeeeeee.e..', '.e..eeeeeeee..e.', 'ww..BBBBBBBB..ww',
+    '....BBBBBBBB....', '....ee....ee....', '....ee....ee....', '...eee....eee...'
+  ],
+  harpy: [
+    '................', '......BBBB......', '.....BffffB.....', '.....fkffkf.....',
+    '.....ffRRff.....', '......ffff......', 'bb...bffffb...bb', 'bbb.bbbffbbb.bbb',
+    'bbbbbbbbbbbbbbbb', '.bbbbbBBBBbbbbb.', '..bb..BBBB..bb..', '......BBBB......',
+    '.......BB.......', '......y..y......', '.....yy..yy.....', '................'
+  ],
+  willowisp: [
+    '................', '................', '................', '.......cc.......',
+    '.....cuuuuc.....', '....cuwwwwuc....', '...cuwwwwwwuc...', '...cuwwkwkwuc...',
+    '...cuwwwwwwuc...', '....cuwwwwuc....', '.....cuuuuc.....', '......cuuc......',
+    '.......cc.......', '........c.......', '.......c........', '................'
+  ],
+  bugbear: [
+    '................', '...b........b...', '...bb.bbbb.bb...', '....bbbbbbbb....',
+    '....bybbbbyb....', '....bbBBBBbb....', '....bBkwwkBb....', '...bbbbbbbbbb...',
+    '..bbbbbbbbbbbb..', '.bb.bbbBBbbb.bb.', '.bb.bbbbbbbb.bbs', '.b..BBBBBBBB..ds',
+    '....bbbbbbbb..d.', '....bbb..bbb....', '....bbb..bbb....', '...BBBB..BBBB...'
+  ],
+  lizardshaman: [
+    '..ww............', '.wkkw...........', '..ww....gggg....', '..b....gggggg...',
+    '..b...ggyggyggg.', '..b...gggggggggg', '..b....ggkkkkk..', '..b.....gggg....',
+    '..bg.rrrrrrrr...', '..bgggrrrrrrgg..', '..b...rryyrr.g..', '..b...rrrrrr....',
+    '..b...gg..gg....', '..b...gg..gg.GG.', '..b..ggg..gggGG.', '................'
+  ],
+  wardrobe: [
+    '...BBBBBBBBBB...', '...BbbbBBbbbB...', '...BbrbBBbrbB...', '...BbbbBBbbbB...',
+    '...BbbyBBybbB...', '...BwkwkwkwkB...', '...BkkkrrkkkB...', '...BkkrrrrkkB...',
+    '...BkwkwkwkwB...', '...BbbbBBbbbB...', '...BbbbBBbbbB...', '...BbbbBBbbbB...',
+    '...BBBBBBBBBB...', '...B........B...', '..BB........BB..', '................'
+  ],
+  mouther: [
+    '................', '................', '................', '......nnnn......',
+    '....nnwknnnn....', '...nnnnnnwkn....', '..nnRwRnnnnnnn..', '..nwknnnnwknnn..',
+    '.nnnnnRwwRnnnnn.', '.nnwknnnnnnnwkn.', 'nnnnnnnRwRnnnnnn', 'nnwknnnnnnwknnnn',
+    'RnnnnnnnnnnnnnnR', 'RRRnnnnnnnnnnRRR', '.RRRRRRRRRRRRRR.', '................'
+  ],
+  gargoyle: [
+    '................', '..d..........d..', '..dd..dddd..dd..', '.ddd.dssssd.ddd.',
+    'ddd..srssrs..ddd', 'dddd.ssssss.dddd', 'ddddd.skks.ddddd', 'dddddssssssddddd',
+    '.dddssssssssddd.', '..d.ssssssss.d..', '....ssddddss....', '...ssssssssss...',
+    '...ss.ssss.ss...', '..sss.s..s.sss..', '..dddddddddddd..', '..eeeeeeeeeeee..'
+  ],
+  ogrebrute: [
+    '................', '....llllllll....', '...llllllllll...', '...llkllllkll...',
+    '...llllllllll...', '...llwllllwll...', '...lllkkkklll...', '..BBBBBBBBBBBB..',
+    '.lBBBBBBBBBBBBl.', 'llBBBBBBBBBBBBll', 'll.BBBBBBBBBB.ll', 'l..bbbbbbbbbb.BB',
+    '...bbbbbbbbbb.BB', '....lll..lll..B.', '....lll..lll....', '...BBBB..BBBB...'
+  ],
+  doppelganger: [
+    '................', '.....sssBBB.....', '....ssssBBBB....', '....swwsfkff....',
+    '....ssssffff....', '....ssskkfff....', '.....sssfff.....', '...ssssssuuuu...',
+    '..ss.sssuuu.uu..', '..s..sssuuu..f..', '..s..sssuuu..f..', '.....sssuuu.....',
+    '.....ss..uu.....', '.....ss..uu.....', '....sss..BBB....', '................'
+  ],
+  hag: [
+    '................', '....dddddddd....', '...ddddddddddd..', '..dddggggggddd..',
+    '..ddgygggyggd...', '...dggggGgggd...', '....ggkkkkgg....', '.....gggggg.....',
+    '...PPPPPPPPPP...', '..PPPPPPPPPPPP..', '..gPPPPPPPPPPrr.', '...PPPPPPPPPPrr.',
+    '...PPPPPPPPPP...', '..PPPPPPPPPPPP..', '..PP.PPPPPP.PP..', '................'
+  ],
+  owlbear: [
+    '................', '...b........b...', '...bbbbbbbbbb...', '..bwwwwbbwwwwb..',
+    '..bwykwbbwkywb..', '..bwwwwyywwwwb..', '..bbbbbyybbbbb..', '.bbbbbbbbbbbbbb.',
+    'bbbllllllllllbbb', 'bbbllllllllllbbb', 'yy.llllllllll.yy', '...llllllllll...',
+    '...bbbbbbbbbb...', '...bbbb..bbbb...', '..yybbb..bbbyy..', '................'
+  ],
+  minotaur: [
+    '................', '.w............w.', '.ww..........ww.', '..ww.BBBBBB.ww..',
+    '...wwBBBBBBww...', '....BrBBBBrB....', '....BBBBBBBB....', '.....bbkkbb.....',
+    '.....bbyybb.....', '..BBBBBBBBBBBB..', '.BB.BBBBBBBB.BBs', '.B..BBBBBBBB.Bss',
+    '....RRRRRRRR..d.', '....BBB..BBB..d.', '....BBB..BBB....', '...kkkk..kkkk...'
+  ],
+  mummy: [
+    '................', '.....wwwwww.....', '....wsswwssw....', '....wywwwwyw....',
+    '....sswwwssw....', '....wwwsswww....', '.....wwssww.....', '...wwwwsswwww...',
+    '..wwssswwwssww..', '.ww.wwwssswwwwww', '.s..wwsswwww....', '....wwwwssww....',
+    '....sswwwwss....', '....ww....ww....', '....ws....ws....', '...www....www...'
+  ],
+  wight: [
+    '................', '.....eeeeee.....', '....edddddde....', '....duddddud....',
+    '....dddddddd....', '....dkwkwkwd....', '.....dddddd.....', '...eeeeeeeeee...',
+    '..eeeUeeeeUeee..', '..d.eeeeeeee.du.', '..d.eeeeeeee..u.', '....eeeeeeee..u.',
+    '....ddd..ddd..y.', '....eee..eee....', '...eeee..eeee...', '................'
+  ],
+  basilisk: [
+    '................', '................', '................', '................',
+    '................', '...........ggg..', '..........gyggg.', '..........ggggkk',
+    '...gggggggggggg.', 'gggGGGGGGGGGGg..', '.gGGgGGgGGgGGgg.', '..gggggggggggg..',
+    '..g.g.g.g.g.g...', '.gg.gg.gg.gg.gg.', '................', '................'
+  ],
+  hellhound: [
+    '................', '................', '..........o.....', '.........oyo....',
+    '.........kkkk...', '........kkrkkk..', '........kkkkkkoo', '.........kkwkyyo',
+    '.o.....kkkkk....', '.oykkkkkkkkk....', '..kkkkkkkkkk....', '..kkkkkkkkkk....',
+    '..kk.k....k.kk..', '..k..k....k..k..', '.oo..oo...oo.oo.', '................'
+  ],
+  manticore: [
+    '................', 'PP............PP', 'PPP..oooooo..PPP', 'PPP.oooooooo.PPP',
+    'PPPPooffffooPPPP', '.PPPofkffkfoPPP.', '..PPoffkkffoPP..', '....oooffooo....',
+    '...llllllllll...', '..llllllllllll.d', '..llllllllllll.d', '..ll.llllll.lldd',
+    '..ll.l....l.ll.d', '..ll......ll..ss', '.lll.....lll....', '................'
+  ],
+  ettin: [
+    '................', '..bbbb..bbbb....', '.bffffb.bffffb..', '.fkffkf.fkffkf..',
+    '.ffkkff.ffkkff..', '..ffff...ffff...', '.BBBBBBBBBBBBB..', 'fBBBBBBBBBBBBBf.',
+    'fBBBBBBBBBBBBBf.', 'f.BBByyyyBBBB.f.', 'f.BBBBBBBBBBB.f.', '..BBBBBBBBBBB...',
+    '...fff...fff....', '...fff...fff....', '..BBBB...BBBB...', '................'
+  ],
+  banshee: [
+    '................', '....wwwwwww.....', '...wwsssssww....', '..ww.skssks.ww..',
+    '.ww..ssssss..ww.', '.w...sskkss...w.', '.w...sskkss...w.', '.....ssssss.....',
+    '...ssssssssss...', '..ss.ssssss.ss..', '.s...ssssss...s.', '....ssssssss....',
+    '...ssssssssss...', '...s.ss.ss.s....', '..s..s...s..s...', '.....s....s.....'
+  ],
+  ghost: [
+    '................', '.....uuuuuu.....', '....uwwwwwwu....', '...uwwwwwwwwu...',
+    '...uwkkwwkkwu...', '...uwkkwwkkwu...', '...uwwwwwwwwu...', '...uwwwkkwwwu...',
+    '..uwwwwkkwwwwu..', '..uwwwwwwwwwwu..', 'uuwwwwwwwwwwwwuu', '..uwwwwwwwwwwu..',
+    '..uwwwwwwwwwwu..', '..uwwuuwwuuwwu..', '..uu..uu..uu....', '................'
+  ],
+  succubus: [
+    '................', '....d......d....', '.....dkkkkd.....', '.....knnnnk.....',
+    '.....nknnkn.....', 'R....nnrrnn....R', 'RR...knnnnk...RR', 'RRR.kknnnnkk.RRR',
+    'RRRRRnnnnnnRRRRR', '.RRR.PPPPPP.RRR.', '..R..nPPPPn..R..', '.....PPPPPP.....',
+    '.....nn..nn..R..', '.....nn..nn.R...', '....kkk..kkkRR..', '................'
+  ],
+  lamia: [
+    '................', '....yyyy........', '...yffffy.......', '...yfkfky.......',
+    '...yffrfy.......', '....ffff........', '...uuuuuu.......', '..f.ffff.f......',
+    '..f.llllllllll..', '...llllllllllll.', '...llllllllllll.', '...ll.ll..ll.ll.',
+    '...ll.ll..ll.ll.', '..lll.ll.lll.ll.', '................', '................'
+  ],
+  blackpudding: [
+    '................', '................', '................', '................',
+    '................', '......kkkk......', '....kkkkkkkk....', '...kkekkkkkkk...',
+    '..kkeekkkkkkkk..', '..kkkkkkkkekkk..', '.kkkkkkkkkkkkkk.', '.kkkkekkkkkkkkk.',
+    'kkkkkkkkkkkkkkkk', 'kkkkkkkkkkkekkkk', '.eeeeeeeeeeeeee.', '................'
+  ],
+  shamblingmound: [
+    '................', '................', '......mmmm......', '....mmGmmGmm....',
+    '...mGmmmmmmGm...', '..mmmmymmymmmm..', '..mGmmmmmmmmGm..', '.mmmmbmmmmbmmmm.',
+    '.mGmmmmGmmmmmGm.', 'mmmmmmmmmmmmmmmm', 'GmmbmmmmmGmmmbmG', 'mmmmGmmmmmmmGmmm',
+    '.mmmm.mmmm.mmmm.', '.G.m..m..m..m.G.', 'G..G..G..G..G..G', '................'
+  ],
+  wraithlord: [
+    '................', '......eeee......', '....eeeeeeee....', '...eekkkkkkee...',
+    '...ekkukkukke...', '...ekkkkkkkke...', '..eeekkkkkkeee..', '.eeeeekkkkeeeee.',
+    'ee.eeeeeeeeee.ee', 'ss.eeeeeeeeee.ss', 's..eeeeeeeeee..s', '...eeeeeeeeee...',
+    '..eeeeeeeeeeee..', '..ee.eeee.ee.e..', '..e...e...e..e..', '................'
+  ],
+  revenant: [
+    '................', '.....mmmmmm.....', '....mmmmmmmm....', '....mymmmmym....',
+    '....mmmmmmmm....', '....mmkwwkmm....', '.....mmmmmm.....', '...ssssssssss...',
+    '..ssRRRRRRRRss..', '..m.RRRwwRRR.mw.', '..m.RRRRRRRR..w.', '....RRRRRRRR..w.',
+    '....sss..sss..y.', '....mmm..mmm....', '...ssss..ssss...', '................'
+  ],
+  troll: [
+    '................', '......GGGG......', '.....GggggG.....', '....GgrggrgG....',
+    '....gggggGggg...', '.....gwkkwgg....', '......gggg......', '...ggGGGGGGgg...',
+    '..gg.GGGGGG.gg..', '..g..GGGGGG..g..', '.g...bbbbbb...g.', '.g...bbbbbb...g.',
+    'ww...GG..GG...ww', '.....GG..GG.....', '.....gg..gg.....', '....ggg..ggg....'
+  ],
+  cyclops: [
+    '................', '.....ffffff.....', '....ffffffff....', '....ffwwwwff....',
+    '....ffwkkwff....', '....ffwwwwff....', '....ffffffff....', '.....fkkkkf.....',
+    '..ffffffffffff..', '.ffbbbbbbbbbbff.', '.f.bbbbbbbbbb.f.', '.f.bbbbbbbbbb.BB',
+    '...bbbbbbbbbb.BB', '....fff..fff..B.', '....fff..fff....', '...bbbb..bbbb...'
+  ],
+  medusa: [
+    '................', '..g..g.g.g..g...', '...gg.gggg.gg...', '..gggggggggggg..',
+    '.g.gffffffg.g...', '...gfrffrfg.....', '...gffkkffg.....', '....ffffff......',
+    '...GGGGGGGG.....', '..fGGGGGGGGf....', '..f.GGGGGG.f....', '....GGGGGG......',
+    '...GGGGGGGG.....', '...GGGGGGGG.....', '..GGGGGGGGGG....', '................'
+  ],
+  couatl: [
+    '................', 'r..............r', 'ry............yr', 'ryu...cccc...uyr',
+    '.ryu.ccyccc.uyr.', '..ryuccccccuyr..', '...ryucrrcuyr...', '....ryccccyr....',
+    '......cccc......', '....cccccc......', '...cc....cc.....', '...cc.ccccc.....',
+    '...ccccc..cc....', '....ccccccc.....', '..........ccc...', '................'
+  ],
+  chimera: [
+    '................', '................', '................', '........d..d....',
+    '........ssss....', '.oooo....sks....', 'oooooo...ss...g.', 'ollllo..llll.gyg',
+    'olkllolllllll.g.', 'olwwllllllllllg.', '.oollllllllllgg.', '..llllllllllll..',
+    '..ll.ll..ll.ll..', '..ll.ll..ll.ll..', '.lll.lll.lll.lll', '................'
+  ],
+  wyvern: [
+    '................', 'BB............BB', 'BbB....GG....BbB', 'BbbB..GyyG..BbbB',
+    'BbbbB.GGGG.BbbbB', 'BbbbbBGkkGBbbbbB', '.BbbbbGGGGbbbbB.', '..BbbGGGGGGbbB..',
+    '...BB.GGGG.BB...', '......GGGGG.....', '......G..GGG....', '......G...GGG...',
+    '.....yy....GGd..', '............dd..', '................', '................'
+  ],
+  drider: [
+    '................', '......wwww......', '.....wPPPPw.....', '.....wrPPrw.....',
+    '.....wPPPPw.....', '......PPPP......', '....PPPPPPPP....', '...P.PPPPPP.P...',
+    '...P.kkkkkk.P...', '..k.kkkkkkkk.k..', '.k.kkkkkkkkkk.k.', 'k.k.kkkkkkkk.k.k',
+    'k.k..kkkkkk..k.k', 'k..k..k..k..k..k', '..k..........k..', '................'
+  ],
+  cloaker: [
+    '................', '................', '................', '......kkkk......',
+    '....kkkkkkkk....', '..kkkkrkkrkkkk..', '.kkkkkkkkkkkkkk.', 'kkkkkwkwkwkkkkkk',
+    'kkekkkkkkkkkkekk', 'kekkkkkkkkkkkkek', 'ek.kkkkkkkkkk.ke', 'e..kkkkkkkkkk..e',
+    '...kk.kkkk.kk...', '...k..k..k..k...', '................', '................'
+  ],
+  hydra: [
+    '................', '.ggg..ggg..ggg..', '.gyg..gyg..gyg..', '.ggk..ggk..ggk..',
+    '..g....g....g...', '..g....g....g...', '..gg...g...gg...', '...gg..g..gg....',
+    '....GGGGGGG.....', '...GGGGGGGGG....', '..GGgGGGGGgGG...', '..GGGGGGGGGGGG..',
+    '..GG.GG..GG.GGg.', '..GG.GG..GG.GG.g', '.ggg.ggg.ggg.ggg', '................'
+  ],
+  dinosaur: [
+    '................', '................', '..GGGGG.........', '.GGyGGGG........',
+    '.GGGGGGGG.......', '.GwkwkGGG.......', '..GGGGGGG.......', '.....GGGGG......',
+    '....GGgGGGGG....', '...G.GgggGGGGG..', '.....GggggGGGGGG', '.....GGGGGGG..GG',
+    '......GG..GG....', '......GG..GG....', '.....GGG.GGG....', '................'
+  ],
+  golem: [
+    '................', '.....dddddd.....', '....dssssssd....', '....dsossosd....',
+    '....dssssssd....', '....ddssssdd....', '..dddddddddddd..', '.ddssssssssssdd.',
+    '.ddssessssessdd.', '.dd.ssssssss.dd.', '.ss.ssssssss.ss.', '.ss.dddddddd.ss.',
+    '....sss..sss....', '....sss..sss....', '...dddd..dddd...', '................'
+  ],
+  genie: [
+    '................', '.......kk.......', '.....uuuuuu.....', '....uuuuuuuu....',
+    '....uyuuuuyu....', '....uuuuuuuu....', '.....ukkkku.....', '..uuuuuuuuuuuu..',
+    '.uu.uuuuuuuu.uu.', '.yy.uuuuuuuu.yy.', '....yyyyyyyy....', '.....uuuuuu.....',
+    '......uuuuu.....', '.......uuu......', '........uu......', '.........u......'
+  ],
+  rakshasa: [
+    '................', '....o......o....', '....oooooooo....', '...okooooooko...',
+    '...ooyooooyoo...', '...okowwwwoko...', '....oowkkwoo....', '.....owwwwo.....',
+    '...PPPPPPPPPP...', '..PPPyPPPPyPPP..', '.o.PPPyyyyPPP.o.', '...PPPPPPPPPP...',
+    '...PPPPPPPPPP...', '..PPPPPPPPPPPP..', '..yyyyyyyyyyyy..', '................'
+  ],
+  vampire: [
+    '................', '.....kkkkkk.....', '....kkkkkkkk....', '....kwwwwwwk....',
+    '....wrwwwwrw....', '....wwwwwwww....', '.....wwkkww.....', 'RR.kkkkwwkkkk.RR',
+    'RRRkkkkkkkkkkRRR', 'RRRRkkkkkkkkRRRR', '.RRRkkkkkkkkRRR.', '..RRkkkkkkkkRR..',
+    '..RRkkkkkkkkRR..', '...Rkkk..kkkR...', '....kkk..kkk....', '................'
+  ],
+  greendragon: [
+    '................', '.G............G.', 'GgG....dd....GgG', 'GggG..gggg..GggG',
+    'GgggG.gyyg.GgggG', 'GggggGggggGggggG', '.GgggggkkgggggG.', '..GggggwwggggG..',
+    '....GggggggG....', '...GggyyyyggG...', '..GggggyyggggG..', '..Ggg.yyyy.gggG.',
+    '...GG.gggg.GG.G.', '...gg......gg.G.', '..ggg......gggG.', '................'
+  ],
+  purpleworm: [
+    '......pppp......', '....pppppppp....', '...ppkkkkkkpp...', '..ppkwkwkwkkpp..',
+    '..pkkkRRRRkkkp..', '..pkwkwkwkwkkp..', '..ppkkkkkkkkpp..', '...PppppppppP...',
+    '...PPppppppPP...', '....PppppppP....', '....PPppppPP....', '....PppppppP....',
+    '...PPppppppPP...', '..PPPPppppPPPP..', 'BBBBBBBBBBBBBBBB', 'bbBbbBbbbBbbBbbB'
+  ],
+  dragonturtle: [
+    '................', '................', '................', '................',
+    '.....d.d.d......', '....UUUUUUU.....', '...UuUuUuUuU....', '..UuuUuuUuuUU.cc',
+    '.UuuUuuUuuUuuUcy', '.UUUUUUUUUUUUUcc', '..cccccccccccckw', '..cc.cc..cc.cc..',
+    '..cc.cc..cc.cc..', '................', '................', '................'
+  ],
+  deathknight: [
+    '................', '.....eeeeee.....', '....eeeeeeee....', '....ewowwowe....',
+    '....ewwwwwwe....', '....ewkwkwke....', '.....eeeeee.....', 'R..eeeeeeeeee..o',
+    'RRekkeeeeeekkeoy', 'RRe.eeeeeeee.eo.', 'RR..eeeeeeee..o.', 'RR..eekkkkee..s.',
+    'R...eeeeeeee..y.', '....eee..eee....', '...kkkk..kkkk...', '................'
+  ],
+  demilich: [
+    '................', '................', '......wwww......', '....wwwwwwww....',
+    '...wwwwwwwwww...', '...wwrrwwrrww...', '...wwrrwwrrww...', '...wwwwkkwwww...',
+    '....wwwkkwww....', '....wkwkwkwk....', '.....wwwwww.....', '................',
+    '..s...s..s...s..', '...s.s....s.s...', '.s..s..ss..s..s.', '................'
+  ],
+  demon: [
+    '................', 'kk....k..k....kk', 'kkk...kRRk...kkk', 'kkkk.RRRRRR.kkkk',
+    'kkkkkRyRRyRkkkkk', '.kkkkRRRRRRkkkk.', '..kkkRwkkwRkkk..', '...RRRRRRRRRR...',
+    '..RRRRRRRRRRRR..', '.oRR.RRRRRR.RRs.', 'o.RR.RRRRRR.RRs.', '.o..RRRRRRRR..s.',
+    'o...RRR..RRR..y.', '.o..RRR..RRR....', '...kkkk..kkkk...', '................'
+  ],
+  lich: [                                  // Drumpf himself, the penthouse boss
+    '................', '....yyyyyyy.....', '..yyyyyyyyyy....', '.yyy.oooooo.y...',
+    '.....kroork.....', '.....oooooo.....', '.....owkwko.....', '......oooo......',
+    '...UUUwrrwUUU...', '..UUUUwrrwUUUU..', '.UU.UUUrrUUU.UU.', '.oo.UUUrrUUU.oo.',
+    '....UUUrrUUU....', '....UUUUrUUU....', '....UUU..UUU....', '...kkkk..kkkk...'
+  ],
   chest: [
     '................', '................', '................', '................',
     '....bbbbbbbb....', '...bbbbbbbbbb...', '..bBBBBBBBBBBb..', '..yyyyyyyyyyyy..',
     '..bbbbbyybbbbb..', '..bbbbbykbbbbb..', '..bbbbbbbbbbbb..', '..bBBBBBBBBBBb..',
     '..yy........yy..', '................', '................', '................'
+  ],
+  hoard: [   // a headliner's hoard: never trapped (lairs.js)
+    '................', '................', '....yyyyyyyy....', '...yyyyyyyyyy...',
+    '..yRyyyyyyyyRy..', '..yyyyyyyyyyyy..', '..oooooooooooo..', '..yyyyyuuyyyyy..',
+    '..yyyyykkyyyyy..', '..yryyyyyyyygy..', '..yyyyyyyyyyyy..', '..oooooooooooo..',
+    '..yy.y..y.y.yy..', '................', '................', '................'
+  ],
+  chains: [  // drawn over the stairs while the guard lives
+    'sd............ds', '.ds..........sd.', '..sd........ds..', '...ds......sd...',
+    '....sd....ds....', '.......ss.......', '......s..s......', '.....yyyyyy.....',
+    '.....yyykyy.....', '.....yyyyyy.....', '....sd....ds....', '...ds......sd...',
+    '..sd........ds..', '.ds..........sd.', 'sd............ds', '................'
   ],
   mimic: [
     '................', '..BBBBBBBBBBBB..', '.BbbbbbbbbbbbbB.', '.ByyyyyyyyyyyyB.',

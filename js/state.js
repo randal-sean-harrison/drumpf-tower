@@ -18,10 +18,16 @@ const CONFIG = {
   CLEAR_BONUS_START: 25, // gold for opening every chest on storey 1...
   CLEAR_BONUS_STEP: 5,   // ...plus this much more for each storey above it
   THIEF_EXTRA_CHESTS: 2, // thieves find this many more per level
+  PENTHOUSE: 31,         // the top storey: Drumpf the Lich's golden hall (penthouse.js)
   MONK_EVERY: 3,         // the monk rests on every Nth storey (3 = storeys 3, 6, 9...)
   THIEF_EVADE_ROLL: 3,   // thief dodges a trap if the wheel stops on this or higher (3 = 67%)
   EVADE_ROLL: 5,         // every other class needs this or higher (5 = 33%)
   ENCOUNTER_CHANCE: 0.07,// chance of a monster per step
+  WANDER_STOREYS: 5,     // wandering monsters come from this many storeys below you (monsters.js)
+  LAIR_HP: 1.5,          // a headliner in its lair has this many times its usual HP...
+  LAIR_REWARD: 2,        // ...and gives this many times the usual XP and gold
+  CHASE_EVERY: 2,        // an awake headliner takes 1 step for every this many of yours (lairs.js)
+  THIEF_WAKE_CHANCE: 0.25,// a thief in view wakes a headliner only this often per step (others: always)
   SAFE_STEPS: 4,         // guaranteed quiet steps after a fight or new level
   FLOOR_TRAPS: 5,        // hidden floor traps per storey (thieves can see them)
   STUCK_STEPS: 3,        // bear trap: tries it takes to pull free
@@ -82,3 +88,5 @@ const shuffle = (list) => {                                 // a shuffled copy
   return out;
 };
 const modifier = (score) => Math.floor((score - 10) / 2);   // D&D style
+const aOrAn = (word) => (/^[aeiou]/i.test(word) ? 'an ' : 'a ') + word;   // "an Orc", "a Troll"
+const AOrAn = (word) => aOrAn(word).replace(/^a/, 'A');

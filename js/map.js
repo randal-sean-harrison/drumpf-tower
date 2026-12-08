@@ -2,7 +2,7 @@
    Random level generation, tile queries, fog of war, and canvas rendering.
    A level is: { tiles[y][x], seen[y][x], start: {x, y}, rooms[] } */
 
-const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5 };   // TRAP: hidden floor trap
+const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5, HOARD: 6 };   // TRAP: hidden floor trap; HOARD: a headliner's (lairs.js)
 
 const GameMap = {
   canvas: null,
@@ -53,6 +53,7 @@ const GameMap = {
   },
 
   generate() {
+    if (Penthouse.is()) return Penthouse.layout();
     const thief = state.player && state.player.classId === 'thief';
     const chests = CONFIG.TREASURES + (thief ? CONFIG.THIEF_EXTRA_CHESTS : 0);
 
@@ -76,6 +77,7 @@ const GameMap = {
     this.placeChests(level, chests);
     if (this.hasMonk(state.depth)) this.placeMerchant(level);
     this.placeFloorTraps(level, CONFIG.FLOOR_TRAPS);
+    this.placeLairs(level, Combat.headliners());
     return level;
   },
 
@@ -121,6 +123,47 @@ const GameMap = {
     }
   },
 
+  // This storey's headliners wait in lairs (monsters.js, lairs.js): the first
+  // guards the stairs, the next sits on a hoard in the biggest other room.
+  // Like traps, never in a doorway (so no corridor is blocked) and never right
+  // by the start.
+  placeLairs(level, monsters) {
+    const { tiles, rooms, start } = level;
+    level.lairs = [];                         // { x, y, name, role, hp?, awake? } (see lairs.js)
+    const inside = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+    const spotsIn = (r) => {
+      const spots = [];
+      for (let y = r.y; y < r.y + r.h; y++) {
+        for (let x = r.x; x < r.x + r.w; x++) {
+          if (tiles[y][x] !== TILES.FLOOR || Math.abs(x - start.x) + Math.abs(y - start.y) < 4) continue;
+          if (level.lairs.some(l => l.x === x && l.y === y)) continue;
+          const doorway = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
+            !inside(r, x + dx, y + dy) && this.isOpenAt(tiles, x + dx, y + dy));
+          if (!doorway) spots.push({ x, y });
+        }
+      }
+      return spots;
+    };
+    const stairsRoom = rooms.find(r => tiles.slice(r.y, r.y + r.h).some(row => row.slice(r.x, r.x + r.w).includes(TILES.STAIRS)));
+    const others = rooms.filter(r => r !== rooms[0] && r !== stairsRoom).sort((a, b) => b.w * b.h - a.w * a.h);
+    const order = [stairsRoom, ...others].filter(Boolean);
+    monsters.forEach((monster, i) => {
+      const role = i === 0 ? 'guard' : 'hoard';
+      for (const room of order) {
+        const spots = spotsIn(room);
+        if (!spots.length) continue;
+        const byStairs = spots.filter(s => [-1, 0, 1].some(dy => [-1, 0, 1].some(dx => (tiles[s.y + dy] || [])[s.x + dx] === TILES.STAIRS)));
+        const spot = pick(byStairs.length ? byStairs : spots);
+        level.lairs.push({ x: spot.x, y: spot.y, name: monster.name, role });
+        if (role === 'hoard') tiles[spot.y][spot.x] = TILES.HOARD;   // it sits on its hoard
+        order.splice(order.indexOf(room), 1);   // one lair to a room
+        return;
+      }
+    });
+  },
+
+  lairAt(x, y) { return (state.level.lairs || []).find(l => l.x === x && l.y === y); },
+
   isOpenAt(tiles, x, y) { return y >= 0 && y < tiles.length && x >= 0 && x < tiles[0].length && tiles[y][x] !== TILES.WALL; },
 
   // Chests go only in rooms, and never more than one to a room.
@@ -144,7 +187,8 @@ const GameMap = {
   randomFloor(level, avoid) {
     const open = [];
     level.tiles.forEach((row, y) => row.forEach((t, x) => {
-      if (t === TILES.FLOOR && !(avoid && avoid.x === x && avoid.y === y)) open.push({ x, y });
+      if (t === TILES.FLOOR && !(avoid && avoid.x === x && avoid.y === y) &&
+          !(level.lairs || []).some(l => l.x === x && l.y === y)) open.push({ x, y });
     }));
     return open.length ? pick(open) : null;
   },
@@ -201,23 +245,27 @@ const GameMap = {
       const u = T / 16, x0 = Math.round(ax * u), y0 = Math.round(ay * u);
       ctx.fillRect(sx + x0, sy + y0, Math.round((ax + w) * u) - x0, Math.round((ay + h) * u) - y0);
     };
+    const gold = state.level.penthouse;                  // the penthouse is gilded
     if (type === TILES.WALL) {
-      ctx.fillStyle = '#5a5466'; ctx.fillRect(sx, sy, T, T);
-      ctx.fillStyle = '#2f2b38';                          // mortar lines
+      ctx.fillStyle = gold ? '#9a7b2c' : '#5a5466'; ctx.fillRect(sx, sy, T, T);
+      ctx.fillStyle = gold ? '#5c4614' : '#2f2b38';       // mortar lines
       art(0, 7, 16, 1);
       art(0, 15, 16, 1);
       art(5, 0, 1, 7);
       art(11, 8, 1, 7);
-      ctx.fillStyle = '#77708a'; art(0, 0, 16, 1);
+      ctx.fillStyle = gold ? '#e0bd5a' : '#77708a'; art(0, 0, 16, 1);
       return;
     }
-    ctx.fillStyle = '#3b3643'; ctx.fillRect(sx, sy, T, T);
-    ctx.fillStyle = '#524c5c';                            // floor pebbles
+    const carpet = gold && x === state.level.carpet;     // red carpet up to the throne
+    ctx.fillStyle = carpet ? '#8f2f35' : gold ? '#4a3d1c' : '#3b3643'; ctx.fillRect(sx, sy, T, T);
+    ctx.fillStyle = carpet ? '#a8414a' : gold ? '#6b5826' : '#524c5c';   // floor pebbles
     const seed = (x * 7 + y * 13) % 11;
     art(seed, (seed * 5) % 13, 2, 1);
     art((seed * 3) % 14, 12, 1, 1);
     if (type === TILES.TREASURE) drawSprite(ctx, 'chest', sx, sy, T);
     if (type === TILES.STAIRS) drawSprite(ctx, 'stairs', sx, sy, T);
+    if (type === TILES.STAIRS && Lairs.guard()) drawSprite(ctx, 'chains', sx, sy, T);   // until the guard is beaten
+    if (type === TILES.HOARD) drawSprite(ctx, 'hoard', sx, sy, T);
     if (type === TILES.MERCHANT) drawSprite(ctx, 'monk', sx, sy, T);
     if (type === TILES.TRAP && FloorTraps.visible(x, y)) drawSprite(ctx, 'floortrap', sx, sy, T);   // thieves, or once found
   },
@@ -239,11 +287,14 @@ const GameMap = {
         if (x < 0 || y < 0 || !state.level.seen[y][x]) continue;
         const sx = x * T - camX, sy = y * T - camY;
         this.drawTile(state.level.tiles[y][x], x, y, sx, sy);
+        const lair = this.lairAt(x, y), base = lair && MONSTERS.find(m => m.name === lair.name);
+        if (base) drawSprite(ctx, base.sprite, sx, sy, T);   // a headliner in its lair
 
         // Remembered tiles are dim; lit tiles fade with distance and flicker.
         const d = Math.hypot(x - state.player.x, y - state.player.y);
         const flicker = Math.sin(time / 110) * 0.025 + Math.sin(time / 47) * 0.015;
-        const dark = this.isVisible(x, y) ? Math.max(0, d / CONFIG.TORCH_RADIUS * 0.45 + flicker) : 0.68;
+        const unlit = state.level.penthouse ? 0.3 : 0.68;     // the penthouse is lit by chandeliers
+        const dark = this.isVisible(x, y) ? Math.max(0, Math.min(unlit, d / CONFIG.TORCH_RADIUS * 0.45 + flicker)) : unlit;
         ctx.fillStyle = `rgba(5,4,10,${dark})`;
         ctx.fillRect(sx, sy, T, T);
       }

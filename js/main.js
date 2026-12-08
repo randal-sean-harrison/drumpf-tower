@@ -37,6 +37,7 @@ const Game = {
     this.enterLevel();
     UI.showScreen('explore');
     UI.log('You step forth cautiously into Drumpf Tower... The screams and howls of Drumpf\'s tortured servants echo from above. Where will you go from here?...');
+    this.announceLairs();
   },
 
   enterLevel() {
@@ -55,8 +56,13 @@ const Game = {
     const healed = Player.heal(5);
     Player.restoreMana(state.player.maxMp);
     UI.updateHud();
+    if (Penthouse.is()) {
+      UI.log(`The Penthouse. Everything is gold, even the things that shouldn't be. Your mana returns.${healed ? ` (+${healed} HP.)` : ''} At the end of the red carpet, Drumpf the Lich waits on his throne.`, 'bad');
+      return;
+    }
     UI.log(`Storey ${state.depth}. The air grows grumpier. Your mana returns.${healed ? ` You catch your breath (+${healed} HP).` : ''}`);
     if (GameMap.hasMonk(state.depth)) UI.log('A small bell chimes. A wandering monk is resting on this storey.', 'good');
+    this.announceLairs();
   },
 
   // Said at the stairs while chests are still unopened on this storey.
@@ -71,6 +77,11 @@ const Game = {
     if (now - state.lastMove < CONFIG.MOVE_DELAY) return;
     state.lastMove = now;
     if (FloorTraps.held()) return;                 // caught in a bear trap
+    const lair = GameMap.lairAt(state.player.x + dx, state.player.y + dy);
+    if (lair) {                                    // walk into a headliner to fight it
+      if (dx) state.player.facingLeft = dx < 0;
+      return Lairs.fight(lair);
+    }
     if (!Player.tryMove(dx, dy)) return;
     Player.tickPoison();
     if (++state.steps % CONFIG.MANA_REGEN_STEPS === 0) {
@@ -82,20 +93,45 @@ const Game = {
     if (tile === TILES.TREASURE) return Treasure.offer();
     if (tile === TILES.MERCHANT) return Shop.open();
     if (tile === TILES.TRAP) return FloorTraps.spring();
+    if (tile === TILES.HOARD) return Lairs.openHoard();
+    if (tile === TILES.STAIRS && Lairs.guard()) return Lairs.barred();
     if (tile === TILES.STAIRS) {
-      return UI.prompt(`A stairwell stretches up into the dark.${this.chestReminder()} Go higher?`,
+      const top = Penthouse.is(state.depth + 1);
+      return UI.prompt(top
+        ? `A golden escalator rises to a sign: PENTHOUSE, FLOOR 68. (It is floor ${CONFIG.PENTHOUSE}.)${this.chestReminder()} Ride it up to face Drumpf?`
+        : `A stairwell stretches up into the dark.${this.chestReminder()} Go higher?`,
         'Ascend [Y]', 'Stay [N]',
         () => this.descend(),
         () => UI.log('You decide this floor still has charm.'));
     }
 
+    if (Lairs.update()) return;                    // a headliner caught up with you
+
     if (state.safeSteps > 0) state.safeSteps--;
-    else if (Math.random() < CONFIG.ENCOUNTER_CHANCE) return Combat.start();
+    else if (!state.level.penthouse && Math.random() < CONFIG.ENCOUNTER_CHANCE) return Combat.start();
 
     if (Math.random() < 0.03) {
       UI.log(pick(['Something drips. Hopefully water.', 'You hear grumbling through the walls.',
         'Your torch pops. You do not scream.', 'A draft smells of old socks.']));
     }
+  },
+
+  // On arrival: "A Troll guards the stairs, and a Cyclops sits on a hoard."
+  announceLairs() {
+    const guard = Lairs.guard(), keeper = Lairs.keeper();
+    const parts = [guard && `${aOrAn(guard.name)} guards the stairs`, keeper && `${aOrAn(keeper.name)} sits on a hoard`].filter(Boolean);
+    if (parts.length) UI.log(`${parts.join(', and ').replace(/^a/, 'A')}.`, 'bad');
+  },
+
+  // Drumpf the Lich is beaten: the game is won.
+  victory() {
+    const { name, level, kills, gold } = state.player;
+    $('#victory-summary').text(`${name ? `${name}, a` : 'A'} ${Player.heroClass().name} LVL ${level}, you toppled Drumpf the Lich in his own penthouse. ` +
+      `You vanquished ${kills} ${kills === 1 ? 'foe' : 'foes'} and leave with ${gold || 'no'} gold. The tower falls quiet. ` +
+      'Somewhere far below, in a gilded vault, something hums: his phylactery. Liches always come back.');
+    drawPortrait($('#victory-portrait')[0], 'lich');
+    UI.showScreen('victory');
+    Sound.boom();
   },
 
   die(cause) {
@@ -202,7 +238,7 @@ const Game = {
         if (spell) Magic.cast(spell.id);
       }
       if (key === 'enter') Combat.leave();
-    } else if (state.screen === 'dead' && key === 'enter') this.restart();
+    } else if ((state.screen === 'dead' || state.screen === 'victory') && key === 'enter') this.restart();
     else if (state.screen === 'dead' && key === 't') this.trumpCard();
   },
 
@@ -225,6 +261,7 @@ $(function () {
   Sound.init();
   $('#copyright-year').text(new Date().getFullYear());
   $('#btn-reroll').on('click', () => Game.reroll());
+  $('#btn-victory-restart').on('click', function () { this.blur(); Game.restart(); });
   $('#btn-trump').on('click', function () { this.blur(); Game.trumpCard(); });
   $('#class-picker').on('click', '[data-class]', function () { Game.pickClass($(this).data('class')); this.blur(); });
   $('#btn-accept').on('click', () => Game.accept());

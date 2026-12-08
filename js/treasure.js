@@ -106,7 +106,7 @@ const Treasure = {
       return 'The lid yawns, the floor lurches... you find you are somewhere else!';
     },
     () => {                                   // mimic: the chest itself attacks
-      Treasure.fight = Combat.make(MONSTERS.find(m => m.sprite === 'mimic'));
+      Treasure.fight = Combat.make(MONSTERS.find(m => m.trapOnly));
       return 'The coffer yawns wide, showing rows of teeth. It was never a chest at all!';
     },
     () => {                                   // alarm: a random monster comes running
@@ -209,7 +209,7 @@ const Treasure = {
   // A trap has called up a monster: say so before the fight begins.
   // `after` runs once you walk away from the fight (chests pass checkCleared).
   announce(message, monster, after) {
-    UI.prompt(`${message ? message + ' ' : ''}A ${monster.name} attacks!`, 'To arms! [Enter]', '',
+    UI.prompt(`${message ? message + ' ' : ''}${AOrAn(monster.name)} attacks!`, 'To arms! [Enter]', '',
       () => Combat.start(monster, after), null);
     state.modal.enter = true;
     state.modal.noY = true;                   // Enter, like the trap wheel

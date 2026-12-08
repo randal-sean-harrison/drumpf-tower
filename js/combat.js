@@ -3,20 +3,32 @@
    Spells live in spells.js, class abilities in abilities.js. */
 
 const Combat = {
+  // A wandering monster: one from the storeys just below this one (monsters.js).
+  // Above the top headliner storey, the last few storeys keep supplying them.
+  wanderers(depth = state.depth) {
+    const roster = MONSTERS.filter(m => !m.trapOnly && !m.boss);
+    const top = Math.min(depth - 1, Math.max(...roster.map(m => m.storey)));
+    return roster.filter(m => m.storey <= top && m.storey > top - CONFIG.WANDER_STOREYS);
+  },
+
   spawn() {
-    const maxLevel = state.depth + 1;
-    let pool = MONSTERS.filter(m => m.level <= maxLevel && !m.trapOnly);
+    let pool = this.wanderers();
     if (pool.length > 1) pool = pool.filter(m => m.name !== state.lastMonster);  // no back-to-back repeats
     const base = pick(pool);
     state.lastMonster = base.name;
     return this.make(base);
   },
 
+  // This storey's headliners, who wait in lairs on the map.
+  headliners(depth = state.depth) { return MONSTERS.filter(m => m.headliner && m.storey === depth); },
+
   // A fighting copy of a monster from monsters.js, toughened for this storey.
-  make(base) {
-    const bonus = Math.max(0, state.depth - base.level);   // old foes toughen up
-    const hp = base.hp + bonus * 5;
-    return { ...base, level: base.level + bonus, hp, maxHp: hp, dazed: 0 };
+  // lair: a headliner at home is tougher, and worth more.
+  make(base, lair) {
+    const baseLevel = base.level || base.storey;
+    const bonus = Math.max(0, state.depth - baseLevel);   // old foes toughen up
+    const hp = Math.round((base.hp + bonus * 5) * (lair ? CONFIG.LAIR_HP : 1));
+    return { ...base, level: baseLevel + bonus, hp, maxHp: hp, dazed: 0, lair: !!lair };
   },
 
   // monster: a particular foe (from make), or leave out for a random one.
@@ -25,8 +37,11 @@ const Combat = {
     state.combat = { monster: monster || this.spawn(), after, over: false, menu: false, busy: false, abilityCooldown: 0 };
     UI.showScreen('combat');
     UI.openCombat();
-    UI.combatLog(`A ${state.combat.monster.name} ${state.combat.monster.intro}`);
+    UI.combatLog(`${this.called(state.combat.monster, true)} ${state.combat.monster.intro}`);
   },
+
+  // "a Troll", or the boss by his own name. start: capitalised for a sentence start.
+  called(m, start) { return m.boss ? m.personalName : start ? AOrAn(m.name) : aOrAn(m.name); },
 
   // True when you may act: in a fight, and not waiting on the monster.
   active() { return state.combat && !state.combat.over && !state.combat.busy; },
@@ -103,6 +118,11 @@ const Combat = {
       UI.combatLog(`The ${m.name} is too busy thinking to attack.`);
       return UI.updateCombat();
     }
+    if (m.boss && Penthouse.lichTurn(m)) {         // one of Drumpf's tricks instead of a blow
+      UI.updateCombat();
+      if (p.hp <= 0) { UI.combatLog('Your torch gutters out...', 'bad'); this.finish(); }
+      return;
+    }
     if (die(20) + m.level >= 11 + modifier(p.stats.dex)) {
       const dmg = die(m.attack);
       Player.hurt(dmg);
@@ -132,15 +152,17 @@ const Combat = {
 
   win() {
     const p = state.player, m = state.combat.monster;
-    const gold = die(10) * m.level, xp = m.level * 12;
+    const reward = m.lair ? CONFIG.LAIR_REWARD : 1;
+    const gold = die(10) * m.level * reward, xp = m.level * 12 * reward;
     p.gold += gold;
     p.kills++;
     UI.deathMark();
-    UI.combatLog(`The ${m.name} is vanquished! +${xp} XP, +${gold} gold.`, 'good');
-    UI.log(`You defeated a ${m.name}. +${xp} XP, +${gold} gold.`, 'good');
+    UI.combatLog(`${m.boss ? m.personalName : `The ${m.name}`} is vanquished! +${xp} XP, +${gold} gold.`, 'good');
+    UI.log(`You defeated ${this.called(m)}. +${xp} XP, +${gold} gold.`, 'good');
     const before = p.level;
     Player.gainXp(xp);
     if (p.level > before) UI.combatLog(`LEVEL UP! You are now level ${p.level}.`, 'good');
+    if (m.boss) state.pendingLevels = 0;           // no stat choices: the game is won
     this.finish();
   },
 
@@ -153,7 +175,7 @@ const Combat = {
 
   leave() {
     if (!state.combat || !state.combat.over) return;
-    const cause = state.combat.cause || `a ${state.combat.monster.name}`;
+    const cause = state.combat.cause || this.called(state.combat.monster);
     const after = state.combat.after;
     state.combat = null;
     state.safeSteps = CONFIG.SAFE_STEPS;
