@@ -1,5 +1,5 @@
 /* DRUMPF TOWER — penthouse.js
-   The top of the tower (storey CONFIG.PENTHOUSE): one long golden hall, a red
+   The top of the tower (floor CONFIG.PENTHOUSE): one long golden hall, a red
    carpet, and Drumpf the Lich (monsters.js) waiting on his throne at the end.
    No chests, traps, monk or wandering monsters up here.
    Beat him and you win (Game.victory in main.js). */

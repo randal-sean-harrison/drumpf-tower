@@ -2,7 +2,7 @@
    The take-it-or-leave-it prompt and the random boon / trap tables.
    Every class gets a spin of the wheel to dodge a trap. Thieves dodge more
    often, and loot the coffer when they do (they also find more: see map.js).
-   Opening every chest on a storey earns a bonus (checkCleared).
+   Opening every chest on a floor earns a bonus (checkCleared).
    Two traps start a fight: the Mimic (in monsters.js) and the alarm bell.
    To add an outcome, push another function that returns a message. Give it a
    `pointless()` test if there are times it shouldn't be offered. */
@@ -39,8 +39,8 @@ const PURSE_SMELLS = {
    "Roast apples stuffed with brown sugar and a generous splash of brandy.",
    "Pipe tobacco with a sweet curl of cherry smoke.",
    "Wild lavender crushed under a ranger’s bedroll.",
-   "Rosemary and the crisp corner of a roast potato.",
-   "Warm beeswax from a chapel full of birthday candles.",
+   "Rosemary potatoes. No one’s around... You nibble on it a little.",
+   "Sea salt and tarred rope from a pirate’s sea chest.",
    "Cinnamon buns. There’s even a little icing on the drawstring.",
    "Mulled cider made by an innkeeper with a heavy hand for rum.",
    "Fresh pine and the first clean breath outside a dungeon."
@@ -56,8 +56,8 @@ const PURSE_SMELLS = {
    "A boiled egg the previous adventurer packed for luck.",
    "The rag the goblin cook uses to clean his other rag.",
    "A saddle blanket peeled off a rented mule.",
-   "Cabbage soup on its third king.",
-   "A moat at low water and high summer.",
+   "Garbage soup on a hot summer’s day.",
+   "A salt bog at low tide.",
    "Mushrooms growing inside something that ought to be hollow.",
    "A privy with excellent acoustics and very poor ventilation.",
    "A skunk. Judging by the knots, it tied the sack itself."
@@ -140,10 +140,10 @@ const Treasure = {
       const key = pick(Player.tannable());    // one of the class's two key stats, at random
       const before = p.stats[key];
       p.stats[key] = Math.max(3, before - CONFIG.TAN_LOSS);
-      p.tan = before - p.stats[key];          // given back on the next storey (Player.washOff)
+      p.tan = before - p.stats[key];          // given back on the next floor (Player.washOff)
       p.tanStat = key;
       Player.recalcMaximums();
-      return `A nozzle hisses and coats you in streaky orange. ${Player.statName(key)} -${p.tan} until the next storey.`;
+      return `A nozzle hisses and coats you in streaky orange. ${Player.statName(key)} -${p.tan} until the next floor.`;
     }, { pointless: () => state.player.tan > 0 || !Player.tannable().length }),
     Object.assign(() => {
       const p = state.player, xp = Math.min(p.xp, die(10) + 5 * state.depth);
@@ -171,10 +171,11 @@ const Treasure = {
     // A thief who dodges also loots the coffer: decided now, so the wheel's result can say so.
     const gold = thief ? this.purse() : 0;
     const loot = { gold, text: `You slip past the trap and pocket ${gold} gold. ${this.smell()}` };
-    UI.wheelCheck(`A trap! ${thief ? "Your thief's reflexes serve you well." : 'Quick, jump clear.'} Land on ${target} or higher to dodge it.`,
+    // The words only ever talk about the trap: the wheel speaks for itself.
+    UI.wheelCheck(`A trap! Something clicks inside the lid. ${thief ? 'Your nimble fingers go to work on it...' : 'You snatch your hand back...'}`,
       target,
-      { win: thief ? `Nimble fingers! ${loot.text}` : 'You leap clear!',
-        lose: () => `Too slow! ${this.spring()}` },     // the trap goes off as the wheel stops, so it can say what happened
+      { win: `...just in time! ${thief ? loot.text : 'The trap snaps shut on empty air.'}`,
+        lose: () => `...not fast enough! ${this.spring()}` },   // goes off as the wheel stops, so it can say what happened
       (dodged) => dodged ? this.dodge(loot) : this.aftermath('a coffer with opinions'));
   },
 
@@ -196,7 +197,7 @@ const Treasure = {
   },
 
   // No trap: apply a random boon, log it and show it in a popup.
-  // The storey is checked once you close it.
+  // The floor is checked once you close it.
   reward() {
     const useful = this.boons.filter(outcome => !(outcome.pointless && outcome.pointless()));
     const message = pick(useful)();
@@ -228,15 +229,15 @@ const Treasure = {
     this.checkCleared();
   },
 
-  // Gold for emptying a storey: starts low and climbs gently.
+  // Gold for emptying a floor: starts low and climbs gently.
   clearBonus(depth) { return CONFIG.CLEAR_BONUS_START + CONFIG.CLEAR_BONUS_STEP * (depth - 1); },
 
-  // Called after each opened chest: was that the last one on this storey?
+  // Called after each opened chest: was that the last one on this floor?
   checkCleared() {
     if (GameMap.chestsLeft()) return;
     const gold = this.clearBonus(state.depth);
     state.player.gold += gold;
-    const message = `Every coffer on storey ${state.depth} is yours! Bonus: ${gold} gold.`;
+    const message = `Every coffer on floor ${state.depth} is yours! Bonus: ${gold} gold.`;
     UI.log(message, 'good');
     UI.updateHud();
     if (state.modal) return;                  // a level-up popup is open: the log will do

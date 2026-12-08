@@ -1,5 +1,5 @@
 /* DRUMPF TOWER — shop.js
-   The shop: an itinerant healing monk found on every third storey
+   The shop: an itinerant healing monk found on every third floor
    (CONFIG.MONK_EVERY in state.js).
    Step onto the monk to trade.
    Prices are per point and live in CONFIG (state.js).

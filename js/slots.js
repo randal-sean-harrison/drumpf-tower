@@ -1,6 +1,6 @@
 /* DRUMPF TOWER — slots.js
    The save-slot picker, used both to save and to load. Each slot shows who is
-   in it (name and class), their level and their storey. Storage is in save.js.
+   in it (name and class), their level and their floor. Storage is in save.js.
    Keys: 1-3 pick a slot, Esc cancels. */
 
 const Slots = {
@@ -33,7 +33,7 @@ const Slots = {
     if (slot >= 0 && !e.repeat) { e.preventDefault(); this.choose(slot); }
   },
 
-  where(data) { return `LVL ${data.player.level} &middot; Storey ${data.depth}`; },
+  where(data) { return `LVL ${data.player.level} &middot; Floor ${data.depth}`; },
 
   render(mode) {
     $('#slots-title').text(mode === 'save' ? 'Save your game' : 'Choose a saved game');
@@ -74,7 +74,7 @@ const Slots = {
   // Plain text for the yes/no popups.
   describe(data) {
     const p = data.player, cls = Classes.find(p.classId).name;
-    return `${p.name ? `${p.name} (${cls})` : `a ${cls}`}, LVL ${p.level}, storey ${data.depth}`;
+    return `${p.name ? `${p.name} (${cls})` : `a ${cls}`}, LVL ${p.level}, floor ${data.depth}`;
   },
 
   // Swap the picker for a yes/no popup; "No" brings the picker back.

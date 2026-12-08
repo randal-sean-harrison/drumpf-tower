@@ -60,12 +60,12 @@ const Game = {
       UI.log(`The Penthouse. Everything is gold, even the things that shouldn't be. Your mana returns.${healed ? ` (+${healed} HP.)` : ''} At the end of the red carpet, Drumpf the Lich waits on his throne.`, 'bad');
       return;
     }
-    UI.log(`Storey ${state.depth}. The air grows grumpier. Your mana returns.${healed ? ` You catch your breath (+${healed} HP).` : ''}`);
-    if (GameMap.hasMonk(state.depth)) UI.log('A small bell chimes. A wandering monk is resting on this storey.', 'good');
+    UI.log(`Floor ${state.depth}. The air grows grumpier. Your mana returns.${healed ? ` You catch your breath (+${healed} HP).` : ''}`);
+    if (GameMap.hasMonk(state.depth)) UI.log('A small bell chimes. A wandering monk is resting on this floor.', 'good');
     this.announceLairs();
   },
 
-  // Said at the stairs while chests are still unopened on this storey.
+  // Said at the stairs while chests are still unopened on this floor.
   chestReminder() {
     const left = GameMap.chestsLeft();
     if (!left) return '';
@@ -76,7 +76,6 @@ const Game = {
     const now = performance.now();
     if (now - state.lastMove < CONFIG.MOVE_DELAY) return;
     state.lastMove = now;
-    if (FloorTraps.held()) return;                 // caught in a bear trap
     const lair = GameMap.lairAt(state.player.x + dx, state.player.y + dy);
     if (lair) {                                    // walk into a headliner to fight it
       if (dx) state.player.facingLeft = dx < 0;
@@ -131,12 +130,12 @@ const Game = {
       'Somewhere far below, in a gilded vault, something hums: his phylactery. Liches always come back.');
     drawPortrait($('#victory-portrait')[0], 'lich');
     UI.showScreen('victory');
-    Sound.boom();
+    Sound.fanfare();
   },
 
   die(cause) {
     const { name, level, kills, gold } = state.player;    // "no" reads better than 0 in a sentence
-    $('#dead-summary').text(`${name ? `${name}, a` : 'A'} ${Player.heroClass().name} LVL ${level}, you were slain by ${cause} on storey ${state.depth}. ` +
+    $('#dead-summary').text(`${name ? `${name}, a` : 'A'} ${Player.heroClass().name} LVL ${level}, you were slain by ${cause} on floor ${state.depth}. ` +
       `You vanquished ${kills || 'no'} ${kills === 1 ? 'foe' : 'foes'} and left behind ${gold || 'no'} gold. ` +
       'So many chances! So many choices! You really should have brushed more—and voted!');
     $('#trump-offer').toggleClass('hidden', !!state.player.trumped);

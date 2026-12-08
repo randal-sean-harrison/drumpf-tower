@@ -72,16 +72,20 @@ const UI = {
       this.rows([['Mana', `${p.mp}/${p.maxMp}`]]) + this.bar(p.mp, p.maxMp, 'mp');
     const top = [['XP', `${p.xp}/${Player.xpToLevel()}`], ['Gold', p.gold], ...extra];
     const stats = STATS.map(([key, name]) => {
-      const net = Player.netChange(key);     // (+n) green or (-n) red, left of the score
-      const tan = p.tan && key === Player.tanStat() ? `<span class="tanned">(-${p.tan})</span> ` : '';   // orange: until next storey
-      const tag = tan + (net ? `<span class="${net > 0 ? 'gained' : 'lost'}">(${net > 0 ? '+' : ''}${net})</span> ` : '');
+      // Every bonus and penalty added into one (+n) or (-n), left of the score:
+      // green or red, or orange while it includes a spray tan (until next floor).
+      const tan = p.tan && key === Player.tanStat() ? p.tan : 0;
+      const net = Player.netChange(key) - tan;
+      const kind = tan ? 'tanned' : net > 0 ? 'gained' : 'lost';
+      const hint = tan ? ` title="Includes -${tan} spray tan until the next floor"` : '';
+      const tag = net ? `<span class="${kind}"${hint}>(${net > 0 ? '+' : ''}${net})</span> ` : '';
       return [name, tag + p.stats[key]];
     });
     return `<div class="vitals">${vitals}</div>` + this.rows(top) + '<hr class="stat-rule">' + this.rows(stats);
   },
 
   updateHud() {
-    $('#hud-stats').html(this.rows([['Storey', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : [])]) + this.heroRows());   // floor of the tower
+    $('#hud-stats').html(this.rows([['Floor', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : [])]) + this.heroRows());   // floor of the tower
     $('#hud-name').html(this.heroTitle());
     const heal = Magic.find('heal');
     $('#btn-heal').text(`${heal.name} · ${heal.cost} Mana [H]`).toggleClass('unaffordable', state.player.mp < heal.cost);
@@ -147,7 +151,8 @@ const UI = {
       setTimeout(() => {
         if (state.modal !== spinning) return;
         const lose = success ? '' : (typeof results.lose === 'function' ? results.lose() : results.lose);
-        stage(`The wheel stops on ${roll}. ${success ? results.win : lose}`, success ? 'Bazinga! [Enter]' : 'Soldier bravely on [Enter]', () => onDone(success));
+        // Just say what happened in the story, not what the wheel did.
+        stage(success ? results.win : lose, success ? 'Bazinga! [Enter]' : 'Soldier bravely on [Enter]', () => onDone(success));
         $('#modal-wheel').addClass(success ? 'win' : 'lose');
       }, CONFIG.WHEEL_TIME + 150);
     };
@@ -268,9 +273,9 @@ const UI = {
     $log.scrollTop($log[0].scrollHeight);
   },
 
-  // The monster is dead: flash the skull and crossbones, then let it fade.
+  // The monster is dead: a bell tolls, and flash the skull and crossbones, then let it fade.
   deathMark() {
-    Sound.boom();
+    Sound.toll();
     const $mark = $('#death-mark').removeClass('show');
     void $mark[0].offsetWidth;                  // restart the CSS animation
     $mark.addClass('show').one('animationend', () => $mark.removeClass('show'));

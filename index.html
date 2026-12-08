@@ -62,9 +62,12 @@
     <!-- One button per class, built by ui.js; the chosen class's description shows below. -->
     <div id="class-picker" class="buttons" role="group" aria-label="Choose your class"></div>
     <p id="roll-role" class="note"></p>
-    <input id="hero-name" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Your hero's name">
-    <div class="buttons">
+    <div class="buttons name-row">
       <button id="btn-reroll" class="btn">Re-roll stats [R]</button>
+      <input id="hero-name" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Your hero's name">
+    </div>
+    <hr class="rule">
+    <div class="buttons">
       <button id="btn-accept" class="btn primary">Accept [Enter]</button>
       <button id="btn-create-quit" class="btn quit">Quit [Esc]</button>
     </div>

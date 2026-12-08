@@ -57,6 +57,9 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
 #screen-create h2 { font-weight: 400; line-height: 1.15; letter-spacing: 3px; }
 #screen-create .btn { padding: 6px 18px; letter-spacing: inherit; word-spacing: inherit; }  /* buttons don't inherit spacing by default */
 #screen-create .buttons { margin-top: 16px; }
+#screen-create .name-row { width: 100%; }             /* name and Re-roll side by side (they wrap on a narrow screen) */
+#screen-create .rule + .buttons { margin-top: 0; }     /* Accept and Quit, just under the lower rule */
+#create-title { margin-top: -12px; }                    /* a little closer to the rule above */
 .rule { width: min(480px, 100%); border: 0; border-top: 3px solid var(--line); margin: 16px 0; }
 #roll-role { max-width: 820px; color: var(--text); }
 /* Class buttons under "Play a ...": the chosen one is lit orange. */
@@ -285,8 +288,8 @@ tr.key td { color: var(--accent); }
 .hero-class { font-size: .72em; font-variant: small-caps; color: var(--text); }
 .hero-name { overflow-wrap: anywhere; }
 #hud-name .hero-sub { display: block; }
-#screen-create #hero-name { width: min(320px, 100%); margin-top: 8px; padding: 6px 12px; font: inherit; letter-spacing: inherit; text-align: center; color: var(--accent); background: #000; border: 3px solid var(--line); }
-#screen-create #hero-name::placeholder { color: var(--dim); }
+#screen-create #hero-name { width: min(320px, 100%); padding: 6px 12px; font: inherit; letter-spacing: inherit; text-align: center; color: var(--accent); background: #000; border: 3px solid var(--line); }
+#screen-create #hero-name::placeholder { color: var(--dim); opacity: 0.75; }   /* "Name your ...?" faded a quarter; a typed name stays bright */
 #screen-create #hero-name:focus { border-color: var(--accent); outline: none; }
 
 @media (max-height: 820px) {
@@ -294,7 +297,8 @@ tr.key td { color: var(--accent); }
   #screen-create .rule { margin: 4px 0; }
   #screen-create .buttons { margin-top: 8px; }
   #screen-create #class-picker { margin-top: 0; }
-  #screen-create #hero-name { margin-top: 2px; padding: 3px 12px; }
+  #screen-create #hero-name { padding: 3px 12px; }
+  #create-title { margin-top: -4px; }
 }
 
 /* Save slots: one wide button each, with a delete X beside it when loading. */

@@ -1,8 +1,10 @@
 /* DRUMPF TOWER — sound.js
-   Howling wind for the title screen, and a boom for the skull and crossbones.
-   Both are generated live with the Web Audio API, so there are no audio files.
-   The wind is filtered noise whose pitch and loudness wander at random; the
-   boom is a big drum struck once in an echoing stone hall.
+   Howling wind for the title screen, a boom when a monster attacks, and
+   a bell or horns when you win. All generated live with the Web Audio API, so there
+   are no audio files. The wind is filtered noise whose pitch and loudness
+   wander at random; the boom is a big drum struck once in an echoing stone
+   hall; a church bell tolls for each kill, and horns (a longer fanfare) play
+   for beating Drumpf, all in the same hall.
 
    Browsers won't play sound until the visitor clicks or presses a key, so the
    wind starts at the first such action (or via the button on the title). */
@@ -35,6 +37,57 @@ const BOOM = {
     { step: 1.59, level: 0.4,  length: 0.35 },
     { step: 2.14, level: 0.22, length: 0.22 }
   ]
+};
+
+// A tune is a few horn notes in the stone hall. A note's pitch can be a list
+// of pitches, to sound a chord.
+// A monster falls: one toll of a deep church bell, slow and sad, with the
+// skull and crossbones. (GRIM below is the horn version: Sound.grim() plays it.)
+const BELL = {
+  volume: 0.085,        // overall loudness
+  pitch: 98,            // the bell's note (Hz): lower is deeper (98 = a low G)
+  partials: [           // a church bell rings at uneven steps above its note.
+    // step, loudness, seconds to die away, shimmer (Hz: a slow wah-wah; 0 = none)
+    [0.5,  0.6,  6.0, 0.6],  // the hum, an octave below: rings longest
+    [1,    0.7,  4.5, 0.9],  // the note
+    [1.2,  0.75, 3.8, 0],    // the minor third, nearly as loud: what makes a bell sound sad
+    [1.5,  0.3,  2.6, 0],    // the fifth
+    [2,    0.55, 3.0, 1.3],  // the octave: the note your ear picks out
+    [2.5,  0.18, 1.6, 0],
+    [3,    0.14, 1.2, 0],
+    [4.2,  0.08, 0.6, 0]     // a bright top, gone almost at once
+  ],
+  clang: 0.35,          // how loud the clapper's strike is
+  echoDelay: 0.45,      // seconds between echoes
+  echoStrength: 0.2,    // each echo is this much of the one before: a soft echo
+  hallTime: 4,          // seconds the stone church keeps ringing
+  hallLevel: 0.7        // how much of the church you hear
+};
+
+const GRIM = {          // horn version of the kill sound (not used: see BELL)
+  volume: 0.073,        // overall loudness
+  notes: [              // pitch (Hz), when (s), how long (s): "Ta" on low D, then a held G minor "Duuum"
+    [146.83, 0.00, 0.16],
+    [[196.00, 233.08, 293.66], 0.18, 1.2]
+  ],
+  brightness: 1100,     // how brassy (a lowpass filter, in Hz): low is a dark, muffled horn
+  hallTime: 2.4,        // seconds the hall keeps ringing
+  hallLevel: 0.6        // how much of the hall you hear
+};
+
+const FANFARE = {       // Drumpf the Lich is beaten: the game is won
+  volume: 0.073,        // overall loudness
+  notes: [              // rising G, C, E, G, a step back to E, then a big held C major chord
+    [392.00, 0.00, 0.13],
+    [523.25, 0.14, 0.13],
+    [659.25, 0.28, 0.13],
+    [783.99, 0.42, 0.32],
+    [659.25, 0.76, 0.12],
+    [[523.25, 659.25, 783.99, 1046.5], 0.90, 1.5]
+  ],
+  brightness: 2600,
+  hallTime: 1.8,
+  hallLevel: 0.35
 };
 
 const Sound = {
@@ -153,6 +206,109 @@ const Sound = {
     ctx.resume();
     this.drum(ctx, ctx.currentTime + 0.02);
     setTimeout(() => ctx.close(), (BOOM.length + 0.3) * 1000);   // let the fade finish
+  },
+
+  // Play a tune (GRIM or FANFARE). Its own short-lived engine, like the boom.
+  fanfare(tune = FANFARE) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx || document.hidden) return;
+    const ctx = new Ctx();
+    ctx.resume();
+    const end = this.horns(ctx, tune, ctx.currentTime + 0.02);
+    setTimeout(() => ctx.close(), (end - ctx.currentTime + 0.3) * 1000);   // let the hall ring out
+  },
+
+  grim() { this.fanfare(GRIM); },
+
+  // A bell tolls: a monster falls. Its own short-lived engine, like the boom.
+  toll() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx || document.hidden) return;
+    const ctx = new Ctx();
+    ctx.resume();
+    const end = this.bell(ctx, BELL, ctx.currentTime + 0.02);
+    setTimeout(() => ctx.close(), (end - ctx.currentTime + 0.3) * 1000);   // let the hall ring out
+  },
+
+  // Write one bell strike into an audio context, at `start` seconds. Returns when it has rung out.
+  bell(ctx, bell, start) {
+    const out = ctx.createGain();
+    out.gain.value = bell.volume;
+    out.connect(ctx.destination);
+    const metal = ctx.createGain();      // the bell itself: heard dry, echoed and in the church
+    metal.connect(out);
+    const echo = ctx.createDelay(1), dull = ctx.createBiquadFilter(), again = ctx.createGain();
+    echo.delayTime.value = bell.echoDelay;
+    dull.type = 'lowpass';               // each echo comes back a little muffled
+    dull.frequency.value = 900;
+    again.gain.value = bell.echoStrength;
+    metal.connect(again).connect(echo).connect(dull).connect(out);
+    dull.connect(again);
+    const hall = ctx.createConvolver(), wet = ctx.createGain();
+    hall.buffer = this.noise(ctx, bell.hallTime, 3);
+    wet.gain.value = bell.hallLevel;
+    metal.connect(hall).connect(wet).connect(out);
+
+    // Play one ringing tone at `freq`: struck hard, then dying slowly away.
+    const ring = (freq, level, length) => {
+      const tone = ctx.createOscillator(), gain = ctx.createGain();
+      tone.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(level, start + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+      tone.connect(gain).connect(metal);
+      tone.start(start);
+      tone.stop(start + length + 0.02);
+    };
+    bell.partials.forEach(([step, level, length, shimmer]) => {
+      const freq = bell.pitch * step;
+      if (!shimmer) return ring(freq, level, length);
+      ring(freq, level * 0.6, length);              // two tones a hair apart
+      ring(freq + shimmer, level * 0.6, length);   // beat against each other: wah-wah
+    });
+
+    const clapper = ctx.createBufferSource(), knock = ctx.createBiquadFilter(), gain = ctx.createGain();
+    clapper.buffer = this.noise(ctx, 0.06, 2);      // the iron clapper hitting the rim
+    knock.type = 'bandpass';
+    knock.frequency.value = bell.pitch * 8;
+    knock.Q.value = 1.5;
+    gain.gain.value = bell.clang;
+    clapper.connect(knock).connect(gain).connect(metal);
+    clapper.start(start);
+
+    return start + Math.max(...bell.partials.map(([, , length]) => length)) + Math.max(bell.hallTime, bell.echoDelay * 6);
+  },
+
+  // Write a tune into an audio context, at `start` seconds. Returns when it has rung out.
+  horns(ctx, tune, start) {
+    const out = ctx.createGain();
+    out.gain.value = tune.volume;
+    out.connect(ctx.destination);
+    const brass = ctx.createBiquadFilter();       // takes the buzz off the sawtooth
+    brass.type = 'lowpass';
+    brass.frequency.value = tune.brightness;
+    brass.connect(out);
+    const hall = ctx.createConvolver(), wet = ctx.createGain();
+    hall.buffer = this.noise(ctx, tune.hallTime, 3);
+    wet.gain.value = tune.hallLevel;
+    brass.connect(hall).connect(wet).connect(out);
+
+    tune.notes.forEach(([pitches, when, length]) => {
+      const chord = [].concat(pitches), t = start + when;
+      chord.forEach(pitch => {
+        const tone = ctx.createOscillator(), gain = ctx.createGain(), peak = 1 / Math.sqrt(chord.length);   // a chord isn't much louder than one note
+        tone.type = 'sawtooth';
+        tone.frequency.value = pitch;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(peak, t + 0.02);           // a quick blow,
+        gain.gain.setValueAtTime(peak * 0.8, t + length * 0.6);          // held,
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + length);      // then released
+        tone.connect(gain).connect(brass);
+        tone.start(t);
+        tone.stop(t + length + 0.02);
+      });
+    });
+    return start + Math.max(...tune.notes.map(([, when, length]) => when + length)) + tune.hallTime;
   },
 
   // Random noise `seconds` long; `fade` > 0 makes it die away.

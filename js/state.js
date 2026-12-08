@@ -14,25 +14,24 @@ const CONFIG = {
   LAYOUT_RETRIES: 600,   // extra layouts to try when chests outnumber rooms
   TREASURES: 8,          // treasure tiles per level
   PURSE_START: 10,       // a gold purse in a chest, or a thief's loot: this, plus twice a d20 roll (2-40)...
-  PURSE_STEP: 5,         // ...plus this much more for each storey above the first
-  CLEAR_BONUS_START: 25, // gold for opening every chest on storey 1...
-  CLEAR_BONUS_STEP: 5,   // ...plus this much more for each storey above it
+  PURSE_STEP: 5,         // ...plus this much more for each floor above the first
+  CLEAR_BONUS_START: 25, // gold for opening every chest on floor 1...
+  CLEAR_BONUS_STEP: 5,   // ...plus this much more for each floor above it
   THIEF_EXTRA_CHESTS: 2, // thieves find this many more per level
-  PENTHOUSE: 31,         // the top storey: Drumpf the Lich's golden hall (penthouse.js)
-  MONK_EVERY: 3,         // the monk rests on every Nth storey (3 = storeys 3, 6, 9...)
+  PENTHOUSE: 31,         // the top floor: Drumpf the Lich's golden hall (penthouse.js)
+  MONK_EVERY: 3,         // the monk rests on every Nth floor (3 = floors 3, 6, 9...)
   THIEF_EVADE_ROLL: 3,   // thief dodges a trap if the wheel stops on this or higher (3 = 67%)
   EVADE_ROLL: 5,         // every other class needs this or higher (5 = 33%)
-  ENCOUNTER_CHANCE: 0.07,// chance of a monster per step
-  WANDER_STOREYS: 5,     // wandering monsters come from this many storeys below you (monsters.js)
+  ENCOUNTER_CHANCE: 0.05,// chance of a monster per step
+  WANDER_FLOORS: 5,      // wandering monsters come from this many floors below you (monsters.js)
   LAIR_HP: 1.5,          // a headliner in its lair has this many times its usual HP...
   LAIR_REWARD: 2,        // ...and gives this many times the usual XP and gold
   CHASE_EVERY: 2,        // an awake headliner takes 1 step for every this many of yours (lairs.js)
   THIEF_WAKE_CHANCE: 0.25,// a thief in view wakes a headliner only this often per step (others: always)
   SAFE_STEPS: 4,         // guaranteed quiet steps after a fight or new level
-  FLOOR_TRAPS: 5,        // hidden floor traps per storey (thieves can see them)
-  STUCK_STEPS: 3,        // bear trap: tries it takes to pull free
+  FLOOR_TRAPS: 5,        // hidden floor traps per floor (thieves can see them)
   POISON_STEPS: 8,       // gas trap: lose 1 HP per step for this many steps (never below 1 HP)
-  TAN_LOSS: 4,           // spray-tan trap: one of the class's two key stats, lost until the next storey
+  TAN_LOSS: 4,           // spray-tan trap: one of the class's two key stats, lost until the next floor
   BOON_CHANCE: 0.5,      // otherwise a treasure is a trap
   XP_PER_LEVEL: 60,      // next level needs (your LVL x this) XP; higher = tougher
   HEAL_PRICE: 2,         // monk: gold per hit point

@@ -247,7 +247,7 @@ const SPRITES = {
     '.ppPPPPPPPPPPpp.', 'pp.PPPPyyPPPP.pp', 'w..PPPPPPPPPP..w', '...PPPPPPPPPP...',
     '..PPPPPPPPPPPP..', '..PP.PPPPPP.PP..', '..P...PP.P...P..', '................'
   ],
-  /* ---- the storey headliners (monsters.js), in storey order ---- */
+  /* ---- the floor headliners (monsters.js), in floor order ---- */
   kobold: [
     '................', '................', '..s.....B..B....', '.sss....oooo....',
     '..d....oooooo...', '..d...ooyooyoo..', '..d...oooooooo..', '..d....okwwko...',

@@ -68,7 +68,7 @@ const ABILITIES = {
     name: 'Wild Surge',
     hint: 'Raw magic: 3d6 + CHA bonus. Small chance it backfires on you.',
     effect() {
-      if (die(20) <= 3) {
+      if (Math.random() < 0.07) {                 // backfires 7% of the time
         const dmg = die(6);
         Player.hurt(dmg);
         UI.flash('#panel-hero', 'bad');

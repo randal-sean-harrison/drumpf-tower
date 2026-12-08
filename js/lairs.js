@@ -1,7 +1,7 @@
 /* DRUMPF TOWER — lairs.js
-   Each storey's two headliners (monsters.js), placed by GameMap.placeLairs:
+   Each floor's two headliners (monsters.js), placed by GameMap.placeLairs:
      guard   stands by the stairs. The stairwell stays chained shut until it
-             is beaten: every storey has one fight you can't skip.
+             is beaten: every floor has one fight you can't skip.
      hoard   sits on a hoard (TILES.HOARD): never trapped, and sealed until its
              keeper is beaten. A risk you can choose to take, or not.
      boss    Drumpf the Lich in the penthouse (penthouse.js): stays on his throne.
@@ -12,7 +12,7 @@
 const Lairs = {
   all() { return (state.level && state.level.lairs) || []; },
 
-  // Storeys saved before lairs had roles: the first one was by the stairs.
+  // Floors saved before lairs had roles: the first one was by the stairs.
   role(lair) { return lair.role || (this.all().indexOf(lair) === 0 ? 'guard' : 'hoard'); },
 
   guard() { return this.all().find(l => this.role(l) === 'guard'); },
@@ -23,7 +23,7 @@ const Lairs = {
   fight(lair) {
     const base = MONSTERS.find(m => m.name === lair.name);
     const lairs = this.all();
-    if (!base) return lairs.splice(lairs.indexOf(lair), 1);   // renamed since this storey was saved
+    if (!base) return lairs.splice(lairs.indexOf(lair), 1);   // renamed since this floor was saved
     const monster = Combat.make(base, true);
     if (lair.hp) monster.hp = lair.hp;
     lair.awake = true;

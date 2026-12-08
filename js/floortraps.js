@@ -16,10 +16,9 @@ const FloorTraps = {
         return `The floor gives way into a spike pit! You take ${dmg} damage climbing out.`;
     } },
     { name: 'bear trap', fire() {
-        const dmg = die(3);
+        const dmg = die(8);
         Player.hurt(dmg);
-        state.player.stuck = CONFIG.STUCK_STEPS;
-        return `SNAP! A rusty bear trap clamps your ankle for ${dmg} damage. You are stuck fast.`;
+        return `SNAP! A rusty bear trap bites your ankle for ${dmg} damage before you wrench it free.`;
     } },
     { name: 'dart plate', fire() {
         state.player.poison = Math.max(state.player.poison || 0, 5);
@@ -51,32 +50,35 @@ const FloorTraps = {
     if (!this.visible(p.x, p.y)) return this.trigger(trap);     // walked into it blind
     const thief = p.classId === 'thief';
     const target = thief ? CONFIG.THIEF_EVADE_ROLL : CONFIG.EVADE_ROLL;
-    UI.wheelCheck(`You step right onto the ${name}! Land on ${target} or higher to dodge it.`, target,
-      { win: 'Nimble feet! You hop clear.', lose: 'Too slow! The trap catches you.' },
-      (dodged) => dodged ? UI.log(`You hop clear of the ${name}, unharmed.`, 'good') : this.trigger(trap));
+    // The words only ever talk about the trap: the wheel speaks for itself.
+    UI.wheelCheck(`You step right onto the ${name}! You throw yourself aside...`, target,
+      { win: `...just in time! You land clear of the ${name}, unharmed.`,
+        lose: () => `...not fast enough! ${this.fire(trap)}` },   // goes off as the wheel stops
+      (dodged) => dodged ? UI.log(`You throw yourself clear of the ${name}, unharmed.`, 'good') : this.aftermath(''));
   },
 
-  // The trap goes off: report it, then a fight or a popup.
-  trigger(trap) {
-    const p = state.player;
+  // The trap goes off: apply it, log it, and return its message.
+  fire(trap) {
     trap.found = true;                           // it shows on the map from now on
     this.fight = null;
     const message = this.kinds[trap.kind].fire();
     UI.log(message, 'bad');
     UI.updateHud();
-    if (p.hp <= 0) return Game.die('a trap in the floor');
+    return message;
+  },
+
+  // Walked into it blind: it goes off, then a fight or a popup.
+  trigger(trap) {
+    this.aftermath(this.fire(trap));
+  },
+
+  // After it goes off: death, a fight, or a popup with `message` (if not already shown).
+  aftermath(message) {
+    if (state.player.hp <= 0) return Game.die('a trap in the floor');
     if (this.fight) return Treasure.announce(message, this.fight);
+    if (!message) return;
     UI.prompt(message, 'Soldier bravely on [Enter]', '', () => {}, null);
     state.modal.enter = true;
     state.modal.noY = true;
-  },
-
-  // Bear trap: each try to move uses up a step until you pull free.
-  held() {
-    const p = state.player;
-    if (!p.stuck) return false;
-    p.stuck--;
-    UI.log(p.stuck ? 'You tug at the iron jaws. They tug back.' : 'With a heave, you pry yourself free.', p.stuck ? '' : 'good');
-    return true;
   }
 };

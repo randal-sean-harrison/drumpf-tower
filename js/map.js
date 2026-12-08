@@ -123,7 +123,7 @@ const GameMap = {
     }
   },
 
-  // This storey's headliners wait in lairs (monsters.js, lairs.js): the first
+  // This floor's headliners wait in lairs (monsters.js, lairs.js): the first
   // guards the stairs, the next sits on a hoard in the biggest other room.
   // Like traps, never in a doorway (so no corridor is blocked) and never right
   // by the start.

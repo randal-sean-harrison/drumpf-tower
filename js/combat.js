@@ -3,12 +3,12 @@
    Spells live in spells.js, class abilities in abilities.js. */
 
 const Combat = {
-  // A wandering monster: one from the storeys just below this one (monsters.js).
-  // Above the top headliner storey, the last few storeys keep supplying them.
+  // A wandering monster: one from the floors just below this one (monsters.js).
+  // Above the top headliner floor, the last few floors keep supplying them.
   wanderers(depth = state.depth) {
     const roster = MONSTERS.filter(m => !m.trapOnly && !m.boss);
-    const top = Math.min(depth - 1, Math.max(...roster.map(m => m.storey)));
-    return roster.filter(m => m.storey <= top && m.storey > top - CONFIG.WANDER_STOREYS);
+    const top = Math.min(depth - 1, Math.max(...roster.map(m => m.floor)));
+    return roster.filter(m => m.floor <= top && m.floor > top - CONFIG.WANDER_FLOORS);
   },
 
   spawn() {
@@ -19,13 +19,13 @@ const Combat = {
     return this.make(base);
   },
 
-  // This storey's headliners, who wait in lairs on the map.
-  headliners(depth = state.depth) { return MONSTERS.filter(m => m.headliner && m.storey === depth); },
+  // This floor's headliners, who wait in lairs on the map.
+  headliners(depth = state.depth) { return MONSTERS.filter(m => m.headliner && m.floor === depth); },
 
-  // A fighting copy of a monster from monsters.js, toughened for this storey.
+  // A fighting copy of a monster from monsters.js, toughened for this floor.
   // lair: a headliner at home is tougher, and worth more.
   make(base, lair) {
-    const baseLevel = base.level || base.storey;
+    const baseLevel = base.level || base.floor;
     const bonus = Math.max(0, state.depth - baseLevel);   // old foes toughen up
     const hp = Math.round((base.hp + bonus * 5) * (lair ? CONFIG.LAIR_HP : 1));
     return { ...base, level: baseLevel + bonus, hp, maxHp: hp, dazed: 0, lair: !!lair };
@@ -36,6 +36,8 @@ const Combat = {
   start(monster, after) {
     state.combat = { monster: monster || this.spawn(), after, over: false, menu: false, busy: false, abilityCooldown: 0 };
     UI.showScreen('combat');
+    Sound.boom();                                  // something attacks!
+    $('#combat-title').text(`Attacked by ${this.called(state.combat.monster)}`);
     UI.openCombat();
     UI.combatLog(`${this.called(state.combat.monster, true)} ${state.combat.monster.intro}`);
   },
@@ -83,7 +85,7 @@ const Combat = {
     state.combat.menu = false;
     const m = state.combat.monster;
     if (die(20) + modifier(state.player.stats.dex) >= 8 + m.level) {
-      UI.combatLog('You flee with tremendous dignity.');
+      UI.combatLog('You flee with tremendous dignity. Some people would say the most dignity. The most dignity and the best dignity. Tremendous, tremendous. Dignity.');
       return this.finish();
     }
     UI.combatLog('You trip over your own feet!', 'bad');
