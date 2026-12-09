@@ -36,6 +36,7 @@ const CONFIG = {
   BOULDER_PUSH: 3,       // rolling-boulder trap: squares it bowls you back (fewer if a wall is in the way)
   SHRINE_CHANCE: 1,      // chance a floor has a shrine (shrines.js): 1 = every floor
   FOUNTAIN_CHANCE: 1,    // chance a floor has a fountain: 1 = every floor
+  COBWEB_CHANCE: 0.65,   // chance a room has a cobweb in a corner (sometimes two); for looks only (map.js)
   BLESSING_CHANCE: 0.7,  // praying at a shrine blesses you this often; otherwise it curses you
   FOUNTAIN_GOOD_CHANCE: 0.65, // a drink from a fountain does you good this often
   BLESS_BONUS: 2,        // Might and Fumbling: +/- this to hit. Ward and Exposure: +/- this to monsters' rolls against you
@@ -46,7 +47,7 @@ const CONFIG = {
   TRAIN_PRICE: 3,        // monk: gold per experience point
   RESTORE_PRICE: 25,     // monk: gold to win back 1 lost ability point
   MOVE_DELAY: 110,       // ms between steps when a key is held
-  MANA_REGEN_STEPS: 8,   // walk this many steps to recover 1 mana
+  MANA_REGEN_STEPS: 15,  // walk this many steps to recover 1 mana
   ABILITY_EVERY: 4,      // class ability is usable every Nth combat turn (use on turn 1, ready again on turn 5)
   TURN_DELAY: 900,       // ms pause between your move and the monster's reply
   WHEEL_TIME: 2000,      // ms the trap wheel spins before stopping

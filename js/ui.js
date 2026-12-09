@@ -152,7 +152,7 @@ const UI = {
         if (state.modal !== spinning) return;
         const lose = success ? '' : (typeof results.lose === 'function' ? results.lose() : results.lose);
         // Just say what happened in the story, not what the wheel did.
-        stage(success ? results.win : lose, success ? 'Bazinga! [Enter]' : 'Soldier bravely on [Enter]', () => onDone(success));
+        stage(success ? results.win : lose, success ? 'Phew! [Enter]' : 'Soldier bravely on [Enter]', () => onDone(success));
         $('#modal-wheel').addClass(success ? 'win' : 'lose');
       }, CONFIG.WHEEL_TIME + 150);
     };

@@ -4,6 +4,19 @@
 
 const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5, HOARD: 6, SHRINE: 7, FOUNTAIN: 8 };   // TRAP: hidden floor trap; HOARD: a headliner's (lairs.js); SHRINE, FOUNTAIN: shrines.js
 
+// A cobweb in the top-left corner of a tile, as [x, y] art pixels (16x16): five threads fanning
+// out from the corner, crossed by three rings. Other corners are drawn mirrored (see drawTile).
+const WEB_PIXELS = (() => {
+  const set = new Set();
+  const add = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 16 && y < 16) set.add(`${x},${y}`); };
+  for (let i = 0; i <= 4; i++) {                       // threads, from along the top wall to down the side wall
+    const a = i * Math.PI / 8;
+    for (let d = 0; d <= 11; d += 0.5) add(d * Math.cos(a), d * Math.sin(a));
+  }
+  [4, 7, 10].forEach(r => { for (let a = 0; a <= Math.PI / 2; a += 0.04) add(r * Math.cos(a), r * Math.sin(a)); });
+  return [...set].map(k => k.split(',').map(Number));
+})();
+
 const GameMap = {
   canvas: null,
   ctx: null,
@@ -81,6 +94,7 @@ const GameMap = {
     if (Math.random() < CONFIG.FOUNTAIN_CHANCE) this.placeFeature(level, TILES.FOUNTAIN);
     this.placeFloorTraps(level, CONFIG.FLOOR_TRAPS);
     this.placeLairs(level, Combat.headliners());
+    this.placeCobwebs(level);
     return level;
   },
 
@@ -119,6 +133,27 @@ const GameMap = {
       }
     });
     return spots;
+  },
+
+  // Cobwebs, for looks only: in a corner or two of some rooms (CONFIG.COBWEB_CHANCE), on a
+  // square with wall on both sides. Plain floor or a hidden trap, so a web gives nothing away.
+  placeCobwebs(level) {
+    const { tiles, rooms } = level;
+    level.webs = {};                          // "x,y" -> corner: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
+    rooms.forEach(r => {
+      if (Math.random() >= CONFIG.COBWEB_CHANCE) return;
+      const corners = [0, 1, 2, 3].map(c => {
+        const right = c & 1, bottom = c >> 1;
+        const x = right ? r.x + r.w - 1 : r.x, y = bottom ? r.y + r.h - 1 : r.y;
+        const tucked = tiles[y][x + (right ? 1 : -1)] === TILES.WALL && tiles[y + (bottom ? 1 : -1)][x] === TILES.WALL;
+        return [TILES.FLOOR, TILES.TRAP].includes(tiles[y][x]) && tucked ? { x, y, c } : null;
+      }).filter(Boolean);
+      const count = Math.random() < 0.35 ? 2 : 1;
+      for (let i = 0; i < count && corners.length; i++) {
+        const { x, y, c } = corners.splice(rand(corners.length), 1)[0];
+        level.webs[`${x},${y}`] = c;
+      }
+    });
   },
 
   // A shrine or a fountain, somewhere in a room.
@@ -280,6 +315,11 @@ const GameMap = {
     const seed = (x * 7 + y * 13) % 11;
     art(seed, (seed * 5) % 13, 2, 1);
     art((seed * 3) % 14, 12, 1, 1);
+    const web = state.level.webs && state.level.webs[`${x},${y}`];
+    if (web !== undefined) {                             // a cobweb, mirrored into its corner
+      ctx.fillStyle = 'rgba(196, 192, 210, 0.55)';
+      WEB_PIXELS.forEach(([px, py]) => art(web & 1 ? 15 - px : px, web >> 1 ? 15 - py : py, 1, 1));
+    }
     if (type === TILES.TREASURE) drawSprite(ctx, 'chest', sx, sy, T);
     if (type === TILES.STAIRS) drawSprite(ctx, 'stairs', sx, sy, T);
     if (type === TILES.STAIRS && Lairs.guard()) drawSprite(ctx, 'chains', sx, sy, T);   // until the guard is beaten

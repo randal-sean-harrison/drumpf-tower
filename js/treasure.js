@@ -11,11 +11,11 @@
 const CHEST_SIGHTS = [
   'A battered coffer sits here, looking innocent. Far too innocent.',
   'A gilded chest squats in the corner, monogrammed with a gaudy, tasteless ‘D’.',
-  'A chest bears a sign: "THE BEST CHEST. EVERYONE SAYS SO."',
+  'The chest is wrapped in a sash that reads "Chest of the Year."',
   'A dusty strongbox hums a tuneless little song to itself.',
   'A coffer sits here, its lock grinning at you in a way locks should not.',
   'An iron-banded trunk sits here. Someone has scratched "THIS IS MOST DEFINITELY NOT A TRAP" into the lid.',
-  'A squat little chest wheezes as you approach. Probably the hinges.',
+  'A squat little chest with tiny handles. Very small handles. You pretend not to notice.',
   'A chest sits in a puddle of something. You hold your nose and lift the lid.',
   'A lacquered box gleams under your torch, far too polished for this filthy place.',
   'A crate stamped "Tremendous Valuables (Do Not Audit)".',
@@ -30,10 +30,10 @@ const CHEST_SIGHTS = [
 const PURSE_SMELLS = {
  good: [
    "Elderberry pie cooling on a witch’s windowsill.",
-   "Warm bread tucked under a baker’s cloak.",
+   "Warm bread with a hint of cinnamon.",
    "Honey cakes fresh from the abbey oven.",
    "Orange peel and cloves. Someone spends Yule in style.",
-   "The cedar chest where a dragon keeps its good waistcoats.",
+   "The cedar chest where a hobbit keeps his good waistcoats.",
    "Garlic butter sizzling in a tavern skillet.",
    "Peppermint strong enough to wake the dead.",
    "Roast apples stuffed with brown sugar and a generous splash of brandy.",
@@ -48,7 +48,7 @@ const PURSE_SMELLS = {
  bad: [
    "Cheese old enough to remember the king’s grandfather.",
    "A knight’s left boot after a six-month siege.",
-   "A troll’s breath, with a little mint fighting for its life.",
+   "Troll breath... with just a hint of spearmint.",
    "Pickled herring in a distinctly unpickled state.",
    "A wet owlbear. Both halves.",
    "The last inch of ale in the communal tankard.",

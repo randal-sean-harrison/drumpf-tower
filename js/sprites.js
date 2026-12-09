@@ -632,23 +632,23 @@ const SPRITES = {
     '.ssssssssssssss.', '.dddddddddddddd.', '..ddRRRRRRRRdd..', '..ddRyyyyyyRdd..',
     '..ddRRRRRRRRdd..', '..dddddddddddd..', '.eeeeeeeeeeeeee.', '................'
   ],
-  shrine_spent: [
-    '................', '.......yy.......', '......yyyy......', '.......yy.......',
-    '......yyyy......', '.....yyyyyy.....', '..w...yyyy...w..', '..w...y..y...w..',
-    '.ssssssssssssss.', '.dddddddddddddd.', '..ddRRRRRRRRdd..', '..ddRyyyyyyRdd..',
+  shrine_spent: [  // after praying: candles snuffed and smoking, the glow gone grey, the gold dulled
+    '................', '.......dd.......', '...s..dddd..s...', '..s....dd....s..',
+    '...s..dddd..s...', '..k..dddddd..k..', '..w...dddd...w..', '..w...d..d...w..',
+    '.ssssssssssssss.', '.dddddddddddddd.', '..ddRRRRRRRRdd..', '..ddRbbbbbbRdd..',
     '..ddRRRRRRRRdd..', '..dddddddddddd..', '.eeeeeeeeeeeeee.', '................'
   ],
-  fountain: [  // a fountain (shrines.js): dries up once you drink
-    '................', '.......uu.......', '......u..u......', '.....u.ss.u.....',
-    '.......ss.......', '....u..ss..u....', '.......ss.......', '..ssssssssssss..',
-    '.sccccccccccccs.', '.scuccucccucccs.', '.sccccccccccccs.', '..ssssssssssss..',
-    '...dddddddddd...', '...dssssssssd...', '...dddddddddd...', '................'
+  fountain: [  // a fountain (shrines.js): two tiers, spilling into the basin; dries up once you drink
+    '................', '.......wu.......', '......u..u......', '...sccccccccs...',
+    '...ussssssssu...', '...u...dd...u...', '...u...ss...u...', '...u...dd...u...',
+    '.ssssssssssssss.', 'sccwccccccccwccs', 'scccccuccccccccs', '.ssssssssssssss.',
+    '.dddddddddddddd.', '..dddddddddddd..', '..eeeeeeeeeeee..', '................'
   ],
   fountain_dry: [
-    '................', '................', '................', '.......ss.......',
-    '.......ss.......', '.......ss.......', '.......ss.......', '..ssssssssssss..',
-    '.seeeeeeeeeeees.', '.seeeeeeeeeeees.', '.seeeeeeeeeeees.', '..ssssssssssss..',
-    '...dddddddddd...', '...dssssssssd...', '...dddddddddd...', '................'
+    '................', '................', '................', '...seeeeeeees...',
+    '....ssssssss....', '.......dd.......', '.......ss.......', '.......dd.......',
+    '.ssssssssssssss.', 'seeeeeeeeeeeeees', 'seeeeeeeeeeeeees', '.ssssssssssssss.',
+    '.dddddddddddddd.', '..dddddddddddd..', '..eeeeeeeeeeee..', '................'
   ],
   chains: [  // drawn over the stairs while the guard lives
     'sd............ds', '.ds..........sd.', '..sd........ds..', '...ds......sd...',

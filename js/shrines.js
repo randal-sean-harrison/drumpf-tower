@@ -22,7 +22,7 @@ const BLESSINGS = {
 
 const SHRINE_SIGHTS = [
   'A dusty shrine to the God of Small Print. A tiny plaque reads: Terms and conditions apply.',
-  'A crooked altar to Saint Tremendous, patron of crowds that were definitely the biggest ever.',
+  'A cracked altar to Saint Tremendous, patron of crowds that were definitely the biggest ever.',
   'A gilded altar. The candles are lit. Nobody admits to lighting them.',
   'A cracked shrine to the Goddess of Second Chances. She looks like she has given a few too many.'
 ];
