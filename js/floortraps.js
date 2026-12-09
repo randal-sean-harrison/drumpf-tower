@@ -5,35 +5,84 @@
        and after that it shows on the map.
      - A trap you can see (thieves see them all) gets a spin of the trap wheel
        when you step on it, as with a trapped chest: dodge it, or it goes off again.
-   To add a trap, add an entry to `kinds`: fire() returns its message, and may
-   set FloorTraps.fight to a monster to start a fight. */
+   To add a trap, add an entry to the end of `kinds`: fire() returns its message,
+   and may set FloorTraps.fight to a monster to start a fight, or FloorTraps.then
+   to something that happens once its popup is closed. */
 
 const FloorTraps = {
   kinds: [
     { name: 'spike pit', fire() {
-        const dmg = die(4) + state.depth;
+        const dmg = trapDamage(4);
         Player.hurt(dmg);
         return `The floor gives way into a spike pit! You take ${dmg} damage climbing out.`;
     } },
     { name: 'bear trap', fire() {
-        const dmg = die(8);
+        const dmg = trapDamage(8);
         Player.hurt(dmg);
         return `SNAP! A rusty bear trap bites your ankle for ${dmg} damage before you wrench it free.`;
     } },
     { name: 'dart plate', fire() {
-        state.player.poison = Math.max(state.player.poison || 0, 5);
-        return 'A pressure plate clicks and tiny darts pepper your legs. Poisoned for 5 steps.';
+        const steps = poisonSteps();
+        state.player.poison = Math.max(state.player.poison || 0, steps);
+        return `A pressure plate clicks and tiny darts pepper your legs. Poisoned for ${steps} steps.`;
     } },
     { name: 'alarm rune', fire() {
         FloorTraps.fight = Combat.spawn();
         return 'You tread on a glowing rune. It wails like a car alarm.';
     } },
     { name: 'flame pit', fire() {
-        const dmg = die(6) + state.depth;
+        const dmg = trapDamage(6);
         Player.hurt(dmg);
         return `A grate gives way into a flame pit! Fire roars up for ${dmg} damage. Your eyebrows may never recover.`;
+    } },
+    { name: 'rolling boulder', fire() {           // comes at you head on, and bowls you back the way you came
+        const p = state.player, [dx, dy] = FloorTraps.heading(), dmg = trapDamage(10);
+        Player.hurt(dmg);
+        let pushed = 0;
+        while (pushed < CONFIG.BOULDER_PUSH && FloorTraps.clear(p.x - dx, p.y - dy)) {
+          Player.place({ x: p.x - dx, y: p.y - dy });
+          pushed++;
+        }
+        GameMap.revealAroundPlayer();
+        return `A click, a rumble... a boulder thunders down the corridor! It flattens you for ${dmg} damage` +
+          (pushed ? ` and bowls you back ${pushed} ${pushed === 1 ? 'square' : 'squares'}.` : ' and pins you to the wall.');
+    } },
+    { name: 'grease slick', fire() {              // no damage: you skid on until something stops you
+        const p = state.player, [dx, dy] = FloorTraps.heading();
+        let skid = 0, end;
+        for (;;) {
+          const x = p.x + dx, y = p.y + dy, tile = GameMap.tileAt(x, y), lair = GameMap.lairAt(x, y);
+          if (lair) {                               // a headliner: straight into a fight
+            end = `straight into the arms of the ${lair.name}!`;
+            FloorTraps.then = () => Lairs.fight(lair);
+            break;
+          }
+          if (tile === TILES.FLOOR || tile === TILES.TRAP) {
+            Player.place({ x, y });
+            skid++;
+            if (tile === TILES.TRAP) {                // another trap: it goes off too
+              const trap = FloorTraps.at(x, y);
+              end = `right onto ${aOrAn(FloorTraps.kinds[trap.kind].name)}!`;
+              FloorTraps.then = () => FloorTraps.trigger(trap);
+              break;
+            }
+            continue;
+          }
+          end = tile === TILES.WALL
+            ? (skid ? 'and slam into the wall.' : 'and land hard on your backside. Undignified, but unhurt.')
+            : `and bump into ${{ [TILES.TREASURE]: 'a coffer', [TILES.STAIRS]: 'the stairwell', [TILES.MERCHANT]: 'the monk', [TILES.HOARD]: 'a hoard', [TILES.SHRINE]: 'a shrine', [TILES.FOUNTAIN]: 'a fountain' }[tile] || 'something'}.`;
+          break;
+        }
+        GameMap.revealAroundPlayer();
+        return `Your feet shoot out from under you on a grease slick! You ${skid ? `skid ${skid} ${skid === 1 ? 'square' : 'squares'}` : 'flail'} ${end}`;
     } }
   ],
+
+  // The way you were walking when you stepped on it (down, if it can't tell).
+  heading() { return state.lastDir || [0, 1]; },
+
+  // Open floor you can be shoved across: no walls, headliners or anything else in the way.
+  clear(x, y) { return GameMap.tileAt(x, y) === TILES.FLOOR && !GameMap.lairAt(x, y); },
 
   // The trap under the hero: its kind, and whether it has been found.
   // (Traps from an older save have no record yet, so one is made up.)
@@ -43,7 +92,7 @@ const FloorTraps = {
     return level.traps[`${x},${y}`] || (level.traps[`${x},${y}`] = { kind: rand(this.kinds.length), found: false });
   },
 
-  visible(x, y) { return state.player.classId === 'thief' || this.at(x, y).found; },
+  visible(x, y) { return state.player.classId === 'thief' || Shrines.sees() || this.at(x, y).found; },
 
   spring() {
     const p = state.player, trap = this.at(p.x, p.y), name = this.kinds[trap.kind].name;
@@ -61,6 +110,7 @@ const FloorTraps = {
   fire(trap) {
     trap.found = true;                           // it shows on the map from now on
     this.fight = null;
+    this.then = null;
     const message = this.kinds[trap.kind].fire();
     UI.log(message, 'bad');
     UI.updateHud();
@@ -72,12 +122,15 @@ const FloorTraps = {
     this.aftermath(this.fire(trap));
   },
 
-  // After it goes off: death, a fight, or a popup with `message` (if not already shown).
+  // After it goes off: death, a fight, or a popup with `message` (if not already shown),
+  // then whatever comes next (a grease slick can skid you into more trouble).
   aftermath(message) {
+    const then = this.then || (() => {});
+    this.then = null;
     if (state.player.hp <= 0) return Game.die('a trap in the floor');
     if (this.fight) return Treasure.announce(message, this.fight);
-    if (!message) return;
-    UI.prompt(message, 'Soldier bravely on [Enter]', '', () => {}, null);
+    if (!message) return then();
+    UI.prompt(message, 'Soldier bravely on [Enter]', '', then, null);
     state.modal.enter = true;
     state.modal.noY = true;
   }

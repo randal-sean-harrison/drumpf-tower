@@ -10,6 +10,7 @@ const CONFIG = {
   VIEW_COLS: 13,         // camera width in tiles
   VIEW_ROWS: 15,         // camera height in tiles (tall enough to match the side panels)
   TORCH_RADIUS: 4.5,     // how far the hero can see, in tiles
+  SNUFFED_RADIUS: 1.6,   // ...and how far with a sputtering torch (snuffed-torch trap), until the next floor
   ROOM_ATTEMPTS: 55,     // higher = more rooms
   LAYOUT_RETRIES: 600,   // extra layouts to try when chests outnumber rooms
   TREASURES: 8,          // treasure tiles per level
@@ -30,8 +31,14 @@ const CONFIG = {
   THIEF_WAKE_CHANCE: 0.25,// a thief in view wakes a headliner only this often per step (others: always)
   SAFE_STEPS: 4,         // guaranteed quiet steps after a fight or new level
   FLOOR_TRAPS: 5,        // hidden floor traps per floor (thieves can see them)
-  POISON_STEPS: 8,       // gas trap: lose 1 HP per step for this many steps (never below 1 HP)
+  POISON_STEPS: 4,       // poison traps: lose 1 HP per step for this many steps plus the floor number (never below 1 HP)
   TAN_LOSS: 4,           // spray-tan trap: one of the class's two key stats, lost until the next floor
+  BOULDER_PUSH: 3,       // rolling-boulder trap: squares it bowls you back (fewer if a wall is in the way)
+  SHRINE_CHANCE: 1,      // chance a floor has a shrine (shrines.js): 1 = every floor
+  FOUNTAIN_CHANCE: 1,    // chance a floor has a fountain: 1 = every floor
+  BLESSING_CHANCE: 0.7,  // praying at a shrine blesses you this often; otherwise it curses you
+  FOUNTAIN_GOOD_CHANCE: 0.65, // a drink from a fountain does you good this often
+  BLESS_BONUS: 2,        // Might and Fumbling: +/- this to hit. Ward and Exposure: +/- this to monsters' rolls against you
   BOON_CHANCE: 0.5,      // otherwise a treasure is a trap
   XP_PER_LEVEL: 60,      // next level needs (your LVL x this) XP; higher = tougher
   HEAL_PRICE: 2,         // monk: gold per hit point
@@ -81,6 +88,8 @@ resetState();
 const rand = (n) => Math.floor(Math.random() * n);          // 0 .. n-1
 const die = (sides) => 1 + rand(sides);                     // 1 .. sides
 const pick = (list) => list[rand(list.length)];
+const trapDamage = (sides) => die(sides) + state.depth;      // a trap: its die plus the floor number, so higher floors hurt more
+const poisonSteps = () => CONFIG.POISON_STEPS + state.depth;   // a poison trap: 5 steps on floor 1, one more each floor up
 const shuffle = (list) => {                                 // a shuffled copy
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) { const j = rand(i + 1); [out[i], out[j]] = [out[j], out[i]]; }

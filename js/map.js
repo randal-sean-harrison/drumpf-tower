@@ -2,7 +2,7 @@
    Random level generation, tile queries, fog of war, and canvas rendering.
    A level is: { tiles[y][x], seen[y][x], start: {x, y}, rooms[] } */
 
-const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5, HOARD: 6 };   // TRAP: hidden floor trap; HOARD: a headliner's (lairs.js)
+const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5, HOARD: 6, SHRINE: 7, FOUNTAIN: 8 };   // TRAP: hidden floor trap; HOARD: a headliner's (lairs.js); SHRINE, FOUNTAIN: shrines.js
 
 const GameMap = {
   canvas: null,
@@ -76,6 +76,9 @@ const GameMap = {
 
     this.placeChests(level, chests);
     if (this.hasMonk(state.depth)) this.placeMerchant(level);
+    level.spent = {};                         // "x,y" of shrines prayed at and fountains drunk dry (shrines.js)
+    if (Math.random() < CONFIG.SHRINE_CHANCE) this.placeFeature(level, TILES.SHRINE);
+    if (Math.random() < CONFIG.FOUNTAIN_CHANCE) this.placeFeature(level, TILES.FOUNTAIN);
     this.placeFloorTraps(level, CONFIG.FLOOR_TRAPS);
     this.placeLairs(level, Combat.headliners());
     return level;
@@ -100,9 +103,9 @@ const GameMap = {
     tiles[spot.y][spot.x] = TILES.MERCHANT;
   },
 
-  // Floor traps go inside rooms only: never in corridors, never in a doorway
-  // (a room's edge square that opens onto the floor outside), never by the start.
-  placeFloorTraps(level, count) {
+  // Room squares that block nothing: never in a corridor or a doorway (a room's
+  // edge square that opens onto the floor outside), never by the start.
+  roomSpots(level) {
     const { tiles, rooms, start } = level, spots = [];
     const inside = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
     rooms.forEach(r => {
@@ -115,6 +118,18 @@ const GameMap = {
         }
       }
     });
+    return spots;
+  },
+
+  // A shrine or a fountain, somewhere in a room.
+  placeFeature(level, tile) {
+    const spot = pick(this.roomSpots(level));
+    if (spot) level.tiles[spot.y][spot.x] = tile;
+  },
+
+  // Floor traps go inside rooms only (see roomSpots).
+  placeFloorTraps(level, count) {
+    const { tiles } = level, spots = this.roomSpots(level);
     level.traps = {};                         // "x,y" -> { kind, found } (see floortraps.js)
     for (let i = 0; i < count && spots.length; i++) {
       const spot = spots.splice(rand(spots.length), 1)[0];
@@ -208,11 +223,14 @@ const GameMap = {
 
   isWalkable(x, y) { return this.tileAt(x, y) !== TILES.WALL; },
 
+  // How far your torch reaches: much less once a trap has snuffed it (until the next floor).
+  torchRadius() { return state.player.snuffed ? CONFIG.SNUFFED_RADIUS : CONFIG.TORCH_RADIUS; },
+
   // Within torch range and no wall in the way (walls themselves can be seen).
   isVisible(x, y) {
     const p = state.player;
     const dx = x - p.x, dy = y - p.y;
-    if (Math.hypot(dx, dy) > CONFIG.TORCH_RADIUS) return false;
+    if (Math.hypot(dx, dy) > this.torchRadius()) return false;
     const steps = Math.max(Math.abs(dx), Math.abs(dy)) * 2;
     for (let i = 1; i < steps; i++) {
       const tx = Math.round(p.x + dx * i / steps), ty = Math.round(p.y + dy * i / steps);
@@ -267,6 +285,8 @@ const GameMap = {
     if (type === TILES.STAIRS && Lairs.guard()) drawSprite(ctx, 'chains', sx, sy, T);   // until the guard is beaten
     if (type === TILES.HOARD) drawSprite(ctx, 'hoard', sx, sy, T);
     if (type === TILES.MERCHANT) drawSprite(ctx, 'monk', sx, sy, T);
+    if (type === TILES.SHRINE) drawSprite(ctx, Shrines.spent(x, y) ? 'shrine_spent' : 'shrine', sx, sy, T);
+    if (type === TILES.FOUNTAIN) drawSprite(ctx, Shrines.spent(x, y) ? 'fountain_dry' : 'fountain', sx, sy, T);
     if (type === TILES.TRAP && FloorTraps.visible(x, y)) drawSprite(ctx, 'floortrap', sx, sy, T);   // thieves, or once found
   },
 
@@ -294,7 +314,7 @@ const GameMap = {
         const d = Math.hypot(x - state.player.x, y - state.player.y);
         const flicker = Math.sin(time / 110) * 0.025 + Math.sin(time / 47) * 0.015;
         const unlit = state.level.penthouse ? 0.3 : 0.68;     // the penthouse is lit by chandeliers
-        const dark = this.isVisible(x, y) ? Math.max(0, Math.min(unlit, d / CONFIG.TORCH_RADIUS * 0.45 + flicker)) : unlit;
+        const dark = this.isVisible(x, y) ? Math.max(0, Math.min(unlit, d / this.torchRadius() * 0.45 + flicker)) : unlit;
         ctx.fillStyle = `rgba(5,4,10,${dark})`;
         ctx.fillRect(sx, sy, T, T);
       }

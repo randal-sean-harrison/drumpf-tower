@@ -125,6 +125,22 @@ const Player = {
     UI.log(`The spray tan finally flakes off. Your ${this.statName(key)} returns.`, 'good');
   },
 
+  // Snuffed-torch trap: your torch flares back up on the next floor.
+  relight() {
+    if (!state.player.snuffed) return;
+    state.player.snuffed = false;
+    UI.log('You coax your torch back to a proper flame.', 'good');
+  },
+
+  // Alternative-facts trap: one step of scrambled directions used up.
+  tickConfusion() {
+    const p = state.player;
+    if (!p.confused) return;
+    p.confused--;
+    if (!p.confused) UI.log('The lies wear off. Left is left again.', 'good');
+    UI.updateHud();
+  },
+
   xpToLevel() { return state.player.level * CONFIG.XP_PER_LEVEL; },
 
   gainXp(amount) {

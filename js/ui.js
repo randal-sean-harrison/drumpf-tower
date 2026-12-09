@@ -85,7 +85,7 @@ const UI = {
   },
 
   updateHud() {
-    $('#hud-stats').html(this.rows([['Floor', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : [])]) + this.heroRows());   // floor of the tower
+    $('#hud-stats').html(this.rows([['Floor', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : []), ...(state.player.confused ? [['Confused', `${state.player.confused} steps`]] : []), ...(state.player.snuffed ? [['Torch', 'Sputtering']] : []), ...(Shrines.current() ? [[Shrines.current().good ? 'Blessed' : 'Cursed', Shrines.current().name]] : [])]) + this.heroRows());   // floor of the tower
     $('#hud-name').html(this.heroTitle());
     const heal = Magic.find('heal');
     $('#btn-heal').text(`${heal.name} · ${heal.cost} Mana [H]`).toggleClass('unaffordable', state.player.mp < heal.cost);
@@ -212,7 +212,7 @@ const UI = {
     $('#class-picker').html(CLASSES.map(c =>
       `<button class="btn${c.id === cls.id ? ' selected' : ''}" data-class="${c.id}" aria-pressed="${c.id === cls.id}">${c.name}</button>`).join(''));
     $('#roll-role').text(cls.role);
-    $('#hero-name').attr('placeholder', `Name your ${cls.name}?`);
+    $('#hero-name').attr('placeholder', `Name your ${cls.name} (optional)`);
     $('#roll-why').text(`Best fit: ${best.map(k => STATS.find(s => s[0] === k)[1]).join(' + ')}`);
     $('#roll-table').html(STATS.map(([key, name]) => {
       const mod = modifier(roll[key].total);
@@ -222,7 +222,7 @@ const UI = {
     $('#roll-hp').html(`Hit Points: ${Player.maxHpFor(roll.con.total, 1)}  (8 + CON)<br>` +
       `Mana: ${Player.maxMpFor(roll.int.total, roll.wis.total, 1)}  (4 + INT &amp; WIS bonuses)`);
     const ability = ABILITIES[cls.id];
-    $('#roll-ability').html(`<strong>Ability: ${ability.name} (every ${CONFIG.ABILITY_EVERY} turns)</strong><br>${ability.hint}`);
+    $('#roll-ability').html(`<strong>Special Skill: ${ability.name} (every ${CONFIG.ABILITY_EVERY} turns)</strong><br>${ability.hint}`);
     drawPortrait($('#create-portrait')[0], cls.sprite);
   },
 

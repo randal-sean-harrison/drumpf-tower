@@ -626,6 +626,30 @@ const SPRITES = {
     '..yyyyykkyyyyy..', '..yryyyyyyyygy..', '..yyyyyyyyyyyy..', '..oooooooooooo..',
     '..yy.y..y.y.yy..', '................', '................', '................'
   ],
+  shrine: [  // a shrine (shrines.js): candles lit until you pray
+    '................', '.......yy.......', '......yyyy......', '.......yy.......',
+    '..o...yyyy...o..', '..y..yyyyyy..y..', '..w...yyyy...w..', '..w...y..y...w..',
+    '.ssssssssssssss.', '.dddddddddddddd.', '..ddRRRRRRRRdd..', '..ddRyyyyyyRdd..',
+    '..ddRRRRRRRRdd..', '..dddddddddddd..', '.eeeeeeeeeeeeee.', '................'
+  ],
+  shrine_spent: [
+    '................', '.......yy.......', '......yyyy......', '.......yy.......',
+    '......yyyy......', '.....yyyyyy.....', '..w...yyyy...w..', '..w...y..y...w..',
+    '.ssssssssssssss.', '.dddddddddddddd.', '..ddRRRRRRRRdd..', '..ddRyyyyyyRdd..',
+    '..ddRRRRRRRRdd..', '..dddddddddddd..', '.eeeeeeeeeeeeee.', '................'
+  ],
+  fountain: [  // a fountain (shrines.js): dries up once you drink
+    '................', '.......uu.......', '......u..u......', '.....u.ss.u.....',
+    '.......ss.......', '....u..ss..u....', '.......ss.......', '..ssssssssssss..',
+    '.sccccccccccccs.', '.scuccucccucccs.', '.sccccccccccccs.', '..ssssssssssss..',
+    '...dddddddddd...', '...dssssssssd...', '...dddddddddd...', '................'
+  ],
+  fountain_dry: [
+    '................', '................', '................', '.......ss.......',
+    '.......ss.......', '.......ss.......', '.......ss.......', '..ssssssssssss..',
+    '.seeeeeeeeeeees.', '.seeeeeeeeeeees.', '.seeeeeeeeeeees.', '..ssssssssssss..',
+    '...dddddddddd...', '...dssssssssd...', '...dddddddddd...', '................'
+  ],
   chains: [  // drawn over the stairs while the guard lives
     'sd............ds', '.ds..........sd.', '..sd........ds..', '...ds......sd...',
     '....sd....ds....', '.......ss.......', '......s..s......', '.....yyyyyy.....',

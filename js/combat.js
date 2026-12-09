@@ -51,7 +51,7 @@ const Combat = {
   /* ---- shared attack maths ---- */
   rollToHit(bonus = 0) {
     const p = state.player;
-    return die(20) + modifier(p.stats.dex) + p.level + bonus >= 9 + state.combat.monster.level;
+    return die(20) + modifier(p.stats.dex) + p.level + bonus + Shrines.hitBonus() >= 9 + state.combat.monster.level;
   },
 
   weaponDamage(stat) {
@@ -125,7 +125,7 @@ const Combat = {
       if (p.hp <= 0) { UI.combatLog('Your torch gutters out...', 'bad'); this.finish(); }
       return;
     }
-    if (die(20) + m.level >= 11 + modifier(p.stats.dex)) {
+    if (die(20) + m.level >= 11 + modifier(p.stats.dex) + Shrines.guardBonus()) {   // a Ward makes you harder to hit
       const dmg = die(m.attack);
       Player.hurt(dmg);
       UI.combatLog(`The ${m.name} hits you for ${dmg}.`, 'bad');

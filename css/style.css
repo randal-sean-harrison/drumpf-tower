@@ -288,8 +288,9 @@ tr.key td { color: var(--accent); }
 .hero-class { font-size: .72em; font-variant: small-caps; color: var(--text); }
 .hero-name { overflow-wrap: anywhere; }
 #hud-name .hero-sub { display: block; }
-#screen-create #hero-name { width: min(320px, 100%); padding: 6px 12px; font: inherit; letter-spacing: inherit; text-align: center; color: var(--accent); background: #000; border: 3px solid var(--line); }
-#screen-create #hero-name::placeholder { color: var(--dim); opacity: 0.75; }   /* "Name your ...?" faded a quarter; a typed name stays bright */
+#screen-create #hero-name { width: min(380px, 100%); padding: 6px 12px; font: inherit; letter-spacing: inherit; text-align: center; color: var(--accent); background: #000; border: 3px solid var(--line); }
+#screen-create #hero-name::placeholder { color: var(--dim); opacity: 0.45; }   /* "Name your ... (optional)" faded well back; a typed name stays bright */
+#screen-create #hero-name:focus::placeholder { color: transparent; }   /* clicking in clears the hint at once */
 #screen-create #hero-name:focus { border-color: var(--accent); outline: none; }
 
 @media (max-height: 820px) {

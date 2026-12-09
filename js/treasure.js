@@ -10,19 +10,19 @@
 // What you see when you step onto a chest: one is picked at random. Add your own.
 const CHEST_SIGHTS = [
   'A battered coffer sits here, looking innocent. Far too innocent.',
-  'A gilded chest squats in the corner, monogrammed with a large and tasteless D.',
+  'A gilded chest squats in the corner, monogrammed with a gaudy, tasteless ‘D’.',
   'A chest bears a sign: "THE BEST CHEST. EVERYONE SAYS SO."',
   'A dusty strongbox hums a tuneless little song to itself.',
   'A coffer sits here, its lock grinning at you in a way locks should not.',
-  'An iron-banded trunk. Someone has scratched "NOT A TRAP" into the lid.',
+  'An iron-banded trunk sits here. Someone has scratched "THIS IS MOST DEFINITELY NOT A TRAP" into the lid.',
   'A squat little chest wheezes as you approach. Probably the hinges.',
   'A chest sits in a puddle of something. You hold your nose and lift the lid.',
   'A lacquered box gleams under your torch, far too polished for this filthy place.',
   'A crate stamped "Tremendous Valuables (Do Not Audit)".',
   'An old sea chest, miles from any sea, smelling faintly of herring.',
   'A coffer wrapped in red tape. Somebody really did not want this opened.',
-  'A heavy chest with gold-plated corners. The plating is already peeling.',
-  'A small casket with a note: "Open me. Nobody gets hurt. Trust me."'
+  'A heavy chest with gold-plated corners, a gold-plated lock, a gold-plated top. Gold-plated everything. Somebody sure loves gold!',
+  'A small casket with a note: "A perfect chest. Many people are saying it’s not trapped."'
 ];
 
 // What a purse of gold smells of: one line from either list, at random.
@@ -42,7 +42,7 @@ const PURSE_SMELLS = {
    "Rosemary potatoes. No one’s around... You nibble on it a little.",
    "Sea salt and tarred rope from a pirate’s sea chest.",
    "Cinnamon buns. There’s even a little icing on the drawstring.",
-   "Mulled cider made by an innkeeper with a heavy hand for rum.",
+   "Fresh ink on a royal pardon. With no strings attached... Ahem!",
    "Fresh pine and the first clean breath outside a dungeon."
  ],
  bad: [
@@ -91,7 +91,7 @@ const Treasure = {
 
   traps: [
     () => {
-      const dmg = die(6) + state.depth;
+      const dmg = trapDamage(6);
       Player.hurt(dmg);
       return `Needle trap! You take ${dmg} damage.`;
     },
@@ -114,20 +114,21 @@ const Treasure = {
       return 'A shrill little bell clangs inside the lid. Something heard it...';
     },
     () => {
-      state.player.poison = CONFIG.POISON_STEPS;
-      return `A green cloud puffs out. You feel queasy: poisoned for ${CONFIG.POISON_STEPS} steps.`;
+      const steps = poisonSteps();
+      state.player.poison = Math.max(state.player.poison || 0, steps);
+      return `A green cloud puffs out. You feel queasy: poisoned for ${steps} steps.`;
     },
     Object.assign(() => {
       state.player.mp = 0;
       return 'A purple glow slurps up every last drop of your Mana.';
     }, { pointless: () => state.player.mp === 0 }),
     Object.assign(() => {
-      const gold = Math.min(state.player.gold, die(50));
+      const gold = Math.min(state.player.gold, die(20) + 5 * state.depth);   // grows with the floor, like the purses do
       state.player.gold -= gold;
       return `A grubby little hand darts out and snatches ${gold} gold.`;
     }, { pointless: () => state.player.gold === 0 }),
     () => {
-      const dmg = die(6) + state.depth;
+      const dmg = trapDamage(6);
       Player.hurt(dmg);
       if (state.player.hp > 0) {
         Player.place(GameMap.randomFloor(state.level, state.player));
@@ -148,8 +149,17 @@ const Treasure = {
     Object.assign(() => {
       const p = state.player, xp = Math.min(p.xp, die(10) + 5 * state.depth);
       p.xp -= xp;                             // never below this level's start
-      return `A spiteful mirror mocks your haircut. You lose ${xp} XP.`;
-    }, { pointless: () => state.player.xp === 0 })
+      return `A spiteful mirror shows you with a comb-over. An awful, awful comb-over. You lose ${xp} XP.`;
+    }, { pointless: () => state.player.xp === 0 }),
+    Object.assign(() => {                     // snuffed torch: you see much less until the next floor
+      state.player.snuffed = true;
+      return 'A gust from the lid snuffs your torch to a sputter. You can barely see past your nose until the next floor.';
+    }, { pointless: () => state.player.snuffed }),
+    Object.assign(() => {                     // alternative facts: directions reversed for a while (Game.step)
+      const steps = poisonSteps();
+      state.player.confused = steps;
+      return `A scroll of Alternative Facts unfurls, full of very confident lies. Left is right. Up is down. Your feet believe it for ${steps} steps.`;
+    }, { pointless: () => state.player.confused > 0 })
   ],
 
   offer() {

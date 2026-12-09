@@ -53,6 +53,8 @@ const Game = {
     state.depth++;
     this.enterLevel();
     Player.washOff();
+    Player.relight();
+    Shrines.fade();
     const healed = Player.heal(5);
     Player.restoreMana(state.player.maxMp);
     UI.updateHud();
@@ -76,6 +78,8 @@ const Game = {
     const now = performance.now();
     if (now - state.lastMove < CONFIG.MOVE_DELAY) return;
     state.lastMove = now;
+    if (state.player.confused) { dx = -dx; dy = -dy; }   // alternative facts: left is right, up is down
+    state.lastDir = [dx, dy];                     // which way you were going (the boulder and grease traps)
     const lair = GameMap.lairAt(state.player.x + dx, state.player.y + dy);
     if (lair) {                                    // walk into a headliner to fight it
       if (dx) state.player.facingLeft = dx < 0;
@@ -83,6 +87,7 @@ const Game = {
     }
     if (!Player.tryMove(dx, dy)) return;
     Player.tickPoison();
+    Player.tickConfusion();
     if (++state.steps % CONFIG.MANA_REGEN_STEPS === 0) {
       Player.restoreMana(1);
       UI.updateHud();
@@ -93,6 +98,8 @@ const Game = {
     if (tile === TILES.MERCHANT) return Shop.open();
     if (tile === TILES.TRAP) return FloorTraps.spring();
     if (tile === TILES.HOARD) return Lairs.openHoard();
+    if (tile === TILES.SHRINE) return Shrines.visitShrine();
+    if (tile === TILES.FOUNTAIN) return Shrines.visitFountain();
     if (tile === TILES.STAIRS && Lairs.guard()) return Lairs.barred();
     if (tile === TILES.STAIRS) {
       const top = Penthouse.is(state.depth + 1);
@@ -115,11 +122,11 @@ const Game = {
     }
   },
 
-  // On arrival: "A Troll guards the stairs, and a Cyclops sits on a hoard."
+  // On arrival: "On this floor, a Troll guards the stairs, and a Cyclops sits on a hoard."
   announceLairs() {
     const guard = Lairs.guard(), keeper = Lairs.keeper();
     const parts = [guard && `${aOrAn(guard.name)} guards the stairs`, keeper && `${aOrAn(keeper.name)} sits on a hoard`].filter(Boolean);
-    if (parts.length) UI.log(`${parts.join(', and ').replace(/^a/, 'A')}.`, 'bad');
+    if (parts.length) UI.log(`On this floor, ${parts.join(', and ')}.`, 'bad');
   },
 
   // Drumpf the Lich is beaten: the game is won.
@@ -152,6 +159,9 @@ const Game = {
     STATS.forEach(([key]) => { p.stats[key] = 5; });
     p.changes = {};
     p.poison = 0;
+    p.confused = 0;
+    p.snuffed = false;
+    delete p.blessing;
     p.tan = 0;
     delete p.tanStat;
     Player.recalcMaximums();
