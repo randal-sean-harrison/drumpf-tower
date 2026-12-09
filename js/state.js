@@ -3,8 +3,8 @@
    Inspect the running game by typing `state` in the browser console. */
 
 const CONFIG = {
-  COLS: 23,              // dungeon width in tiles
-  ROWS: 23,              // dungeon height in tiles
+  COLS: 33,              // dungeon width in tiles (33x33 is about twice the walkable area of the old 23x23)
+  ROWS: 33,              // dungeon height in tiles
   TILE: 40,              // on-screen tile size in px
   DRAW_SCALE: 2,         // the map is drawn this much larger, then shown smaller, to keep pixels even
   VIEW_COLS: 13,         // camera width in tiles
@@ -13,7 +13,10 @@ const CONFIG = {
   SNUFFED_RADIUS: 1.6,   // ...and how far with a sputtering torch (snuffed-torch trap), until the next floor
   ROOM_ATTEMPTS: 55,     // higher = more rooms
   LAYOUT_RETRIES: 600,   // extra layouts to try when chests outnumber rooms
-  TREASURES: 8,          // treasure tiles per level
+  TREASURES: 14,         // treasure tiles per level (one to a room: the floors have about 17 rooms)
+  STAT_TOTAL_MAX: 76,    // a new hero's six rolls can't add up to more than this (a set that does is re-rolled; average is 73)
+  STAT_HIGH: 16,         // a roll this high counts as "high"...
+  STAT_HIGH_MAX: 2,      // ...and a hero can't start with more than this many of them
   PURSE_START: 10,       // a gold purse in a chest, or a thief's loot: this, plus twice a d20 roll (2-40)...
   PURSE_STEP: 5,         // ...plus this much more for each floor above the first
   CLEAR_BONUS_START: 25, // gold for opening every chest on floor 1...
@@ -29,14 +32,20 @@ const CONFIG = {
   LAIR_REWARD: 2,        // ...and gives this many times the usual XP and gold
   CHASE_EVERY: 2,        // an awake headliner takes 1 step for every this many of yours (lairs.js)
   THIEF_WAKE_CHANCE: 0.25,// a thief in view wakes a headliner only this often per step (others: always)
+  FLEE_DROP_MIN: 0.1,    // fleeing drops a bag of coins: this share of your gold...
+  FLEE_DROP_MAX: 0.3,    // ...up to this much, picked at random (at least 5 gold, if you have it)
   SAFE_STEPS: 4,         // guaranteed quiet steps after a fight or new level
-  FLOOR_TRAPS: 5,        // hidden floor traps per floor (thieves can see them)
+  FLOOR_TRAPS: 10,       // hidden floor traps per floor (thieves can see them)
   POISON_STEPS: 4,       // poison traps: lose 1 HP per step for this many steps plus the floor number (never below 1 HP)
   TAN_LOSS: 4,           // spray-tan trap: one of the class's two key stats, lost until the next floor
   BOULDER_PUSH: 3,       // rolling-boulder trap: squares it bowls you back (fewer if a wall is in the way)
   SHRINE_CHANCE: 1,      // chance a floor has a shrine (shrines.js): 1 = every floor
   FOUNTAIN_CHANCE: 1,    // chance a floor has a fountain: 1 = every floor
-  COBWEB_CHANCE: 0.65,   // chance a room has a cobweb in a corner (sometimes two); for looks only (map.js)
+  COBWEB_CHANCE: 0.65,   // chance a room has a cobweb in a corner (sometimes two) (map.js)
+  WEB_GOLD_CHANCE: 0.25, // chance a cobweb has coins caught in it (no sign of which: you have to walk in)
+  STATUE_CHANCE: 0.4,    // chance a floor has a golden statue that talks (statues.js)
+  STATUE_REWARD_CHANCE: 0.12, // each time you listen, the chance it gives you something (once per statue)
+  PRISONER_CHANCE: 0.5,  // chance a floor has a chained prisoner (prisoners.js)
   BLESSING_CHANCE: 0.7,  // praying at a shrine blesses you this often; otherwise it curses you
   FOUNTAIN_GOOD_CHANCE: 0.65, // a drink from a fountain does you good this often
   BLESS_BONUS: 2,        // Might and Fumbling: +/- this to hit. Ward and Exposure: +/- this to monsters' rolls against you

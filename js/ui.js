@@ -102,6 +102,20 @@ const UI = {
     $('#modal').removeClass('hidden');
   },
 
+  // A popup with one button per option ({ label, note, disabled, pick }); number keys choose too.
+  choose(text, options) {
+    this.prompt(text, '', '', null, null);
+    $('.modal-box').addClass('wide');
+    $('#modal-choices').removeClass('hidden').html(options.map((o, i) =>
+      `<button class="btn choice" data-pick="${i}" ${o.disabled ? 'disabled' : ''}><span>${o.label} [${i + 1}]</span><small>${o.note}</small></button>`).join(''));
+    state.modal.pick = (i) => {
+      if (!options[i] || options[i].disabled) return;
+      state.modal = null;
+      $('#modal').addClass('hidden');
+      options[i].pick();
+    };
+  },
+
   answer(yes) {
     const modal = state.modal;
     const action = modal && (yes ? modal.onYes : modal.onNo);

@@ -43,7 +43,7 @@ const MONSTERS = [
     name: 'Cellar Pudding',
     personalName: "John Smith",
     description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
-    sprite: 'slime', floor: 0, level: 1, hp: 9, attack: 4,
+    sprite: 'slime', floor: 0, level: 1, hp: 12, attack: 5,
     intro: 'wobbles menacingly.'
   },
   {
@@ -57,7 +57,7 @@ const MONSTERS = [
     name: 'Cobweb Spider',
     personalName: "John Smith",
     description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
-    sprite: 'spider', floor: 0, level: 1, hp: 8, attack: 4, curse: 0.08,
+    sprite: 'spider', floor: 0, level: 1, hp: 11, attack: 5, curse: 0.08,
     intro: 'drops in on a very smug thread.'
   },
   {

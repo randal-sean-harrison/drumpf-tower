@@ -2,7 +2,7 @@
    Random level generation, tile queries, fog of war, and canvas rendering.
    A level is: { tiles[y][x], seen[y][x], start: {x, y}, rooms[] } */
 
-const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5, HOARD: 6, SHRINE: 7, FOUNTAIN: 8 };   // TRAP: hidden floor trap; HOARD: a headliner's (lairs.js); SHRINE, FOUNTAIN: shrines.js
+const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5, HOARD: 6, SHRINE: 7, FOUNTAIN: 8, PRISONER: 9, STATUE: 10 };   // TRAP: hidden floor trap; HOARD: a headliner's (lairs.js); SHRINE, FOUNTAIN: shrines.js; PRISONER: prisoners.js; STATUE: statues.js
 
 // A cobweb in the top-left corner of a tile, as [x, y] art pixels (16x16): five threads fanning
 // out from the corner, crossed by three rings. Other corners are drawn mirrored (see drawTile).
@@ -92,6 +92,8 @@ const GameMap = {
     level.spent = {};                         // "x,y" of shrines prayed at and fountains drunk dry (shrines.js)
     if (Math.random() < CONFIG.SHRINE_CHANCE) this.placeFeature(level, TILES.SHRINE);
     if (Math.random() < CONFIG.FOUNTAIN_CHANCE) this.placeFeature(level, TILES.FOUNTAIN);
+    if (Math.random() < CONFIG.PRISONER_CHANCE) this.placePrisoner(level);
+    if (Math.random() < CONFIG.STATUE_CHANCE) this.placeStatue(level);
     this.placeFloorTraps(level, CONFIG.FLOOR_TRAPS);
     this.placeLairs(level, Combat.headliners());
     this.placeCobwebs(level);
@@ -135,11 +137,13 @@ const GameMap = {
     return spots;
   },
 
-  // Cobwebs, for looks only: in a corner or two of some rooms (CONFIG.COBWEB_CHANCE), on a
-  // square with wall on both sides. Plain floor or a hidden trap, so a web gives nothing away.
+  // Cobwebs: in a corner or two of some rooms (CONFIG.COBWEB_CHANCE), on a square with wall on
+  // both sides. Plain floor or a hidden trap, so a web gives nothing away. A few of them hold
+  // some gold, with nothing to show which: you only find out by walking in (level.webGold; takeWebGold).
   placeCobwebs(level) {
     const { tiles, rooms } = level;
     level.webs = {};                          // "x,y" -> corner: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
+    level.webGold = {};                       // "x,y" -> true while that web still holds coins
     rooms.forEach(r => {
       if (Math.random() >= CONFIG.COBWEB_CHANCE) return;
       const corners = [0, 1, 2, 3].map(c => {
@@ -152,6 +156,7 @@ const GameMap = {
       for (let i = 0; i < count && corners.length; i++) {
         const { x, y, c } = corners.splice(rand(corners.length), 1)[0];
         level.webs[`${x},${y}`] = c;
+        if (tiles[y][x] === TILES.FLOOR && Math.random() < CONFIG.WEB_GOLD_CHANCE) level.webGold[`${x},${y}`] = true;   // never over a trap: only one thing happens on a square
       }
     });
   },
@@ -160,6 +165,51 @@ const GameMap = {
   placeFeature(level, tile) {
     const spot = pick(this.roomSpots(level));
     if (spot) level.tiles[spot.y][spot.x] = tile;
+  },
+
+  // Walking into a web that holds coins: take them, say so in a pop-up, and return how many (0 if none).
+  takeWebGold(x, y) {
+    const held = state.level.webGold, key = `${x},${y}`;
+    if (!held || !held[key]) return 0;
+    delete held[key];                          // the web stays, the coins don't
+    const gold = 4 + die(8) + 2 * state.depth;  // well short of a purse, and more on each floor up
+    state.player.gold += gold;
+    const message = pick([
+      `You brush through a cobweb and something clinks: ${gold} gold, caught in the threads.`,
+      `A glint in the cobweb! You untangle ${gold} gold from the strands.`,
+      `Something small and shiny is stuck in the web. ${gold} gold, spun in by a very tacky spider.`
+    ]);
+    UI.log(message, 'good');
+    UI.updateHud();
+    UI.prompt(message, 'Continue [Enter]', '', () => {}, null);
+    state.modal.enter = true;
+    state.modal.noY = true;
+    return gold;
+  },
+
+  // A room square for something that stands against a wall: one with wall beside it, if there is one.
+  wallSpot(level) {
+    const { tiles } = level, spots = this.roomSpots(level);
+    const walled = spots.filter(({ x, y }) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => tiles[y + dy][x + dx] === TILES.WALL));
+    return pick(walled.length ? walled : spots);
+  },
+
+  // A prisoner chained to a room's wall. level.prisoner keeps who they are and
+  // whether they've been freed (prisoners.js).
+  placePrisoner(level) {
+    const spot = this.wallSpot(level);
+    if (!spot) return;
+    level.tiles[spot.y][spot.x] = TILES.PRISONER;
+    level.prisoner = { x: spot.x, y: spot.y, ...Prisoners.make(), freed: false };
+  },
+
+  // A golden statue that never stops talking. level.statue remembers whether you've met it
+  // and whether it has given you anything (statues.js).
+  placeStatue(level) {
+    const spot = this.wallSpot(level);
+    if (!spot) return;
+    level.tiles[spot.y][spot.x] = TILES.STATUE;
+    level.statue = { x: spot.x, y: spot.y, met: false, rewarded: false, last: -1 };
   },
 
   // Floor traps go inside rooms only (see roomSpots).
@@ -326,6 +376,8 @@ const GameMap = {
     if (type === TILES.HOARD) drawSprite(ctx, 'hoard', sx, sy, T);
     if (type === TILES.MERCHANT) drawSprite(ctx, 'monk', sx, sy, T);
     if (type === TILES.SHRINE) drawSprite(ctx, Shrines.spent(x, y) ? 'shrine_spent' : 'shrine', sx, sy, T);
+    if (type === TILES.STATUE) drawSprite(ctx, 'statue', sx, sy, T);
+    if (type === TILES.PRISONER) drawSprite(ctx, state.level.prisoner && state.level.prisoner.freed ? 'prisoner_freed' : 'prisoner', sx, sy, T);
     if (type === TILES.FOUNTAIN) drawSprite(ctx, Shrines.spent(x, y) ? 'fountain_dry' : 'fountain', sx, sy, T);
     if (type === TILES.TRAP && FloorTraps.visible(x, y)) drawSprite(ctx, 'floortrap', sx, sy, T);   // thieves, or once found
   },

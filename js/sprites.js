@@ -650,6 +650,24 @@ const SPRITES = {
     '.ssssssssssssss.', 'seeeeeeeeeeeeees', 'seeeeeeeeeeeeees', '.ssssssssssssss.',
     '.dddddddddddddd.', '..dddddddddddd..', '..eeeeeeeeeeee..', '................'
   ],
+  prisoner: [  // a prisoner shackled to the wall (prisoners.js)
+    '.dd..........dd.', '..s..........s..', '..d..........d..', '..dd..bbbb..dd..',
+    '...f..kffk..f...', '....f.fkkf.f....', '.....fbbbbf.....', '......bbbb......',
+    '......bbbb......', '......BBBB......', '......bbbb......', '......f..f......',
+    '......d..d......', '.....BB..BB.....', '................', '................'
+  ],
+  prisoner_freed: [  // the empty manacles, and a heap of rags
+    '.dd..........dd.', '..s..........s..', '..d..........d..', '..s..........s..',
+    '..dd........dd..', '..d.d......d.d..', '................', '................',
+    '................', '................', '................', '................',
+    '................', '.....bBbBb......', '....BbbBbbB.....', '................'
+  ],
+  statue: [  // a golden statue, mid-sentence (statues.js)
+    '................', '.......yyy..y...', '......yyyyy.y...', '......ykyky.y...',
+    '......ykkky.y...', '.....yyyyyyyy...', '.....yyyyyyy....', '.....yyllyyy....',
+    '.....yyyyyyy....', '......yyyyy.....', '....ssssssss....', '....dddddddd....',
+    '...sssyyyyssss..', '...dddddddddd...', '..eeeeeeeeeeee..', '................'
+  ],
   chains: [  // drawn over the stairs while the guard lives
     'sd............ds', '.ds..........sd.', '..sd........ds..', '...ds......sd...',
     '....sd....ds....', '.......ss.......', '......s..s......', '.....yyyyyy.....',

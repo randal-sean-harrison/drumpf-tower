@@ -7,11 +7,13 @@
 const Penthouse = {
   is(depth = state.depth) { return depth === CONFIG.PENTHOUSE; },
 
-  // A gilded hall down the middle of the map, lined with pillars.
+  // A gilded hall down the middle of the map, lined with pillars. The penthouse keeps
+  // its own 23x23 map however big the other floors are (levels can be any size).
   layout() {
-    const tiles = GameMap.grid(TILES.WALL);
-    const mid = Math.floor(CONFIG.COLS / 2);
-    const hall = { x: mid - 4, y: 3, w: 9, h: CONFIG.ROWS - 6 };
+    const SIZE = 23, grid = (fill) => Array.from({ length: SIZE }, () => Array(SIZE).fill(fill));
+    const tiles = grid(TILES.WALL);
+    const mid = Math.floor(SIZE / 2);
+    const hall = { x: mid - 4, y: 3, w: 9, h: SIZE - 6 };
     for (let y = hall.y; y < hall.y + hall.h; y++)
       for (let x = hall.x; x < hall.x + hall.w; x++) tiles[y][x] = TILES.FLOOR;
     for (let y = hall.y + 3; y < hall.y + hall.h - 2; y += 3) {          // pillars
@@ -22,7 +24,7 @@ const Penthouse = {
     const boss = MONSTERS.find(m => m.boss);
     return {
       tiles, start, rooms: [hall], traps: {}, penthouse: true, carpet: mid,
-      seen: GameMap.grid(true),                    // the whole hall is lit: he's waiting
+      seen: grid(true),                            // the whole hall is lit: he's waiting
       lairs: boss ? [{ x: mid, y: hall.y, name: boss.name, role: 'boss' }] : []
     };
   },

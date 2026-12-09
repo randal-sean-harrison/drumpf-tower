@@ -70,7 +70,7 @@ const FloorTraps = {
           }
           end = tile === TILES.WALL
             ? (skid ? 'and slam into the wall.' : 'and land hard on your backside. Undignified, but unhurt.')
-            : `and bump into ${{ [TILES.TREASURE]: 'a coffer', [TILES.STAIRS]: 'the stairwell', [TILES.MERCHANT]: 'the monk', [TILES.HOARD]: 'a hoard', [TILES.SHRINE]: 'a shrine', [TILES.FOUNTAIN]: 'a fountain' }[tile] || 'something'}.`;
+            : `and bump into ${{ [TILES.TREASURE]: 'a coffer', [TILES.STAIRS]: 'the stairwell', [TILES.MERCHANT]: 'the monk', [TILES.HOARD]: 'a hoard', [TILES.SHRINE]: 'a shrine', [TILES.FOUNTAIN]: 'a fountain', [TILES.PRISONER]: 'a chained prisoner', [TILES.STATUE]: 'a golden statue' }[tile] || 'something'}.`;
           break;
         }
         GameMap.revealAroundPlayer();

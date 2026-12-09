@@ -88,6 +88,7 @@ const Game = {
     if (!Player.tryMove(dx, dy)) return;
     Player.tickPoison();
     Player.tickConfusion();
+    if (GameMap.takeWebGold(state.player.x, state.player.y)) return;   // coins caught in a cobweb: a pop-up, and that's the step
     if (++state.steps % CONFIG.MANA_REGEN_STEPS === 0) {
       Player.restoreMana(1);
       UI.updateHud();
@@ -100,6 +101,8 @@ const Game = {
     if (tile === TILES.HOARD) return Lairs.openHoard();
     if (tile === TILES.SHRINE) return Shrines.visitShrine();
     if (tile === TILES.FOUNTAIN) return Shrines.visitFountain();
+    if (tile === TILES.PRISONER) return Prisoners.visit();
+    if (tile === TILES.STATUE) return Statues.visit();
     if (tile === TILES.STAIRS && Lairs.guard()) return Lairs.barred();
     if (tile === TILES.STAIRS) {
       const top = Penthouse.is(state.depth + 1);
@@ -209,6 +212,11 @@ const Game = {
 
     if (state.modal) {
       const modal = state.modal;       // answering may close or replace it
+      if (modal.pick) {                // a menu of choices (UI.choose): number keys pick
+        const i = Number(key) - 1;
+        if (once && i >= 0) modal.pick(i);
+        return;
+      }
       if (modal.choose) {              // level-up: number keys pick a stat
         const stat = STATS[Number(key) - 1];
         if (once && stat) modal.choose(stat[0]);
@@ -241,6 +249,7 @@ const Game = {
       if (key === 'q') Abilities.use();
       if (key === 'r') Combat.flee();
       if (key === 'c') Combat.toggleSpells();
+      if (key === 'm') Music.toggle();
       if (state.combat && state.combat.menu) {
         if (key === 'escape') Combat.toggleSpells();
         const spell = SPELLS[Number(key) - 1];
@@ -292,6 +301,9 @@ $(function () {
     if (state.modal && state.modal.choose) state.modal.choose($(this).data('stat'));
   });
   Shop.init();
+  $('#modal-choices').on('click', '[data-pick]', function () {
+    if (state.modal && state.modal.pick) state.modal.pick(Number($(this).data('pick')));
+  });
   $('#modal-yes').on('click', () => UI.answer(true));
   $('#modal-no').on('click', () => UI.answer(false));
   $(document).on('keydown', e => Game.onKey(e.originalEvent));

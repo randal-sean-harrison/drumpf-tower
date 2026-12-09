@@ -86,10 +86,23 @@ const Combat = {
     const m = state.combat.monster;
     if (die(20) + modifier(state.player.stats.dex) >= 8 + m.level) {
       UI.combatLog('You flee with tremendous dignity. Some people would say the most dignity. The most dignity and the best dignity. Tremendous, tremendous. Dignity.');
+      this.dropCoins();
       return this.finish();
     }
     UI.combatLog('You trip over your own feet!', 'bad');
     this.endTurn();
+  },
+
+  // Getting away costs you: a bag of coins slips from your grasp as you run.
+  dropCoins() {
+    const p = state.player;
+    if (p.gold <= 0) return;                       // nothing to drop
+    const share = CONFIG.FLEE_DROP_MIN + Math.random() * (CONFIG.FLEE_DROP_MAX - CONFIG.FLEE_DROP_MIN);
+    const lost = Math.min(p.gold, Math.max(5, Math.round(p.gold * share)));
+    p.gold -= lost;
+    UI.combatLog(`In your haste you drop a bag of coins! -${lost} gold.`, 'bad');
+    UI.log(`You fled ${this.called(state.combat.monster)} and dropped a bag of coins. -${lost} gold.`, 'bad');
+    UI.updateHud();
   },
 
   // Opens or closes the spell menu. Casting itself is Magic.cast().
@@ -172,6 +185,7 @@ const Combat = {
   finish() {
     state.combat.over = true;
     state.combat.menu = false;
+    Music.update();                                // the fight music stops with the fight
     UI.updateCombat();
   },
 

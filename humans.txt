@@ -1,0 +1,31 @@
+/* humanstxt.org */
+
+/* TEAM */
+Creator and game designer: Randal Sean Harrison, PhD
+Site: https://randalseanharrison.com
+
+/* AI */
+This game was built with the help of AI: Claude, by Anthropic (https://www.anthropic.com),
+used through Claude Code. Claude helped with the code, pixel art, sound, music and
+writing, under Randal's direction.
+
+/* THANKS */
+jQuery: https://jquery.com
+Google Fonts: Pirata One, Press Start 2P and Germania One
+"Dies irae": the 13th-century chant behind the battle music
+
+/* SITE */
+Name: Drumpf Tower
+Genre: Browser dungeon crawler
+Started: 2026/12/03
+Last update: 2026/12/09
+Language: English
+Doctype: HTML5
+Standards: HTML5, CSS3, JavaScript
+Components: jQuery 3.7.1
+Graphics: HTML5 Canvas, with pixel art drawn in code
+Sound and music: Web Audio API, generated live in the browser (no audio files)
+Saved games: browser localStorage
+Back end: none (static files, no build step, no database)
+Server: Apache, developed locally with MAMP
+Version control: Git

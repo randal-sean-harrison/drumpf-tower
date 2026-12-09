@@ -10,8 +10,15 @@ const Player = {
 
   // Six rolls, dealt out for a class: the two highest go to its two key
   // stats (in random order), the other four to the other stats at random.
+  // A set that's too lucky is quietly re-rolled (limits: STAT_TOTAL_MAX, STAT_HIGH
+  // and STAT_HIGH_MAX in state.js), so no hero starts with a pile of 16s and 17s.
   rollStats(cls) {
-    return this.arrange(STATS.map(() => this.rollStat()), cls);
+    let rolls;
+    do {
+      rolls = STATS.map(() => this.rollStat());
+    } while (rolls.reduce((sum, r) => sum + r.total, 0) > CONFIG.STAT_TOTAL_MAX ||
+             rolls.filter(r => r.total >= CONFIG.STAT_HIGH).length > CONFIG.STAT_HIGH_MAX);
+    return this.arrange(rolls, cls);
   },
 
   // Deal out a set of six rolls for `cls` (also used when you switch class).
