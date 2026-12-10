@@ -170,10 +170,12 @@ tr.key td { color: var(--accent); }
 /* Phones and tablets: see-through arrow keys just under the dungeon: up over down, left and right at the sides.
    Hold them to slide them left, centre or right (ArrowDock in main.js).
    The music buttons and speaker move to the map's top corners. */
-.move-keys, .touch-hint { display: none; }
+.move-keys, .touch-hint, .short-name { display: none; }
 @media (pointer: coarse) {   /* touch screens only: never the desktop */
   .key-hint { display: none; }
   .touch-hint { display: inline; }
+  .full-name { display: none; }   /* ability table: STR, not Strength, to save space */
+  .short-name { display: inline; }
   .map-wrap { padding-bottom: 104px; background: #0d0d10; }   /* room for the arrows, in the same dark as the map (map.js) */
   .move-keys { position: absolute; bottom: 0; display: grid; grid-template-columns: repeat(3, 38px); grid-template-areas: "left up right" "left down right"; align-items: center; justify-items: center; gap: 10px; padding: 6px; border: 2px solid transparent; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .move-keys[data-side="left"] { left: 2px; }

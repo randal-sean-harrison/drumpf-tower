@@ -228,9 +228,11 @@ const UI = {
     $('#roll-role').text(cls.role);
     $('#hero-name').attr('placeholder', `Name your ${cls.name} (optional)`);
     $('#roll-why').text(`Best fit: ${best.map(k => STATS.find(s => s[0] === k)[1]).join(' + ')}`);
+    // The table holds both spellings; the CSS shows STR, INT... on touch screens only.
+    const label = (key, name) => `<span class="full-name">${name}</span><span class="short-name">${key.toUpperCase()}</span>`;
     $('#roll-table').html(STATS.map(([key, name]) => {
       const mod = modifier(roll[key].total);
-      return `<tr class="${best.includes(key) ? 'key' : ''}"><td>${name}</td><td class="num">${roll[key].total}</td>
+      return `<tr class="${best.includes(key) ? 'key' : ''}"><td>${label(key, name)}</td><td class="num">${roll[key].total}</td>
         <td>(${mod >= 0 ? '+' : ''}${mod})</td></tr>`;
     }).join(''));
     $('#roll-hp').html(`Hit Points: ${Player.maxHpFor(roll.con.total, 1)}  (8 + CON)<br>` +
