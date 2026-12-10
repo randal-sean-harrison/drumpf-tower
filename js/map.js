@@ -311,12 +311,12 @@ const GameMap = {
 
   // Camera target: player centred, clamped to the map edges.
   cameraTarget() {
-    // On touch screens the view runs two tiles past the walls, so the hero never walks under an arrow.
-    const pad = window.matchMedia('(pointer: coarse)').matches ? 2 : 0;
-    const clamp = (v, max) => Math.max(-pad, Math.min(v, Math.max(0, max) + pad));
+    // Phones: the view runs on past the top and bottom walls, so the hero never walks under the buttons.
+    const small = window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+    const clamp = (v, max, above = 0, below = 0) => Math.max(-above, Math.min(v, Math.max(0, max) + below));
     return {
       x: clamp(state.player.x - (CONFIG.VIEW_COLS - 1) / 2, this.cols() - CONFIG.VIEW_COLS),
-      y: clamp(state.player.y - (CONFIG.VIEW_ROWS - 1) / 2, this.rows() - CONFIG.VIEW_ROWS)
+      y: clamp(state.player.y - (CONFIG.VIEW_ROWS - 1) / 2, this.rows() - CONFIG.VIEW_ROWS, small ? 2 : 0, small ? 3 : 0)
     };
   },
 

@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Drumpf Tower</title>
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -83,11 +83,13 @@
       </aside>
       <div class="map-wrap">
         <canvas id="map-canvas"></canvas>
-        <!-- Touch screens only: tap or hold to walk (main.js). -->
-        <button type="button" class="move-arrow" data-dir="up" aria-label="Move up"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
-        <button type="button" class="move-arrow" data-dir="down" aria-label="Move down"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
-        <button type="button" class="move-arrow" data-dir="left" aria-label="Move left"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
-        <button type="button" class="move-arrow" data-dir="right" aria-label="Move right"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
+        <!-- Phones and tablets: tap or hold to walk (main.js). -->
+        <div class="move-keys">
+          <button type="button" class="move-arrow" data-dir="up" aria-label="Move up"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
+          <button type="button" class="move-arrow" data-dir="down" aria-label="Move down"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
+          <button type="button" class="move-arrow" data-dir="left" aria-label="Move left"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
+          <button type="button" class="move-arrow" data-dir="right" aria-label="Move right"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
+        </div>
         <!-- Same speaker as the title picture, here for the music. -->
         <!-- Which tune plays on the map: the dance, or the lurking lute. -->
         <div class="tune-pick" role="group" aria-label="Map music">
@@ -236,29 +238,29 @@
   </div>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/sprites.js"></script>
-  <script src="js/classes.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/player.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/save.js"></script>
-  <script src="js/slots.js"></script>
-  <script src="js/sound.js"></script>
-  <script src="js/music.js"></script>
-  <script src="js/treasure.js"></script>
-  <script src="js/floortraps.js"></script>
-  <script src="js/cobwebs.js"></script>
-  <script src="js/shrines.js"></script>
-  <script src="js/prisoners.js"></script>
-  <script src="js/statues.js"></script>
-  <script src="js/monsters.js"></script>
-  <script src="js/combat.js"></script>
-  <script src="js/penthouse.js"></script>
-  <script src="js/lairs.js"></script>
-  <script src="js/spells.js"></script>
-  <script src="js/abilities.js"></script>
-  <script src="js/shop.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/state.js?v=2"></script>
+  <script src="js/sprites.js?v=2"></script>
+  <script src="js/classes.js?v=2"></script>
+  <script src="js/map.js?v=4"></script>
+  <script src="js/player.js?v=2"></script>
+  <script src="js/ui.js?v=2"></script>
+  <script src="js/save.js?v=2"></script>
+  <script src="js/slots.js?v=2"></script>
+  <script src="js/sound.js?v=2"></script>
+  <script src="js/music.js?v=2"></script>
+  <script src="js/treasure.js?v=2"></script>
+  <script src="js/floortraps.js?v=2"></script>
+  <script src="js/cobwebs.js?v=2"></script>
+  <script src="js/shrines.js?v=2"></script>
+  <script src="js/prisoners.js?v=2"></script>
+  <script src="js/statues.js?v=2"></script>
+  <script src="js/monsters.js?v=2"></script>
+  <script src="js/combat.js?v=2"></script>
+  <script src="js/penthouse.js?v=2"></script>
+  <script src="js/lairs.js?v=2"></script>
+  <script src="js/spells.js?v=2"></script>
+  <script src="js/abilities.js?v=2"></script>
+  <script src="js/shop.js?v=2"></script>
+  <script src="js/main.js?v=2"></script>
 </body>
 </html>
