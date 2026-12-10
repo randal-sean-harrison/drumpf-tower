@@ -266,46 +266,82 @@ const Game = {
   }
 };
 
-// The on-screen arrows (touch screens): a tap is one step, holding keeps walking.
+// The on-screen arrows (touch screens): one tap, one step. No holding.
 const TouchMove = {
-  timer: null,
-
   init() {
     $('.move-arrow')
-      .on('pointerdown', function (e) { e.preventDefault(); TouchMove.start(this); })
-      .on('click', function (e) { if (!e.originalEvent.detail) TouchMove.step(this); })   // keyboard or screen reader
-      .on('contextmenu', e => e.preventDefault());                                       // no long-press menu
-    $(window).on('pointerup pointercancel blur', () => this.stop());
+      // Move on 'click', the very last thing a tap does. Moving any earlier lets the same
+      // tap land on a popup that has just opened under the finger, and press its buttons.
+      .on('click', function () { this.blur(); if (!ArrowDock.dragged) TouchMove.step(this); })
+      .on('pointerdown', function () { $(this).addClass('held'); })                        // lights up while touched
+      .on('pointerup pointercancel pointerleave', function () { $(this).removeClass('held'); });
   },
-
-  // False once something else needs the player: a fight, a popup, another screen.
-  free() { return state.screen === 'explore' && !state.modal; },
 
   step(button) {
-    if (this.free()) Game.step(...KEY_MOVES['arrow' + button.dataset.dir]);
-  },
+    if (state.screen === 'explore' && !state.modal) Game.step(...KEY_MOVES['arrow' + button.dataset.dir]);
+  }
+};
 
-  start(button) {
-    this.stop();
-    $(button).addClass('held');
-    this.step(button);
-    const walk = () => {
-      if (!this.free()) return this.stop();
-      this.step(button);
-      this.timer = setTimeout(walk, 150);
+// Left-handed or right: hold the arrows, slide them, let go. They settle left, centre or
+// right, and the choice is remembered. A quick tap still just moves.
+const ArrowDock = {
+  KEY: 'drumpfTower.arrows',
+  HOLD: 350,          // ms before a press becomes a drag
+  dragged: false,     // true once this press has become a drag, so it doesn't also take a step
+
+  init() {
+    const keys = document.querySelector('.move-keys');
+    let timer = null, startX = 0, startLeft = 0, dragging = false;
+    const room = () => keys.parentElement.clientWidth - keys.offsetWidth - 2;   // furthest left edge
+    const place = left => {
+      keys.style.left = `${left}px`;
+      $(keys).toggleClass('can-left', left > 12).toggleClass('can-right', left < room() - 10);
     };
-    this.timer = setTimeout(walk, 300);   // a short pause, so a tap stays one step
+
+    try { this.dock(keys, localStorage.getItem(this.KEY)); } catch (e) { /* storage blocked: stay put */ }
+
+    $(keys)
+      .on('pointerdown', e => {
+        this.dragged = false;
+        startX = e.clientX;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const box = keys.parentElement;
+          startLeft = keys.getBoundingClientRect().left - box.getBoundingClientRect().left - box.clientLeft;
+          dragging = this.dragged = true;
+          $(keys).addClass('dragging').find('.move-arrow').removeClass('held');
+          keys.style.right = 'auto';
+          place(startLeft);
+        }, this.HOLD);
+      })
+      .on('contextmenu', e => e.preventDefault());   // no long-press menu
+
+    $(window)
+      .on('pointermove', e => {
+        if (dragging) place(Math.max(2, Math.min(room(), startLeft + e.clientX - startX)));
+      })
+      .on('pointerup pointercancel blur', () => {
+        clearTimeout(timer);
+        if (!dragging) return;
+        dragging = false;
+        const at = parseFloat(keys.style.left) / room();        // 0 = far left, 1 = far right
+        const side = at < 0.25 ? 'left' : at > 0.75 ? 'right' : 'center';
+        $(keys).removeClass('dragging can-left can-right');
+        keys.style.left = keys.style.right = '';
+        this.dock(keys, side);
+        try { localStorage.setItem(this.KEY, side); } catch (e) { /* not remembered, no harm */ }
+      });
   },
 
-  stop() {
-    clearTimeout(this.timer);
-    $('.move-arrow').removeClass('held');
+  dock(keys, side) {
+    if (['left', 'center', 'right'].includes(side)) keys.dataset.side = side;
   }
 };
 
 $(function () {
   GameMap.init($('#map-canvas')[0]);
   TouchMove.init();
+  ArrowDock.init();
 
   $('#death-mark svg').clone().appendTo('#dead-mark');     // one drawing, two places
   drawPortrait($('#trump-face')[0], 'lich');             // the face on the Trump card

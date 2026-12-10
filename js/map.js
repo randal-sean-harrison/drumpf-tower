@@ -26,11 +26,7 @@ const GameMap = {
   init(canvas) {
     this.canvas = canvas;
     // The same screens that get the arrow keys (style.css) get a shorter view.
-    this.small = window.matchMedia('(pointer: coarse), (max-width: 600px)');
-    this.small.addEventListener('change', () => {
-      canvas.height = this.viewRows() * this.tilePx();
-      if (state.level && state.player) this.snapCamera();
-    });
+    this.small = window.matchMedia('(pointer: coarse)');
     canvas.width = CONFIG.VIEW_COLS * this.tilePx();
     canvas.height = this.viewRows() * this.tilePx();
     canvas.style.width = `${CONFIG.VIEW_COLS * CONFIG.TILE}px`;
@@ -373,6 +369,12 @@ const GameMap = {
 
   render(time) {
     if (!state.level || !state.player) return;
+    // Checked every frame: a browser switching to phone view doesn't always announce it.
+    const height = this.viewRows() * this.tilePx();
+    if (this.canvas.height !== height) {
+      this.canvas.height = height;
+      this.snapCamera();
+    }
     const ctx = this.ctx, T = this.tilePx(), cam = state.camera;
 
     const target = this.cameraTarget();                   // smooth scroll

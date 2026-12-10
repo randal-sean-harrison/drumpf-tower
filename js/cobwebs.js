@@ -40,7 +40,7 @@ const Cobwebs = {
     () => {
       const xp = 15 + 5 * state.depth;
       Player.gainXp(xp);
-      return `A half-eaten tome of tactics is stuck in the web. You skim the good parts: +${xp} XP.`;
+      return `A half-eaten tome of tactics is stuck in the web. You skim the good parts, but, well, no good parts. +${xp} XP.`;
     },
     Object.assign(() => {
       const [key, name] = pick(STATS.filter(([k]) => state.player.stats[k] < 18));
