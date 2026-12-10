@@ -167,17 +167,18 @@ tr.key td { color: var(--accent); }
 .tune-pick.muted button { opacity: .15; }          /* very faint while the music is muted */
 .tune-pick button:hover, .tune-pick button:focus-visible { opacity: 1; }
 .tune-pick button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-/* Phones and tablets: see-through arrow keys at the foot of the map, laid out like a laptop's.
-   The music buttons and speaker move to the top corners to give them room. */
+/* Phones and tablets: see-through arrow keys centred just under the dungeon: up over down, left and right at the sides.
+   The music buttons and speaker move to the map's top corners. */
 .move-keys, .touch-hint { display: none; }
 @media (pointer: coarse), (max-width: 600px) {
   .key-hint { display: none; }
   .touch-hint { display: inline; }
-  .move-keys { position: absolute; left: 0; right: 0; bottom: 10px; display: grid; grid-template-columns: repeat(3, 42px); grid-template-areas: ". up ." "left down right"; justify-content: center; gap: 6px; pointer-events: none; }
+  .map-wrap { padding-bottom: 104px; background: #0d0d10; }   /* room for the arrows, in the same dark as the map (map.js) */
+  .move-keys { position: absolute; left: 0; right: 0; bottom: 8px; display: grid; grid-template-columns: repeat(3, 38px); grid-template-areas: "left up right" "left down right"; align-items: center; justify-content: center; justify-items: center; gap: 10px; pointer-events: none; }
   .tune-pick { top: 11px; bottom: auto; }
   #btn-music-corner { top: 8px; bottom: auto; }
-  .move-arrow { pointer-events: auto; position: relative; display: flex; width: 42px; height: 34px; align-items: center; justify-content: center; padding: 0; border: 1.5px solid #fff; border-radius: 8px; background: rgba(0, 0, 0, .65); color: #fff; opacity: .5; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  .move-arrow::after { content: ''; position: absolute; inset: -3px; }   /* a finger gets a bit more than the key itself */
+  .move-arrow { pointer-events: auto; position: relative; display: flex; width: 38px; height: 38px; align-items: center; justify-content: center; padding: 0; border: 1.5px solid #fff; border-radius: 8px; background: rgba(0, 0, 0, .65); color: #fff; opacity: .5; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .move-arrow::after { content: ''; position: absolute; inset: -4px; }   /* a finger gets a bit more than the key itself */
   .move-arrow.held { opacity: .9; background: var(--accent); }
   .move-arrow[data-dir="up"] { grid-area: up; }
   .move-arrow[data-dir="down"] { grid-area: down; }

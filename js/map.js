@@ -21,10 +21,18 @@ const GameMap = {
   canvas: null,
   ctx: null,
 
+  viewRows() { return this.small.matches ? CONFIG.VIEW_ROWS_SMALL : CONFIG.VIEW_ROWS; },
+
   init(canvas) {
     this.canvas = canvas;
+    // The same screens that get the arrow keys (style.css) get a shorter view.
+    this.small = window.matchMedia('(pointer: coarse), (max-width: 600px)');
+    this.small.addEventListener('change', () => {
+      canvas.height = this.viewRows() * this.tilePx();
+      if (state.level && state.player) this.snapCamera();
+    });
     canvas.width = CONFIG.VIEW_COLS * this.tilePx();
-    canvas.height = CONFIG.VIEW_ROWS * this.tilePx();
+    canvas.height = this.viewRows() * this.tilePx();
     canvas.style.width = `${CONFIG.VIEW_COLS * CONFIG.TILE}px`;
     this.ctx = canvas.getContext('2d');
   },
@@ -311,12 +319,12 @@ const GameMap = {
 
   // Camera target: player centred, clamped to the map edges.
   cameraTarget() {
-    // Phones: the view runs on past the top and bottom walls, so the hero never walks under the buttons.
-    const small = window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
-    const clamp = (v, max, above = 0, below = 0) => Math.max(-above, Math.min(v, Math.max(0, max) + below));
+    // Phones: the view runs on past the top wall, so the hero never walks under the music buttons.
+    const rows = this.viewRows();
+    const clamp = (v, max, above = 0) => Math.max(-above, Math.min(v, Math.max(0, max)));
     return {
       x: clamp(state.player.x - (CONFIG.VIEW_COLS - 1) / 2, this.cols() - CONFIG.VIEW_COLS),
-      y: clamp(state.player.y - (CONFIG.VIEW_ROWS - 1) / 2, this.rows() - CONFIG.VIEW_ROWS, small ? 2 : 0, small ? 3 : 0)
+      y: clamp(state.player.y - (rows - 1) / 2, this.rows() - rows, this.small.matches ? 2 : 0)
     };
   },
 
@@ -375,7 +383,7 @@ const GameMap = {
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
     const camX = Math.round(cam.x * T), camY = Math.round(cam.y * T);
-    for (let y = Math.floor(cam.y); y <= cam.y + CONFIG.VIEW_ROWS && y < this.rows(); y++) {
+    for (let y = Math.floor(cam.y); y <= cam.y + this.viewRows() && y < this.rows(); y++) {
       for (let x = Math.floor(cam.x); x <= cam.x + CONFIG.VIEW_COLS && x < this.cols(); x++) {
         if (x < 0 || y < 0 || !state.level.seen[y][x]) continue;
         const sx = x * T - camX, sy = y * T - camY;

@@ -9,6 +9,7 @@ const CONFIG = {
   DRAW_SCALE: 2,         // the map is drawn this much larger, then shown smaller, to keep pixels even
   VIEW_COLS: 13,         // camera width in tiles
   VIEW_ROWS: 15,         // camera height in tiles (tall enough to match the side panels)
+  VIEW_ROWS_SMALL: 11,   // ...and on phones, where the arrow keys sit underneath
   TORCH_RADIUS: 4.5,     // how far the hero can see, in tiles
   SNUFFED_RADIUS: 1.6,   // ...and how far with a sputtering torch (snuffed-torch trap), until the next floor
   ROOM_ATTEMPTS: 55,     // higher = more rooms
