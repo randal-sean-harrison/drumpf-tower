@@ -161,12 +161,20 @@
   <!-- GAME OVER -->
   <section id="screen-dead" class="screen hidden">
     <div id="dead-mark" class="skull-mark" aria-hidden="true"></div>   <!-- filled from #death-mark -->
-    <h2 class="danger">You have perished</h2>
+    <h2 class="danger">You have perished!</h2>
     <p id="dead-summary"></p>
     <!-- Once per hero: cheat death, at a price (Game.trumpCard in main.js). -->
     <div id="trump-offer">
-      <button id="btn-trump" class="btn">Play the Trump card [T]</button>
-      <p class="note">The rules simply don't apply to you. Through sheer idiocy you survive, but every ability drops to 5. Once per hero.</p>
+      <button id="btn-trump" class="trump-card">   <!-- the card is the button -->
+        <span class="trump-corner" aria-hidden="true">♛&#xFE0E;</span>
+        <span class="trump-corner flip" aria-hidden="true">♛&#xFE0E;</span>
+        <span class="trump-title">Play the<br>Trump Card</span>
+        <canvas id="trump-face" width="96" height="96" aria-hidden="true"></canvas>   <!-- drawn in main.js -->
+        <span class="trump-rule">The rules simply don't apply to you.</span>
+        <span class="trump-price">You live, but every ability drops to 5.</span>
+        <span class="trump-use">One use only [T]</span>
+      </button>
+      <p class="trump-or">or</p>
     </div>
     <div class="buttons">
       <button id="btn-restart" class="btn primary">New Hero [Enter]</button>

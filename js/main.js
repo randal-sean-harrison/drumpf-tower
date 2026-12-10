@@ -270,6 +270,7 @@ $(function () {
   GameMap.init($('#map-canvas')[0]);
 
   $('#death-mark svg').clone().appendTo('#dead-mark');     // one drawing, two places
+  drawPortrait($('#trump-face')[0], 'lich');             // the face on the Trump card
   $('#btn-begin').on('click', () => Game.toCreation());
   $('#btn-load, #btn-dead-load').on('click', function () { this.blur(); Slots.open('load'); });
   $('#btn-save').on('click', function () { this.blur(); Slots.open('save'); });

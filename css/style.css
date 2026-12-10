@@ -211,10 +211,44 @@ tr.key td { color: var(--accent); }
 #screen-victory .buttons { margin-top: 36px; }
 #victory-portrait { width: 128px; height: 128px; margin-bottom: 16px; transform: rotate(90deg); filter: grayscale(.6); }   /* toppled */
 #screen-dead .buttons { margin-top: 36px; }
-#trump-offer { margin-top: 28px; max-width: 560px; }
-#screen-dead #btn-trump { color: var(--accent); border-color: var(--accent); }
-#trump-offer .note { margin-top: 10px; line-height: 1.4; }
-#trump-offer + .buttons { margin-top: 24px; }
+/* The Trump card: a playing card that is also the button. */
+#trump-offer { margin-top: 28px; }
+.trump-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  width: 250px; height: 350px; padding: 16px 22px 14px; cursor: pointer;
+  background: #f1e6c8; color: #2b1a14;
+  border: 3px solid #c9a23a; border-radius: 14px;
+  box-shadow: inset 0 0 0 5px #f1e6c8, inset 0 0 0 7px #8f2c24, 0 8px 18px rgba(0, 0, 0, .55);
+  font: inherit; letter-spacing: 1px; word-spacing: 1px; line-height: 1.1; text-align: center;
+  transition: transform .18s, box-shadow .18s;
+}
+.trump-card:hover, .trump-card:focus-visible {
+  transform: translateY(-6px) rotate(4deg);
+  box-shadow: inset 0 0 0 5px #f1e6c8, inset 0 0 0 7px #8f2c24, 0 14px 30px rgba(221, 109, 60, .45);
+}
+.trump-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.trump-card:active { transform: translateY(-2px) scale(.98); }
+.trump-corner { position: absolute; top: 14px; left: 14px; font-size: 40px; color: #8f2c24; line-height: .9; letter-spacing: 0; }
+.trump-corner.flip { top: auto; left: auto; bottom: 14px; right: 14px; transform: rotate(180deg); }
+.trump-title { font-size: 28px; color: #8f2c24; line-height: 1; margin-top: 18px; }
+#trump-face { width: 108px; height: 108px; background: #1f1b2b; border: 3px solid #c9a23a; box-shadow: 0 0 0 2px #8f2c24; }
+.trump-rule { font-size: 20px; }
+.trump-price { font-size: 16px; color: #6d5a4a; }
+.trump-use { font-size: 16px; color: #8f2c24; text-transform: uppercase; letter-spacing: 2px; padding: 0 22px; }
+.trump-or { margin-top: 30px; color: var(--dim); }
+#trump-offer + .buttons { margin-top: 18px; }
+/* Shorter windows: a smaller skull and tighter spacing, so the card and New Hero both fit. */
+@media (max-height: 920px) {
+  #screen-dead { gap: 10px; }
+  #screen-dead h2 { margin-bottom: 4px; }
+  #dead-mark { width: 92px; }
+  #dead-summary { line-height: 1.4; }
+  #trump-offer { margin-top: 18px; }
+  .trump-or { margin-top: 20px; }
+  .trump-card { height: 346px; }
+  #trump-face { width: 96px; height: 96px; }
+  #trump-offer + .buttons { margin-top: 10px; }
+}
 #screen-combat .btn, #screen-dead .btn, #screen-victory .btn { padding: 6px 14px; letter-spacing: inherit; word-spacing: inherit; }
 #screen-combat .panel .card { line-height: 1.15; }
 #screen-combat .vitals { margin: 8px 0; }
