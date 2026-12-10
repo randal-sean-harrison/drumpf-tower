@@ -88,11 +88,11 @@ const Game = {
     if (!Player.tryMove(dx, dy)) return;
     Player.tickPoison();
     Player.tickConfusion();
-    if (GameMap.takeWebGold(state.player.x, state.player.y)) return;   // coins caught in a cobweb: a pop-up, and that's the step
     if (++state.steps % CONFIG.MANA_REGEN_STEPS === 0) {
       Player.restoreMana(1);
       UI.updateHud();
     }
+    if (Cobwebs.search(state.player.x, state.player.y)) return;   // a cobweb: a pop-up, and that's the step
 
     const tile = GameMap.tileAt(state.player.x, state.player.y);
     if (tile === TILES.TREASURE) return Treasure.offer();
@@ -293,6 +293,7 @@ $(function () {
   $('#spell-bar').on('click', '#btn-spell-back', () => Combat.toggleSpells());
   $('#btn-heal').on('click', function () { this.blur(); Magic.cast('heal'); });
   $('#btn-music-corner').on('click', function () { this.blur(); Music.toggle(); });
+  $('[data-tune]').on('click', function () { this.blur(); Music.choose(this.dataset.tune); });
   Music.init();
   $('#btn-quit').on('click', function () { this.blur(); Game.quit(); });
   $('#btn-continue').on('click', () => Combat.leave());

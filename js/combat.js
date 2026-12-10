@@ -28,7 +28,9 @@ const Combat = {
     const baseLevel = base.level || base.floor;
     const bonus = Math.max(0, state.depth - baseLevel);   // old foes toughen up
     const hp = Math.round((base.hp + bonus * 5) * (lair ? CONFIG.LAIR_HP : 1));
-    return { ...base, level: baseLevel + bonus, hp, maxHp: hp, dazed: 0, lair: !!lair };
+    const who = pick([base, ...(base.shared || [])]);   // shared monsters: whose turn it is
+    return { ...base, latin: who.latin, description: who.description,
+             level: baseLevel + bonus, hp, maxHp: hp, dazed: 0, lair: !!lair };
   },
 
   // monster: a particular foe (from make), or leave out for a random one.
@@ -93,15 +95,20 @@ const Combat = {
     this.endTurn();
   },
 
-  // Getting away costs you: a bag of coins slips from your grasp as you run.
+  // Getting away costs you: you toss a pouch of gold to distract the monster as you run.
   dropCoins() {
     const p = state.player;
     if (p.gold <= 0) return;                       // nothing to drop
     const share = CONFIG.FLEE_DROP_MIN + Math.random() * (CONFIG.FLEE_DROP_MAX - CONFIG.FLEE_DROP_MIN);
     const lost = Math.min(p.gold, Math.max(5, Math.round(p.gold * share)));
     p.gold -= lost;
-    UI.combatLog(`In your haste you drop a bag of coins! -${lost} gold.`, 'bad');
-    UI.log(`You fled ${this.called(state.combat.monster)} and dropped a bag of coins. -${lost} gold.`, 'bad');
+    const m = state.combat.monster, it = m.boss ? m.personalName : `the ${m.name}`;
+    UI.combatLog(pick([
+      `You toss a pouch of gold behind you. While ${it} dives after it, you slip away! -${lost} gold.`,
+      `"Look, money!" You fling a pouch of gold, and ${it} cannot help itself. -${lost} gold.`,
+      `A pouch of gold arcs through the air. ${it[0].toUpperCase() + it.slice(1)} chases it while you chase safety. -${lost} gold.`
+    ]), 'bad');
+    UI.log(`You tossed a pouch of gold to distract ${this.called(m)} and escaped. -${lost} gold.`, 'bad');
     UI.updateHud();
   },
 

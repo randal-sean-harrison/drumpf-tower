@@ -100,7 +100,7 @@ const GameMap = {
     return level;
   },
 
-  hasMonk(depth) { return depth % CONFIG.MONK_EVERY === 0; },
+  hasMonk(depth) { return depth % CONFIG.MONK_EVERY === 0 || depth === CONFIG.PENTHOUSE - 1; },
 
   // The wandering monk (the shop), somewhere in a room: preferably not the starting room or one
   // that already holds a chest.
@@ -138,25 +138,24 @@ const GameMap = {
   },
 
   // Cobwebs: in a corner or two of some rooms (CONFIG.COBWEB_CHANCE), on a square with wall on
-  // both sides. Plain floor or a hidden trap, so a web gives nothing away. A few of them hold
-  // some gold, with nothing to show which: you only find out by walking in (level.webGold; takeWebGold).
+  // both sides. Only ever on plain floor: never over a floor trap or a headliner. What's in one
+  // is found out by walking in (cobwebs.js).
   placeCobwebs(level) {
     const { tiles, rooms } = level;
     level.webs = {};                          // "x,y" -> corner: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
-    level.webGold = {};                       // "x,y" -> true while that web still holds coins
     rooms.forEach(r => {
       if (Math.random() >= CONFIG.COBWEB_CHANCE) return;
       const corners = [0, 1, 2, 3].map(c => {
         const right = c & 1, bottom = c >> 1;
         const x = right ? r.x + r.w - 1 : r.x, y = bottom ? r.y + r.h - 1 : r.y;
         const tucked = tiles[y][x + (right ? 1 : -1)] === TILES.WALL && tiles[y + (bottom ? 1 : -1)][x] === TILES.WALL;
-        return [TILES.FLOOR, TILES.TRAP].includes(tiles[y][x]) && tucked ? { x, y, c } : null;
+        const taken = (level.lairs || []).some(l => l.x === x && l.y === y);
+        return tiles[y][x] === TILES.FLOOR && !taken && tucked ? { x, y, c } : null;
       }).filter(Boolean);
       const count = Math.random() < 0.35 ? 2 : 1;
       for (let i = 0; i < count && corners.length; i++) {
         const { x, y, c } = corners.splice(rand(corners.length), 1)[0];
         level.webs[`${x},${y}`] = c;
-        if (tiles[y][x] === TILES.FLOOR && Math.random() < CONFIG.WEB_GOLD_CHANCE) level.webGold[`${x},${y}`] = true;   // never over a trap: only one thing happens on a square
       }
     });
   },
@@ -165,26 +164,6 @@ const GameMap = {
   placeFeature(level, tile) {
     const spot = pick(this.roomSpots(level));
     if (spot) level.tiles[spot.y][spot.x] = tile;
-  },
-
-  // Walking into a web that holds coins: take them, say so in a pop-up, and return how many (0 if none).
-  takeWebGold(x, y) {
-    const held = state.level.webGold, key = `${x},${y}`;
-    if (!held || !held[key]) return 0;
-    delete held[key];                          // the web stays, the coins don't
-    const gold = 4 + die(8) + 2 * state.depth;  // well short of a purse, and more on each floor up
-    state.player.gold += gold;
-    const message = pick([
-      `You brush through a cobweb and something clinks: ${gold} gold, caught in the threads.`,
-      `A glint in the cobweb! You untangle ${gold} gold from the strands.`,
-      `Something small and shiny is stuck in the web. ${gold} gold, spun in by a very tacky spider.`
-    ]);
-    UI.log(message, 'good');
-    UI.updateHud();
-    UI.prompt(message, 'Continue [Enter]', '', () => {}, null);
-    state.modal.enter = true;
-    state.modal.noY = true;
-    return gold;
   },
 
   // A room square for something that stands against a wall: one with wall beside it, if there is one.

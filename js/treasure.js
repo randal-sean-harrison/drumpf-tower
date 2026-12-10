@@ -144,7 +144,7 @@ const Treasure = {
       p.tan = before - p.stats[key];          // given back on the next floor (Player.washOff)
       p.tanStat = key;
       Player.recalcMaximums();
-      return `A nozzle hisses and coats you in streaky orange. ${Player.statName(key)} -${p.tan} until the next floor.`;
+      return `A nozzle hisses and coats you in streaky orange. ${Player.statName(key)} -${p.tan} on this floor.`;
     }, { pointless: () => state.player.tan > 0 || !Player.tannable().length }),
     Object.assign(() => {
       const p = state.player, xp = Math.min(p.xp, die(10) + 5 * state.depth);
@@ -153,7 +153,7 @@ const Treasure = {
     }, { pointless: () => state.player.xp === 0 }),
     Object.assign(() => {                     // snuffed torch: you see much less until the next floor
       state.player.snuffed = true;
-      return 'A gust from the lid snuffs your torch to a sputter. You can barely see past your nose until the next floor.';
+      return 'A gust from the lid snuffs your torch to a sputter. You can barely see past your nose on this floor.';
     }, { pointless: () => state.player.snuffed }),
     Object.assign(() => {                     // alternative facts: directions reversed for a while (Game.step)
       const steps = poisonSteps();

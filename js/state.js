@@ -13,7 +13,7 @@ const CONFIG = {
   SNUFFED_RADIUS: 1.6,   // ...and how far with a sputtering torch (snuffed-torch trap), until the next floor
   ROOM_ATTEMPTS: 55,     // higher = more rooms
   LAYOUT_RETRIES: 600,   // extra layouts to try when chests outnumber rooms
-  TREASURES: 14,         // treasure tiles per level (one to a room: the floors have about 17 rooms)
+  TREASURES: 10,         // treasure tiles per level (one to a room: the floors have about 17 rooms)
   STAT_TOTAL_MAX: 76,    // a new hero's six rolls can't add up to more than this (a set that does is re-rolled; average is 73)
   STAT_HIGH: 16,         // a roll this high counts as "high"...
   STAT_HIGH_MAX: 2,      // ...and a hero can't start with more than this many of them
@@ -22,8 +22,8 @@ const CONFIG = {
   CLEAR_BONUS_START: 25, // gold for opening every chest on floor 1...
   CLEAR_BONUS_STEP: 5,   // ...plus this much more for each floor above it
   THIEF_EXTRA_CHESTS: 2, // thieves find this many more per level
-  PENTHOUSE: 31,         // the top floor: Drumpf the Lich's golden hall (penthouse.js)
-  MONK_EVERY: 3,         // the monk rests on every Nth floor (3 = floors 3, 6, 9...)
+  PENTHOUSE: 30,         // the top floor: Drumpf the Lich's golden hall (penthouse.js)
+  MONK_EVERY: 3,         // the monk rests on every Nth floor (3 = floors 3, 6, 9...), and just below the penthouse
   THIEF_EVADE_ROLL: 3,   // thief dodges a trap if the wheel stops on this or higher (3 = 67%)
   EVADE_ROLL: 5,         // every other class needs this or higher (5 = 33%)
   ENCOUNTER_CHANCE: 0.05,// chance of a monster per step
@@ -32,7 +32,7 @@ const CONFIG = {
   LAIR_REWARD: 2,        // ...and gives this many times the usual XP and gold
   CHASE_EVERY: 2,        // an awake headliner takes 1 step for every this many of yours (lairs.js)
   THIEF_WAKE_CHANCE: 0.25,// a thief in view wakes a headliner only this often per step (others: always)
-  FLEE_DROP_MIN: 0.1,    // fleeing drops a bag of coins: this share of your gold...
+  FLEE_DROP_MIN: 0.1,    // fleeing, you toss a pouch to distract: this share of your gold...
   FLEE_DROP_MAX: 0.3,    // ...up to this much, picked at random (at least 5 gold, if you have it)
   SAFE_STEPS: 4,         // guaranteed quiet steps after a fight or new level
   FLOOR_TRAPS: 10,       // hidden floor traps per floor (thieves can see them)
@@ -42,7 +42,11 @@ const CONFIG = {
   SHRINE_CHANCE: 1,      // chance a floor has a shrine (shrines.js): 1 = every floor
   FOUNTAIN_CHANCE: 1,    // chance a floor has a fountain: 1 = every floor
   COBWEB_CHANCE: 0.65,   // chance a room has a cobweb in a corner (sometimes two) (map.js)
-  WEB_GOLD_CHANCE: 0.25, // chance a cobweb has coins caught in it (no sign of which: you have to walk in)
+  WEB_LOOT_CHANCE: 0.5,  // searching a cobweb turns up something good this often (cobwebs.js)...
+  WEB_RING_SHARE: 0.25,  // ...a quarter of those finds being a ring you may put on
+  WEB_EMPTY_CHANCE: 0.25, // ...nothing this often. The rest is trouble:
+  WEB_SPIDER_SHARE: 0.67, // two times in three a spider that attacks, else something that just hurts
+  RING_BLESS_CHANCE: 0.5, // a ring worn blesses this often; the rest of the time it curses
   STATUE_CHANCE: 0.4,    // chance a floor has a golden statue that talks (statues.js)
   STATUE_REWARD_CHANCE: 0.12, // each time you listen, the chance it gives you something (once per statue)
   PRISONER_CHANCE: 0.5,  // chance a floor has a chained prisoner (prisoners.js)

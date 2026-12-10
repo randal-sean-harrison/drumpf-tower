@@ -58,8 +58,8 @@ const Statues = {
       state.player.mp = state.player.maxMp;
       return 'A golden shimmer runs up your arm. Your mana is fully restored.';
     }, { pointless: () => state.player.mp === state.player.maxMp }),
-    () => Shrines.bless('might', 'It points one golden finger at you. "You. Great person. The best." A warm glow settles on your shoulders. Blessed with Might: +2 to hit until the next floor.'),
-    () => Shrines.bless('ward', 'It points one golden finger at you. "You. Very smart. Many people say so." A faint golden shell shimmers around you. Blessed with a Ward: monsters find you harder to hit until the next floor.')
+    () => Shrines.bless('might', 'It points one golden finger at you. "You. Great person. The best." A warm glow settles on your shoulders. Blessed with Might: +2 to hit on this floor.'),
+    () => Shrines.bless('ward', 'It points one golden finger at you. "You. Very smart. Many people say so." A faint golden shell shimmers around you. Blessed with a Ward: monsters on this floor find you harder to hit.')
   ],
 
   /* ---- stepping onto it ---- */

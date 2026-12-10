@@ -71,17 +71,22 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
 
 /* Title */
 /* --art-room is the height kept free for the title, story, button and creator credit. */
-#screen-intro { gap: 14px; max-width: 1060px; --art-room: 505px; --extra-line: 0px; --save-row: 0px; }
+#screen-intro { gap: 14px; max-width: 1060px; --art-room: 523px; --extra-line: 0px; --save-row: 0px; }
 #screen-intro.has-save { --save-row: 68px; }
-.title { color: var(--accent); font: 400 112px/1.1 var(--gothic); letter-spacing: 3px; text-shadow: 0 4px 0 #000, 0 0 28px rgba(221, 109, 60, .45); animation: title-in 2.4s ease-out both; }
-.subtitle { max-width: 1040px; text-align: left; margin: 28px 0; color: #b9bcc8; font: 22px/1.35 var(--gothic); letter-spacing: 1px; }
+/* The widest picture the window's height allows (raise 2.15 for a bigger one; never under
+   560px for want of height). The picture and the story share it. */
+#screen-intro { --art-fit: max(560px, (100vh - var(--art-room) - var(--extra-line) - var(--save-row)) * 2.15); }
+.title { color: var(--accent); font: 400 112px/1.1 var(--gothic); letter-spacing: 3px; text-shadow: 0 4px 0 #000, 0 0 28px rgba(221, 109, 60, .45); }
+.subtitle { width: min(960px, 100%, var(--art-fit)); padding: 0 28px; text-align: left; margin: 28px 0; color: #b9bcc8; font: 22px/1.35 var(--gothic); letter-spacing: 1px; }   /* never wider than the picture */
+.subtitle { font-size: clamp(18px, min(960px, 100vw, var(--art-fit)) / 40, 22px); }   /* a little smaller under a smaller picture */
+/* Drop cap: the opening O sits two lines deep. */
+.subtitle::first-letter { float: left; font-size: 2.8em; line-height: 0.9; margin-right: 6px; }
 /* The height limit leaves room for the title above and the button below. */
 /* The frame sets the picture's size and anchors the speaker icon to it. */
-.art-frame { position: relative; width: min(960px, 100%, max(560px, (100vh - var(--art-room) - var(--extra-line) - var(--save-row)) * 2.15)); }  /* raise 2.15 for a bigger picture; 560px: never smaller for want of height */
+.art-frame { position: relative; width: min(960px, 100%, var(--art-fit)); }
 /* Only the top 75% of the picture shows (941px x .75 = 706px). The file itself
    is untouched: change the 706 to crop more or less. */
 #intro-art { display: block; width: 100%; height: auto; aspect-ratio: 1672 / 706; object-fit: cover; object-position: top; border: 1px solid rgba(221, 109, 60, .5); box-shadow: 0 0 44px rgba(0, 0, 0, .9), 0 0 24px rgba(221, 109, 60, .18); }
-@keyframes title-in { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
 
 /* Buttons */
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
@@ -97,12 +102,21 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
 #btn-begin { background: var(--accent); color: #140a06; border-color: var(--accent); font: 28px/1.3 var(--gothic); letter-spacing: 1px; padding: 6px 24px; }
 #btn-begin:hover, #btn-begin:focus-visible { background: #000; color: var(--accent); border-color: #000; }
 
-/* Under it, when there's a save: a plain orange link. */
+/* Under it, when there's a save: a plain orange link (a button beside it on larger screens, below). */
 .title-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .saved-row { display: flex; align-items: center; margin-top: 28px; }
 #btn-load { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: 26px/1.3 var(--gothic); letter-spacing: 1px; }
 #btn-load:hover { text-decoration: underline; text-underline-offset: 5px; }
 #btn-load:focus-visible { outline: 2px solid var(--accent); }
+
+/* Larger screens: the two sit side by side, the saved game as an outlined button. */
+@media (min-width: 601px) {
+  #screen-intro.has-save { --save-row: 0px; }          /* no second row to leave room for */
+  .title-actions { flex-direction: row; align-items: stretch; justify-content: center; gap: 18px; }
+  .saved-row { align-items: stretch; margin-top: 0; }
+  #btn-load { font-size: 28px; padding: 6px 24px; border: 3px solid var(--accent); box-shadow: 3px 3px 0 #000; }
+  #btn-load:hover, #btn-load:focus-visible { background: #000; text-decoration: none; outline: none; }
+}
 
 /* Wind on/off: an orange circle in the picture's bottom right corner. */
 #btn-sound, #btn-music-corner { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #ff7a1a; color: #fff; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .7); opacity: .35; transition: opacity .2s; }
@@ -115,7 +129,7 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
    fills the window, so the auto margins centre the rest and push this to the bottom;
    the padding keeps it well clear of the buttons when the window is short. */
 #screen-intro { min-height: calc(100vh - 32px); }   /* 32px: the page's own padding */
-#screen-intro .title { margin-top: auto; }
+#screen-intro .title { margin-top: auto; margin-bottom: 18px; }   /* breathing room above the picture */
 .credit { margin-top: auto; padding: 32px 0 8px; display: flex; align-items: center; gap: 16px; font: 20px/1.3 var(--gothic); letter-spacing: 1.5px; color: #b9bcc8; opacity: 0.5; }
 .credit img { display: block; width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
 /* It's a link: orange ring and arrow badge, and it swells under the mouse. */
@@ -146,6 +160,13 @@ tr.key td { color: var(--accent); }
 #screen-explore { max-width: 1200px; }
 .hud-layout { display: grid; grid-template-columns: minmax(215px, 260px) max-content minmax(215px, 260px); gap: 16px; align-items: stretch; justify-content: center; }
 .map-wrap { position: relative; border: 4px solid var(--line); align-self: start; background: #000; }
+/* The two note buttons, in the corner opposite the map's speaker: the chosen tune is lit. */
+.tune-pick { position: absolute; left: 10px; bottom: 13px; display: flex; gap: 6px; }
+.tune-pick button { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 2px solid #ff7a1a; border-radius: 50%; background: rgba(0, 0, 0, .65); color: #ff9440; cursor: pointer; opacity: .5; transition: opacity .2s; }
+.tune-pick button.on { background: #ff7a1a; color: #fff; }
+.tune-pick.muted button { opacity: .15; }          /* very faint while the music is muted */
+.tune-pick button:hover, .tune-pick button:focus-visible { opacity: 1; }
+.tune-pick button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .sidebar { background: var(--panel); border: 4px solid var(--line); padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 /* The map alone sets the row height, so both panels match it exactly. */
 .hud-layout > .sidebar { height: 0; min-height: 100%; overflow-y: auto; }
@@ -221,6 +242,7 @@ tr.key td { color: var(--accent); }
 }
 /* Monster's own name, then its type, a short description, and a gap before the numbers. */
 .monster-type { color: var(--text); }
+.monster-latin { opacity: .6; font-style: italic; }   /* the mock scientific name */
 .monster-about { margin-top: 8px; color: var(--dim); line-height: 1.35; }
 .monster-stats { margin-top: 18px; }
 
@@ -342,7 +364,9 @@ tr.key td { color: var(--accent); }
 /* Short browser windows: shrink pictures so screens still fit. */
 @media (max-height: 820px) {
   .title { font-size: 88px; }
-  #screen-intro { --art-room: 475px; }
+  #screen-intro { --art-room: 493px; }
+  .subtitle { margin: 14px 0; }          /* tighter, so the title page still nearly fits */
+  .credit { padding-top: 20px; }
   .panel .portrait { width: 96px; }
   #create-portrait { width: 80px; }
   .rule { margin: 12px 0; }
@@ -367,7 +391,7 @@ tr.key td { color: var(--accent); }
   .title { font-size: 54px; }
   #btn-sound { width: 36px; height: 36px; right: 6px; bottom: 6px; }
   #btn-sound svg { width: 21px; height: 21px; }
-  .subtitle { font-size: 19px; }
+  .subtitle { font-size: 19px; padding: 0 6px; }
   .split { gap: 8px; }
   .panel { padding: 8px; }
 }

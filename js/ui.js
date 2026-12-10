@@ -77,7 +77,7 @@ const UI = {
       const tan = p.tan && key === Player.tanStat() ? p.tan : 0;
       const net = Player.netChange(key) - tan;
       const kind = tan ? 'tanned' : net > 0 ? 'gained' : 'lost';
-      const hint = tan ? ` title="Includes -${tan} spray tan until the next floor"` : '';
+      const hint = tan ? ` title="Includes -${tan} spray tan on this floor"` : '';
       const tag = net ? `<span class="${kind}"${hint}>(${net > 0 ? '+' : ''}${net})</span> ` : '';
       return [name, tag + p.stats[key]];
     });
@@ -259,8 +259,8 @@ const UI = {
 
   updateCombat() {
     const m = state.combat.monster, { over, menu } = state.combat;
-    $('#panel-monster .card').html(`<h3>${this.escape(m.personalName)}</h3>` +
-      `<p class="monster-type">(${m.name})</p>` +
+    $('#panel-monster .card').html(`<h3>${this.escape(m.personalName || m.name)}</h3>` +
+      (m.latin ? `<p class="monster-type monster-latin">${this.escape(m.latin)}</p>` : `<p class="monster-type">${m.name}</p>`) +
       `<p class="monster-about">${this.escape(m.description)}</p>` +
       '<div class="monster-stats">' +
       this.rows([['Level', m.level], ['HP', `${m.hp}/${m.maxHp}`], ['Attack', `1d${m.attack}`]]) +

@@ -15,7 +15,8 @@ const Lairs = {
   // Floors saved before lairs had roles: the first one was by the stairs.
   role(lair) { return lair.role || (this.all().indexOf(lair) === 0 ? 'guard' : 'hoard'); },
 
-  guard() { return this.all().find(l => this.role(l) === 'guard'); },
+  // (a saved floor may still name a monster that has since been removed)
+  guard() { return this.all().find(l => this.role(l) === 'guard' && MONSTERS.some(m => m.name === l.name)); },
   keeper() { return this.all().find(l => this.role(l) === 'hoard'); },
 
   // Walk into a headliner (or it catches you): fight it. Beat it and the lair

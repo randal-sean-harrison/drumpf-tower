@@ -4,12 +4,13 @@
    drum, and a written-out tune in two halves (A and B) taken in turns by a
    recorder and a reedy shawm. Each time round it varies a little: which
    instrument leads, the octave, little grace notes, and a short break between.
-   In a fight it gives way to quiet medieval war music: a slow war drum, monks
-   chanting the old "Dies irae" in parallel fourths, a distant bell, a far-off
-   horn answering, and soft pipes joining the chant the second time round.
+   In a fight it gives way to a quick minor-key war dance on the same
+   instruments (BATTLE, below).
    When the fight is won (or you flee) that dies away, and the dance returns on
    the map. Everywhere else is quiet.
-   M, or the speaker in the map's corner, turns both on or off. */
+   On the map you can swap the dance for the lurking lute (LUTE, below) with the
+   two note buttons in the map's corner; the choice is remembered.
+   M, or the speaker beside them, turns both on or off. */
 
 const MUSIC = {
   volume: 0.17,         // overall loudness
@@ -56,48 +57,71 @@ const TUNE = {
 };
 const SONG = ['A', 'A', 'B', 'B'];   // the order the halves are played in
 
-// The fight theme, kept low and subtle: a slow drum, chanting monks, a bell and a far horn.
+// The other tune for the map, quiet suspense: a lute picking round and round over
+// a heartbeat, with the odd long recorder note. Laid out like BATTLE, below.
+const LUTE = {
+  volume: 0.135, fadeIn: 2, fadeOut: 1.2,
+  wait: 0.3,
+  eighth: 0.23, beats: 8,
+  drums: [[0, 0.45], [1, 0.25]],
+  chords: [[0, 7, 12, 15], [0, 7, 12, 15], [-4, 3, 8, 12], [-5, 2, 7, 11]],
+  pluck: [[0, 0, 1], [1, 1, 1], [2, 2, 1], [3, 1, 1], [4, 3, 1], [5, 1, 1], [6, 2, 1], [7, 1, 1]],
+  voices: ['recorder'], octave: { recorder: 1 },
+  tune: [[[null, 8]], [[null, 8]], [[7, 8]], [[8, 4], [7, 4]], [[null, 8]], [[null, 8]], [[3, 8]], [[2, 8]]]
+};
+
+// The fight tune: a quick minor-key dance, like a darker cousin of the dungeon tune.
+// Each bar: `drums` as [eighth, strength]; `pluck` as [eighth, which note of the
+// chord, length]; and the tune as [note, length] pairs (semitones above D),
+// played by `voices` in turn.
 const BATTLE = {
-  volume: 0.16,         // overall loudness (a little under the dance)
-  fadeIn: 2.5,
-  fadeOut: 0.8,
+  volume: 0.13, fadeIn: 1.5, fadeOut: 0.8,
   wait: 0.9,            // lets the boom of "Attacked by..." land first
-  root: 146.83,         // D, where the monks sing
-  eighth: 0.27,         // seconds per eighth note; eight to a bar
-  levels: { drone: 0.045, choir: 0.45, pipes: 0.018, horn: 0.055, drum: 0.3, rattle: 0.05, bell: 0.045 }
+  eighth: 0.16, beats: 6,
+  drums: [[0, 0.8], [2, 0.3], [3, 0.6], [5, 0.3]],
+  chords: [[0, 7], [0, 7], [3, 10], [0, 7], [3, 10], [0, 7], [-2, 5], [0, 7]],
+  pluck: [[0, 0, 3], [3, 1, 3]],
+  voices: ['shawm', 'recorder'], octave: { shawm: 1, recorder: 2 },
+  tune: [
+    [[0, 2], [0, 1], [3, 2], [2, 1]],
+    [[0, 2], [-2, 1], [0, 3]],
+    [[3, 2], [5, 1], [7, 2], [5, 1]],
+    [[3, 1], [5, 1], [3, 1], [2, 3]],
+    [[7, 2], [7, 1], [10, 2], [9, 1]],
+    [[7, 2], [5, 1], [7, 3]],
+    [[5, 1], [3, 1], [2, 1], [3, 2], [2, 1]],
+    [[0, 3], [0, 3]]
+  ]
 };
-// The "Dies irae", a 13th-century chant: [semitones above D, length in beats] (4 beats a bar).
-const CHANT = {
-  first: [[3, 1], [2, 1], [3, 1], [0, 1], [2, 1], [-2, 1], [0, 1], [0, 1]],
-  second: [[3, 1], [3, 1], [5, 1], [3, 1], [2, 1], [0, 1], [-2, 1], [2, 1], [3, 1], [2, 1], [0, 1], [0, 5]]
-};
-// The horns' answer, two bars: [semitones above D, length in eighths].
-const CALL = [[[0, 1], [0, 1], [7, 6]], [[5, 2], [3, 2], [0, 4]]];
 
 const Music = {
   ctx: null,
-  mood: null,           // 'dungeon' or 'battle': which theme the engine is playing
+  mood: null,           // 'dungeon', 'lute' or 'battle': which theme the engine is playing
+  tune: 'dungeon',      // the one chosen for the map: 'dungeon' (the dance) or 'lute'
   master: null,
   timers: [],           // pending scheduler wake-ups
   closer: null,         // pending shut-down after a fade-out
   off: false,
 
   init() {
-    try { this.off = localStorage.getItem('drumpfTower.music') === 'off'; } catch (e) { /* storage blocked */ }
+    try {
+      this.off = localStorage.getItem('drumpfTower.music') === 'off';
+      this.tune = localStorage.getItem('drumpfTower.tune') === 'lute' ? 'lute' : 'dungeon';
+    } catch (e) { /* storage blocked */ }
     document.addEventListener('pointerdown', () => this.update());   // browsers need a click or key first
     document.addEventListener('keydown', () => this.update());
     document.addEventListener('visibilitychange', () => this.update());
     this.refreshButton();
   },
 
-  // Which theme should be playing now: the dance on the map, the other one while a fight is on.
+  // Which theme should be playing now: your pick on the map, the war dance while a fight is on.
   wanted() {
     if (this.off || document.hidden) return null;
-    if (state.screen === 'explore') return 'dungeon';
+    if (state.screen === 'explore') return this.tune;
     return state.screen === 'combat' && state.combat && !state.combat.over ? 'battle' : null;
   },
 
-  theme() { return this.mood === 'battle' ? BATTLE : MUSIC; },
+  theme() { return { dungeon: MUSIC, lute: LUTE, battle: BATTLE }[this.mood]; },
 
   // Start the theme this moment calls for; with none, fade out and throw the audio engine away.
   update() {
@@ -139,7 +163,21 @@ const Music = {
     this.update();
   },
 
+  // A note button on the map: play that tune from now on (and unmute, to hear it).
+  choose(tune) {
+    this.tune = tune;
+    try { localStorage.setItem('drumpfTower.tune', tune); } catch (e) { /* storage blocked */ }
+    if (this.off) return this.toggle();
+    this.refreshButton();
+    this.update();
+  },
+
   refreshButton() {
+    $('.tune-pick').toggleClass('muted', this.off);
+    $('[data-tune]').each((i, button) => {
+      const on = button.dataset.tune === this.tune;
+      $(button).toggleClass('on', on).attr('aria-pressed', on);
+    });
     const label = this.off ? 'Play music (M)' : 'Mute music (M)';
     $('#btn-music-corner').toggleClass('on', !this.off).attr({ 'aria-label': label, title: label });
   },
@@ -197,8 +235,7 @@ const Music = {
     wet.gain.value = 0.35;
     this.hall.connect(wet).connect(this.master);
 
-    if (this.mood === 'battle') this.battleDrone();
-    else this.bagpipe();
+    if (this.mood !== 'lute') this.bagpipe();       // the lute plays without a drone
     return true;
   },
 
@@ -222,50 +259,14 @@ const Music = {
     });
   },
 
-  // The fight's drone: an open D and A, like a hurdy-gurdy. Also the choir's "mouth"
-  // (three resonances that turn a buzz into a sung "oh") and the noise the drums use.
-  battleDrone() {
-    const ctx = this.ctx;
-    const dark = ctx.createBiquadFilter();
-    dark.type = 'lowpass';
-    dark.frequency.value = 420;
-    const level = ctx.createGain();
-    level.gain.value = BATTLE.levels.drone;
-    dark.connect(level).connect(this.master);
-    [[0.5, -4], [0.5, 4], [0.75, 0]].forEach(([ratio, cents]) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.value = BATTLE.root * ratio;
-      osc.detune.value = cents;
-      osc.connect(dark);
-      osc.start();
-    });
-
-    this.choir = ctx.createGain();
-    [[520, 5, 1], [900, 7, 0.6], [2500, 9, 0.2]].forEach(([freq, q, strength]) => {
-      const mouth = ctx.createBiquadFilter(), part = ctx.createGain();
-      mouth.type = 'bandpass';
-      mouth.frequency.value = freq;
-      mouth.Q.value = q;
-      part.gain.value = strength;
-      this.choir.connect(mouth).connect(part);
-      part.connect(this.master);
-      part.connect(this.hall);
-    });
-
-    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const data = this.noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  },
-
   hz(semitones) { return MUSIC.root * Math.pow(2, semitones / 12); },
 
   // Keep about a second of music queued ahead, a bar at a time.
   schedule() {
     while (this.nextBar < this.ctx.currentTime + 1.2) {
-      if (this.mood === 'battle') this.battleBar(this.nextBar);
-      else this.playBar(this.nextBar);
-      this.nextBar += this.mood === 'battle' ? BATTLE.eighth * 8 : MUSIC.eighth * 6;
+      if (this.mood === 'dungeon') this.playBar(this.nextBar);
+      else this.writtenBar(this.nextBar);
+      this.nextBar += this.mood === 'dungeon' ? MUSIC.eighth * 6 : this.theme().eighth * this.theme().beats;
     }
     this.later(0.3, () => this.schedule());
   },
@@ -312,139 +313,20 @@ const Music = {
     }
   },
 
-  // One bar of the fight theme. Eight bars go round: the chant's first line, the horns'
-  // answer, then its second line; every other time round, war pipes sing with the monks.
-  battleBar(t) {
-    const e = BATTLE.eighth, n = this.bar++;
-    const place = n % 8, pipes = Math.floor(n / 8) % 2 === 1;
+  // One bar of a written-out tune (the lute, or the fight's).
+  writtenBar(t) {
+    const s = this.theme(), e = s.eighth, n = this.bar++;
+    s.drums.forEach(([beat, strength]) => this.note('drum', 0, t + beat * e, 0.22, strength));
+    const chord = s.chords[n % s.chords.length];
+    s.pluck.forEach(([beat, i, length]) => this.note('harp', this.hz(chord[i] - (i ? 0 : 12)), t + beat * e, length * e, 0.8));
 
-    // A slow war drum: BOOM . . da, then a softer beat halfway, with a light tap into the next line.
-    [[0, 1], [3, 0.35], [4, 0.6]].forEach(([beat, strength]) => this.warDrum(t + beat * e, strength));
-    if (place % 4 === 3) [6, 7].forEach(beat => this.rattle(t + beat * e, 0.7));
-
-    if (place === 0) this.bell(t);
-
-    const line = place === 0 ? CHANT.first : place === 4 ? CHANT.second : null;
-    if (line) {
-      let at = t;
-      line.forEach(([note, length]) => {
-        const long = length * e * 2;
-        this.chant(this.hz(note), at, long);
-        if (pipes) this.pipe(this.hz(note) * 2, at, long);
-        at += long;
-      });
-    }
-
-    if (place === 2 || place === 3) {
-      let at = t;
-      CALL[place - 2].forEach(([note, length]) => {
-        this.horn(this.hz(note), at, length * e);
-        at += length * e;
-      });
-    }
-  },
-
-  // A rise and fall in loudness, heading into `to`.
-  swell(at, length, level, to, attack) {
-    const out = this.ctx.createGain();
-    out.gain.setValueAtTime(0.0001, at);
-    out.gain.exponentialRampToValueAtTime(level, at + attack);
-    out.gain.setValueAtTime(level * 0.8, at + Math.max(attack, length - 0.08));
-    out.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.06);
-    to.forEach(node => out.connect(node));
-    return out;
-  },
-
-  voice(type, freq, cents, at, length, to) {
-    const osc = this.ctx.createOscillator();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, at);
-    osc.detune.value = cents;
-    osc.connect(to);
-    osc.start(at);
-    osc.stop(at + length + 0.1);
-    return osc;
-  },
-
-  // Monks: the note, a fourth below it, and an octave below, a few voices each.
-  chant(freq, at, length) {
-    const out = this.swell(at, length, BATTLE.levels.choir, [this.choir], 0.08);
-    [[1, -9], [1, 8], [0.75, -6], [0.75, 7], [0.5, 0]].forEach(([ratio, cents]) => {
-      const osc = this.voice('sawtooth', freq * ratio, cents, at, length, out);
-      const vib = this.ctx.createOscillator(), amount = this.ctx.createGain();
-      vib.frequency.value = 4.5 + Math.random();
-      amount.gain.value = freq * ratio * 0.007;
-      vib.connect(amount).connect(osc.frequency);
-      vib.start(at);
-      vib.stop(at + length + 0.1);
+    const voice = s.voices[Math.floor(n / s.tune.length) % s.voices.length];   // a new player each time round
+    let at = t;
+    s.tune[n % s.tune.length].forEach(([note, length]) => {
+      if (note !== null) this.note(voice, this.hz(note) * s.octave[voice], at, length * e);   // null: a rest
+      at += length * e;
     });
   },
-
-  // War pipes: thin, nasal and piercing.
-  pipe(freq, at, length) {
-    const nasal = this.ctx.createBiquadFilter();
-    nasal.type = 'bandpass';
-    nasal.frequency.value = 1400;
-    nasal.Q.value = 1.4;
-    const out = this.swell(at, length * 0.92, BATTLE.levels.pipes, [this.master, this.hall], 0.02);
-    nasal.connect(out);
-    this.voice('square', freq, 0, at, length, nasal);
-    this.voice('sawtooth', freq, 6, at, length, nasal);
-  },
-
-  // War horn: brass that scoops up into the note and brightens as it's blown harder.
-  horn(freq, at, length) {
-    const brass = this.ctx.createBiquadFilter();
-    brass.type = 'lowpass';
-    brass.frequency.setValueAtTime(300, at);
-    brass.frequency.exponentialRampToValueAtTime(1500, at + Math.min(0.18, length));
-    brass.connect(this.swell(at, length * 0.95, BATTLE.levels.horn, [this.master, this.hall], 0.05));
-    [-5, 5].forEach(cents => {
-      const osc = this.voice('sawtooth', freq * 0.94, cents, at, length, brass);
-      osc.frequency.exponentialRampToValueAtTime(freq, at + 0.09);
-    });
-  },
-
-  // A tolling bell: clashing partials that ring and die at their own pace.
-  bell(at) {
-    [[0.5, 0.6, 3.5], [1, 1, 3], [1.19, 0.6, 2.4], [1.5, 0.35, 1.8], [2, 0.45, 1.5], [2.74, 0.25, 0.9]].forEach(([ratio, strength, ring]) => {
-      const out = this.ctx.createGain();
-      out.gain.setValueAtTime(0.0001, at);
-      out.gain.exponentialRampToValueAtTime(BATTLE.levels.bell * strength, at + 0.006);
-      out.gain.exponentialRampToValueAtTime(0.0001, at + ring);
-      out.connect(this.master);
-      out.connect(this.hall);
-      this.voice('sine', BATTLE.root * 2 * ratio, 0, at, ring, out);
-    });
-  },
-
-  // A burst of filtered noise: the slap of a drum skin or the rattle of a tabor.
-  burst(at, length, level, type, freq) {
-    const source = this.ctx.createBufferSource(), tone = this.ctx.createBiquadFilter(), out = this.ctx.createGain();
-    source.buffer = this.noise;
-    tone.type = type;
-    tone.frequency.value = freq;
-    out.gain.setValueAtTime(level, at);
-    out.gain.exponentialRampToValueAtTime(0.0001, at + length);
-    source.connect(tone).connect(out);
-    out.connect(this.master);
-    out.connect(this.hall);
-    source.start(at);
-    source.stop(at + length + 0.02);
-  },
-
-  warDrum(at, strength) {
-    const out = this.ctx.createGain();
-    out.gain.setValueAtTime(0.0001, at);
-    out.gain.exponentialRampToValueAtTime(BATTLE.levels.drum * strength, at + 0.006);
-    out.gain.exponentialRampToValueAtTime(0.0001, at + 0.45);
-    out.connect(this.master);
-    out.connect(this.hall);
-    this.voice('sine', 105, 0, at, 0.45, out).frequency.exponentialRampToValueAtTime(48, at + 0.18);
-    this.burst(at, 0.12, BATTLE.levels.drum * strength * 0.8, 'lowpass', 380);
-  },
-
-  rattle(at, strength) { this.burst(at, 0.07, BATTLE.levels.rattle * strength, 'bandpass', 2200); },
 
   // Harp: the bass note on beat one, the fifth on beat two, an octave flourish sometimes.
   harp(t, chord) {

@@ -31,7 +31,7 @@
         </svg>
       </button>
     </div>
-    <p class="subtitle">&hellip;Once was a lich so consumed by his own narcissism and megalomania that
+    <p class="subtitle">Once was a lich so consumed by his own narcissism and megalomania that
       his body shriveled and bloated so hideously that he was trapped in his own sad domain. There he festers still,
       ringed by sycophantic monsters who applaud his every wheeze in a deadly maze known as Drumpf&nbsp;Tower. Yet his corruption spills out upon the landscape.
       Only an able-bodied adventurer can destroy this monstrosity and restore our lands&hellip;</p>
@@ -41,7 +41,7 @@
         <button id="btn-load">Continue saved game</button>
       </div>
     </div>
-    <!-- Creator credit, pinned to the browser window. The year is set by main.js. -->
+    <!-- Creator credit, centred at the foot of the title page. The year is set by main.js. -->
     <footer class="credit">
       <a class="credit-link" href="https://randalseanharrison.com" target="_blank" rel="noopener" title="randalseanharrison.com (opens in a new tab)">
         <img src="img/portrait.jpg" width="45" height="45" alt="Portrait of the creator: visit randalseanharrison.com">
@@ -84,6 +84,15 @@
       <div class="map-wrap">
         <canvas id="map-canvas"></canvas>
         <!-- Same speaker as the title picture, here for the music. -->
+        <!-- Which tune plays on the map: the dance, or the lurking lute. -->
+        <div class="tune-pick" role="group" aria-label="Map music">
+          <button data-tune="dungeon" aria-label="Music: dance tune" title="Music: dance tune">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M11 3h2c.4 3 6 4 6 9 0 1.5-.5 2.7-1.2 3.7.3-2.9-2-4.9-4.8-5.6V18a4 3.2 0 1 1-2-2.8z"/></svg>
+          </button>
+          <button data-tune="lute" aria-label="Music: lurking lute" title="Music: lurking lute">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5l12-2v13.500a3 2.5 0 1 1-2-2.350V8l-8 1.350V18.500a3 2.500 0 1 1-2-2.350z"/></svg>
+          </button>
+        </div>
         <button id="btn-music-corner" class="corner-sound" aria-label="Mute music (M)" title="Mute music (M)">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
             <path fill="currentColor" d="M3 9h4l6-5v16l-6-5H3z"/>
@@ -226,6 +235,7 @@
   <script src="js/music.js"></script>
   <script src="js/treasure.js"></script>
   <script src="js/floortraps.js"></script>
+  <script src="js/cobwebs.js"></script>
   <script src="js/shrines.js"></script>
   <script src="js/prisoners.js"></script>
   <script src="js/statues.js"></script>

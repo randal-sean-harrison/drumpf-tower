@@ -66,8 +66,13 @@ const KINDS = [
     } }
 ];
 
-// Names for the one who turns on you.
-const TURNCOATS = ['Sir Reginald Backstab', 'Big Dave', 'Captain Honour', 'Gareth the Grateful', 'Lady Betrayal'];
+// Who turns on you: one is picked at random. Latin name and description, as in monsters.js.
+const TURNCOATS = [
+  { latin: "Michaelus cohenius",
+    description: "A sellsword once loyal enough to swear to anything. Now it swears against its old master just as loudly." },
+  { latin: "Mikeus pencius",
+    description: "The most loyal blade in the company, until the one order it would not follow. Now they call it traitor." }
+];
 
 const Prisoners = {
   fight: null,
@@ -84,8 +89,7 @@ const Prisoners = {
   turncoat() {
     const depth = state.depth;
     return Combat.make({
-      name: 'Turncoat Soldier', personalName: pick(TURNCOATS),
-      description: 'Freed, fed up with being grateful, and fully armed.',
+      name: 'Turncoat Soldier', ...pick(TURNCOATS),
       sprite: 'knight', floor: depth, level: depth,
       hp: 8 + 6 * depth, attack: 4 + Math.round(depth * 0.6),
       intro: 'shakes off the last of his chains and comes for you.'
@@ -158,7 +162,7 @@ const Prisoners = {
         pick: () => this.grant(() => this.liftCurses()) }
     ];
     if (options.every(o => o.disabled)) {         // nothing wrong with you: a ward, for the road
-      const ward = Shrines.bless('ward', 'You are in rude health, so she blesses you with a Ward instead: monsters find you harder to hit until the next floor.');
+      const ward = Shrines.bless('ward', 'You are in rude health, so she blesses you with a Ward instead: monsters on this floor find you harder to hit.');
       UI.log(ward, 'good');
       return this.popup(`${greeting} ${ward}`, true);
     }

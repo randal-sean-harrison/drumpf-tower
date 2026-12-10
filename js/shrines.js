@@ -38,8 +38,8 @@ const Shrines = {
 
   /* ---- what can happen ---- */
   blessings: [
-    () => Shrines.bless('might', 'A warm light settles on your shoulders. Blessed with Might: +2 to hit until the next floor.'),
-    () => Shrines.bless('ward', 'A faint golden shell shimmers around you. Blessed with a Ward: monsters find you harder to hit until the next floor.'),
+    () => Shrines.bless('might', 'A warm light settles on your shoulders. Blessed with Might: +2 to hit on this floor.'),
+    () => Shrines.bless('ward', 'A faint golden shell shimmers around you. Blessed with a Ward: monsters on this floor find you harder to hit.'),
     Object.assign(() => Shrines.bless('sight', 'Your eyes sting, then clear. Blessed with Sight: you can see every trap on this floor.'),
       { pointless: () => state.player.classId === 'thief' }),     // thieves see them anyway
     Object.assign(() => {
@@ -53,8 +53,8 @@ const Shrines = {
   ],
 
   curses: [
-    () => Shrines.bless('fumble', 'The candles gutter and hiss. Cursed with Fumbling: -2 to hit until the next floor.'),
-    () => Shrines.bless('exposed', 'A cold draught finds every gap in your armour. Cursed with Exposure: monsters hit you more easily until the next floor.'),
+    () => Shrines.bless('fumble', 'The candles gutter and hiss. Cursed with Fumbling: -2 to hit on this floor.'),
+    () => Shrines.bless('exposed', 'A cold draught finds every gap in your armour. Cursed with Exposure: monsters on this floor hit you more easily.'),
     () => {
       const dmg = trapDamage(6);
       Player.hurt(dmg);
