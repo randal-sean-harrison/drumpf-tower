@@ -311,7 +311,9 @@ const GameMap = {
 
   // Camera target: player centred, clamped to the map edges.
   cameraTarget() {
-    const clamp = (v, max) => Math.max(0, Math.min(v, Math.max(0, max)));
+    // On touch screens the view runs two tiles past the walls, so the hero never walks under an arrow.
+    const pad = window.matchMedia('(pointer: coarse)').matches ? 2 : 0;
+    const clamp = (v, max) => Math.max(-pad, Math.min(v, Math.max(0, max) + pad));
     return {
       x: clamp(state.player.x - (CONFIG.VIEW_COLS - 1) / 2, this.cols() - CONFIG.VIEW_COLS),
       y: clamp(state.player.y - (CONFIG.VIEW_ROWS - 1) / 2, this.rows() - CONFIG.VIEW_ROWS)

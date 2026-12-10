@@ -266,8 +266,46 @@ const Game = {
   }
 };
 
+// The on-screen arrows (touch screens): a tap is one step, holding keeps walking.
+const TouchMove = {
+  timer: null,
+
+  init() {
+    $('.move-arrow')
+      .on('pointerdown', function (e) { e.preventDefault(); TouchMove.start(this); })
+      .on('click', function (e) { if (!e.originalEvent.detail) TouchMove.step(this); })   // keyboard or screen reader
+      .on('contextmenu', e => e.preventDefault());                                       // no long-press menu
+    $(window).on('pointerup pointercancel blur', () => this.stop());
+  },
+
+  // False once something else needs the player: a fight, a popup, another screen.
+  free() { return state.screen === 'explore' && !state.modal; },
+
+  step(button) {
+    if (this.free()) Game.step(...KEY_MOVES['arrow' + button.dataset.dir]);
+  },
+
+  start(button) {
+    this.stop();
+    $(button).addClass('held');
+    this.step(button);
+    const walk = () => {
+      if (!this.free()) return this.stop();
+      this.step(button);
+      this.timer = setTimeout(walk, 150);
+    };
+    this.timer = setTimeout(walk, 300);   // a short pause, so a tap stays one step
+  },
+
+  stop() {
+    clearTimeout(this.timer);
+    $('.move-arrow').removeClass('held');
+  }
+};
+
 $(function () {
   GameMap.init($('#map-canvas')[0]);
+  TouchMove.init();
 
   $('#death-mark svg').clone().appendTo('#dead-mark');     // one drawing, two places
   drawPortrait($('#trump-face')[0], 'lich');             // the face on the Trump card

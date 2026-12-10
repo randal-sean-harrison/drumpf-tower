@@ -79,10 +79,15 @@
       <aside class="sidebar">
         <h3>Chronicle</h3>
         <div id="message-log"></div>
-        <p class="note">Move: Arrows / WASD</p>
+        <p class="note"><span class="key-hint">Move: Arrows / WASD</span><span class="touch-hint">Tap or hold the arrows to move</span></p>
       </aside>
       <div class="map-wrap">
         <canvas id="map-canvas"></canvas>
+        <!-- Touch screens only: tap or hold to walk (main.js). -->
+        <button type="button" class="move-arrow" data-dir="up" aria-label="Move up"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
+        <button type="button" class="move-arrow" data-dir="down" aria-label="Move down"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
+        <button type="button" class="move-arrow" data-dir="left" aria-label="Move left"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
+        <button type="button" class="move-arrow" data-dir="right" aria-label="Move right"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
         <!-- Same speaker as the title picture, here for the music. -->
         <!-- Which tune plays on the map: the dance, or the lurking lute. -->
         <div class="tune-pick" role="group" aria-label="Map music">

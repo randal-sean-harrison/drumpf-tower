@@ -10,7 +10,7 @@
 // What you see when you step onto a chest: one is picked at random. Add your own.
 const CHEST_SIGHTS = [
   'A battered coffer sits here, looking innocent. Far too innocent.',
-  'A gilded chest squats in the corner, monogrammed with a gaudy, tasteless ‘D’.',
+  'A gilded chest squats in the corner, monogrammed with a gaudy ‘D’.',
   'The chest is wrapped in a sash that reads "Chest of the Year."',
   'A dusty strongbox hums a tuneless little song to itself.',
   'A coffer sits here, its lock grinning at you in a way locks should not.',

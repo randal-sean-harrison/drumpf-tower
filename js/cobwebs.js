@@ -35,7 +35,7 @@ const Cobwebs = {
       p.mp = p.maxMp;
       p.poison = 0;
       p.confused = 0;
-      return 'A little blue vial hangs in the silk. You drink it: fully restored, every ache and lie gone.';
+      return 'A little blue vial hangs in the silk. You drink it: fully restored, every ache and pain gone.';
     }, { pointless: () => Shrines.unhurt() && state.player.mp === state.player.maxMp && !state.player.confused }),
     () => {
       const xp = 15 + 5 * state.depth;
