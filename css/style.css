@@ -218,6 +218,13 @@ tr.key td { color: var(--accent); }
 #message-log p.bad, p.bad { color: var(--red) !important; }
 
 .lvl { margin-left: 2em; font-size: var(--font-sm); }
+
+/* Pirata One comes in one weight only. To make the reading text look lighter, shave a hair off
+   each letter with an outline in the background colour. Headings and buttons are left alone. */
+#message-log, #combat-log, #hud-stats, #roll-why, #roll-table, #roll-hp, #roll-ability, #roll-role {
+  -webkit-text-stroke: .4px var(--bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+#roll-ability strong { -webkit-text-stroke: 0; }
 .vitals { margin: 10px 0; }   /* breathing room around HP and Mana */
 .bar { height: 10px; background: #000; border: 2px solid var(--line); }
 .bar span { display: block; height: 100%; transition: width .3s; }
