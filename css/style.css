@@ -130,7 +130,7 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
    the padding keeps it well clear of the buttons when the window is short. */
 #screen-intro { min-height: calc(100vh - 32px); }   /* 32px: the page's own padding */
 #screen-intro .title { margin-top: auto; margin-bottom: 18px; }   /* breathing room above the picture */
-.credit { margin-top: auto; padding: 32px 0 8px; display: flex; align-items: center; gap: 16px; font: 20px/1.3 var(--gothic); letter-spacing: 1.5px; color: #b9bcc8; opacity: 0.5; }
+.credit { margin-top: auto; padding: 32px 0 8px; margin-bottom: 4rem; display: flex; align-items: center; gap: 16px; font: 20px/1.3 var(--gothic); letter-spacing: 1.5px; color: #b9bcc8; opacity: 0.5; }
 .credit img { display: block; width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
 /* It's a link: orange ring and arrow badge, and it swells under the mouse. */
 .credit-link { position: relative; display: block; border-radius: 50%; cursor: pointer; transition: transform .2s ease; }
