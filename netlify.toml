@@ -1,0 +1,16 @@
+# DRUMPF TOWER — Netlify settings
+# Plain static site: no build step; index.html, css/, js/ and img/ are at the repo root.
+[build]
+  publish = "."
+  command = ""
+
+# Ask for a password on every page and file (see netlify/edge-functions/basic-auth.ts).
+[[edge_functions]]
+  path = "/*"
+  function = "basic-auth"
+
+# Same idea as .htaccess (which Netlify ignores): the browser checks for a newer copy on reload.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"
