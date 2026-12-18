@@ -470,3 +470,6 @@ tr.key td { color: var(--accent); }
   .lvl { display: block; margin-left: 0; white-space: nowrap; }   /* too narrow to sit beside the class */
   .panel { padding: 8px; }
 }
+
+/* Hide the "Powered by Netlify" badge Netlify adds to the page */
+.nl-wrap { display: none !important; }
