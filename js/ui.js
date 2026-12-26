@@ -98,7 +98,8 @@ const UI = {
     $('#hud-stats').html(this.rows([['Floor', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : []), ...(state.player.confused ? [['Confused', `${state.player.confused} steps`]] : []), ...(state.player.snuffed ? [['Torch', 'Sputtering']] : []), ...(Shrines.current() ? [[Shrines.current().good ? 'Blessed' : 'Cursed', Shrines.current().name]] : [])]) + this.heroRows());   // floor of the tower
     $('#hud-name').html(this.heroTitle());
     const heal = Magic.find('heal');
-    $('#btn-heal').text(`${heal.name} · ${heal.cost} Mana [H]`).toggleClass('unaffordable', state.player.mp < heal.cost);
+    $('#btn-heal').text(`${heal.name} · ${Magic.cost(heal)} Mana [H]`).toggleClass('unaffordable', state.player.mp < Magic.cost(heal));
+    Player.sayRescued(this.log);
   },
 
   /* ---- yes / no prompt ---- */
@@ -281,7 +282,7 @@ const UI = {
     const m = state.combat.monster, { over, menu } = state.combat;
     const winding = !!state.combat.windup && !over;
     $('#panel-monster').toggleClass('winding', winding);
-    $('#btn-brace').toggleClass('urge', winding && !state.combat.windup.status);
+    $('#btn-brace').toggleClass('urge', winding && !state.combat.windup.status && !Shrines.has('noBrace'));
     $('#panel-monster .card').html(`<h3>${this.escape(m.personalName || m.name)}</h3>` +
       (m.latin ? `<p class="monster-type monster-latin">${this.escape(m.latin)}</p>` : `<p class="monster-type">${m.name}</p>`) +
       `<p class="monster-about">${this.escape(m.description)}</p>` +
@@ -294,7 +295,7 @@ const UI = {
         ...(m.dazed ? [['Status', 'Befuddled']] : winding ? [['Status', state.combat.windup.status || 'Winding up!']] : state.combat.opening ? [['Status', 'Wide open']] : [])
       ]) +
       '</div>');
-    const bonus = modifier(state.player.stats.str) + state.player.level - 1;
+    const bonus = modifier(state.player.stats.str) + state.player.level - 1 + (Shrines.has('weapon') || 0);
     $('#panel-hero .card').html(`<h3>${this.heroTitle()}</h3>` +
       this.heroRows([['Attack', `1d8${bonus < 0 ? '' : '+'}${bonus}`]]));
     const ability = Abilities.current();
@@ -304,7 +305,10 @@ const UI = {
       .toggleClass('unaffordable', wait > 0);
     $('#btn-fight, #btn-ability, #btn-brace, #btn-flee, #btn-cast').toggleClass('hidden', over || menu);
     $('#spell-bar').toggleClass('hidden', over || !menu);
-    SPELLS.forEach(s => $(`[data-spell="${s.id}"]`).toggleClass('unaffordable', state.player.mp < s.cost));
+    SPELLS.forEach((s, i) => $(`[data-spell="${s.id}"]`).text(`${s.name} · ${Magic.cost(s)} Mana [${i + 1}]`)
+      .toggleClass('unaffordable', state.player.mp < Magic.cost(s)));
+    $('#btn-brace').toggleClass('unaffordable', !!Shrines.has('noBrace'));
+    $('#btn-flee').toggleClass('unaffordable', !!Shrines.has('noFlee'));
     $('#btn-continue').toggleClass('hidden', !over);
     $('#btn-fight, #btn-ability, #btn-brace, #btn-flee, #btn-cast').prop('disabled', busy);
   },

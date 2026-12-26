@@ -70,7 +70,7 @@ const PURSE_SMELLS = {
 
 const Treasure = {
   // Gold found in a coffer, for a purse or a thief's loot (sizes: see state.js).
-  purse() { return CONFIG.PURSE_START + die(20) * 2 + CONFIG.PURSE_STEP * (state.depth - 1); },
+  purse() { return Shrines.gold(CONFIG.PURSE_START + die(20) * 2 + CONFIG.PURSE_STEP * (state.depth - 1)); },
 
   // "It smells of ...", from PURSE_SMELLS.
   smell() {
@@ -185,7 +185,7 @@ const Treasure = {
     if (Math.random() < CONFIG.BOON_CHANCE) return this.reward();
 
     const thief = p.classId === 'thief';
-    const target = thief ? CONFIG.THIEF_EVADE_ROLL : CONFIG.EVADE_ROLL;
+    const target = thief || Shrines.has('lucky') ? CONFIG.THIEF_EVADE_ROLL : CONFIG.EVADE_ROLL;
     // A thief who dodges also loots the coffer: decided now, so the wheel's result can say so.
     const gold = thief ? this.purse() : 0;
     const loot = { gold, text: `You slip past the trap and pocket ${gold} gold. ${this.smell()}` };
@@ -292,7 +292,7 @@ const Treasure = {
   },
 
   // Gold for emptying a floor: starts low and climbs gently.
-  clearBonus(depth) { return CONFIG.CLEAR_BONUS_START + CONFIG.CLEAR_BONUS_STEP * (depth - 1); },
+  clearBonus(depth) { return Shrines.gold(CONFIG.CLEAR_BONUS_START + CONFIG.CLEAR_BONUS_STEP * (depth - 1)); },
 
   // Called after each opened chest: was that the last one on this floor?
   checkCleared() {

@@ -100,7 +100,7 @@ const Lairs = {
     for (const lair of this.all()) {
       if (this.role(lair) === 'boss') continue;      // Drumpf never leaves his throne
       if (!lair.awake) {
-        if (!GameMap.isVisible(lair.x, lair.y)) continue;
+        if (Shrines.has('quiet') || !GameMap.isVisible(lair.x, lair.y)) continue;
         if (thief && Math.random() >= CONFIG.THIEF_WAKE_CHANCE) continue;   // sneaking past
         lair.awake = true;
         UI.log(`The ${lair.name} sees you! It wakes and comes after you.`, 'bad');

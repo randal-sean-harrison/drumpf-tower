@@ -49,7 +49,7 @@ const ABILITIES = {
     effect() {
       if (!Combat.rollToHit(4)) return { text: 'They turned around. How rude.' };
       const dmg = Combat.damageMonster(2 * Combat.weaponDamage('dex'), 'steel');
-      const gold = die(6) * state.depth;
+      const gold = Shrines.gold(die(6) * state.depth);
       state.player.gold += gold;
       return { text: `Backstab for ${dmg}! You also pocket ${gold} gold.`, kind: 'good' };
     }
@@ -101,10 +101,11 @@ const Abilities = {
     if (wait > 0) {                                // refused: costs no turn
       return UI.combatLog(`${ability.name} is recharging. Turns to wait: ${wait}.`);
     }
-    state.combat.abilityCooldown = CONFIG.ABILITY_EVERY;  // this turn counts as one
+    state.combat.abilityCooldown = Shrines.has('recharge') || CONFIG.ABILITY_EVERY;  // this turn counts as one
     state.combat.menu = false;
     const result = ability.effect();
     UI.combatLog(result.text, result.kind);
+    Player.sayRescued(UI.combatLog);          // (a surge can backfire)
 
     if (state.combat.monster.hp <= 0) return Combat.win();
     if (state.player.hp <= 0) return Combat.finish();

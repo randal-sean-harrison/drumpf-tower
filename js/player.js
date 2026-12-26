@@ -118,7 +118,20 @@ const Player = {
   },
 
   hurt(amount) {
-    state.player.hp = Math.max(0, state.player.hp - amount);
+    const p = state.player;
+    p.hp = Math.max(0, p.hp - amount);
+    if (p.hp > 0 || !Shrines.has('rescue')) return;
+    delete p.blessing;                          // a Second Chance: used up, and back you get
+    p.hp = Math.ceil(p.maxHp / 2);
+    state.rescued = true;
+  },
+
+  // Say so once whatever nearly killed you has been described.
+  // log: UI.log or UI.combatLog.
+  sayRescued(log) {
+    if (!state.rescued) return;
+    state.rescued = false;
+    log.call(UI, `The goddess rolls her eyes and hauls you back to your feet. "That was the one more." (${state.player.hp} HP)`, 'good');
   },
 
   // Gas trap: each step costs 1 HP, but the poison can't finish you off.

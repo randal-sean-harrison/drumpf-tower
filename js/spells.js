@@ -53,6 +53,8 @@ const SPELLS = [
 const Magic = {
   find(id) { return SPELLS.find(s => s.id === id); },
 
+  cost(spell) { return spell.cost + (Shrines.has('mana') || 0); },   // Rambling makes them dearer
+
   cast(id) {
     const spell = this.find(id);
     const inCombat = state.screen === 'combat' && Combat.active();
@@ -61,10 +63,10 @@ const Magic = {
 
     const say = (text, kind) => inCombat ? UI.combatLog(text, kind) : UI.log(text, kind);
     const refusal = (spell.blocker && spell.blocker()) ||
-      (state.player.mp < spell.cost ? `Not enough mana for ${spell.name}.` : null);
+      (state.player.mp < this.cost(spell) ? `Not enough mana for ${spell.name}.` : null);
     if (refusal) return say(refusal);             // costs neither mana nor a turn
 
-    state.player.mp -= spell.cost;
+    state.player.mp -= this.cost(spell);
     if (inCombat) state.combat.menu = false;
     const result = spell.effect();
     say(result.text, result.kind);

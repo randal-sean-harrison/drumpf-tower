@@ -10,14 +10,37 @@
    To add an outcome, add a function to the right list: it returns its message,
    and may set Shrines.fight to a monster to start a fight. */
 
-// Blessings and curses that last until the next floor. hit: added to your
-// rolls to hit; guard: taken off the monsters' rolls to hit you.
+// Blessings and curses that last until the next floor. What each one does:
+//   hit      added to your rolls to hit
+//   guard    taken off the monsters' rolls to hit you
+//   gold     all gold found is multiplied by this (Shrines.gold)
+//   lucky    you dodge traps as often as a thief does
+//   quiet    a sleeping guard or keeper stays asleep until you attack it (lairs.js)
+//   recharge turns between uses of your special skill
+//   thick    big attacks do this share of their damage, braced or not
+//   rescue   the first blow that would kill you doesn't (Player.hurt)
+//   weapon   added to weapon damage
+//   crowd    wandering monsters turn up this many times as often
+//   noBrace, noFlee   you can't
+//   mana     added to the cost of every spell
 const BLESSINGS = {
   might:  { name: 'Might',    good: true,  hit: CONFIG.BLESS_BONUS },
   ward:   { name: 'Ward',     good: true,  guard: CONFIG.BLESS_BONUS },
   sight:  { name: 'Sight',    good: true },                    // see every floor trap (floortraps.js)
   fumble: { name: 'Fumbling', good: false, hit: -CONFIG.BLESS_BONUS },
-  exposed:{ name: 'Exposure', good: false, guard: -CONFIG.BLESS_BONUS }
+  exposed:{ name: 'Exposure', good: false, guard: -CONFIG.BLESS_BONUS },
+  fortune:{ name: 'Fortune',       good: true, gold: 2 },
+  luck:   { name: 'Luck',          good: true, lucky: true },
+  soft:   { name: 'Soft Shoes',    good: true, quiet: true },
+  zeal:   { name: 'Zeal',          good: true, recharge: 2 },
+  thick:  { name: 'Thick Skin',    good: true, thick: 0.5 },
+  second: { name: 'Second Chance', good: true, rescue: true },
+  hands:  { name: 'Small Hands',   good: false, weapon: -2 },
+  taxes:  { name: 'Taxes',         good: false, gold: 0.5 },
+  loud:   { name: 'Loudness',      good: false, crowd: 2 },
+  vanity: { name: 'Vanity',        good: false, noBrace: true },
+  ramble: { name: 'Rambling',      good: false, mana: 1 },
+  pride:  { name: 'Pride',         good: false, noFlee: true }
 };
 
 const SHRINE_SIGHTS = [
@@ -53,6 +76,14 @@ const Shrines = {
     () => Shrines.bless('ward', 'A faint golden shell shimmers around you. Blessed with a Ward: monsters on this floor find you harder to hit.'),
     Object.assign(() => Shrines.bless('sight', 'Your eyes sting, then clear. Blessed with Sight: you can see every trap on this floor.'),
       { pointless: () => state.player.classId === 'thief' }),     // thieves see them anyway
+    () => Shrines.bless('fortune', 'Your purse feels heavier already. It isn’t. But it will be. Blessed with Fortune: double gold on this floor.'),
+    Object.assign(() => Shrines.bless('luck', 'A coin lands on its edge and glints at you. Blessed with Luck: you dodge traps like a thief on this floor.'),
+      { pointless: () => state.player.classId === 'thief' }),
+    Object.assign(() => Shrines.bless('soft', 'Your boots forget how to squeak. Blessed with Soft Shoes: whoever is asleep on this floor stays asleep until you attack.'),
+      { pointless: () => !Lairs.all().some(l => !l.awake) }),
+    () => Shrines.bless('zeal', 'You feel very sure of yourself, for no reason at all. Blessed with Zeal: your special skill is ready every 2 turns on this floor.'),
+    () => Shrines.bless('thick', 'Insults bounce off you. So do most clubs. Blessed with Thick Skin: big attacks do half damage on this floor.'),
+    () => Shrines.bless('second', 'The goddess sighs. "Fine. One more." Blessed with a Second Chance: the first blow that would kill you on this floor, won’t.'),
     Object.assign(() => {
       const p = state.player;
       p.hp = p.maxHp;
@@ -66,6 +97,12 @@ const Shrines = {
   curses: [
     () => Shrines.bless('fumble', 'The candles gutter and hiss. Cursed with Fumbling: -2 to hit on this floor.'),
     () => Shrines.bless('exposed', 'A cold draught finds every gap in your armour. Cursed with Exposure: monsters on this floor hit you more easily.'),
+    () => Shrines.bless('hands', 'Your gloves are suddenly far too big. Cursed with Small Hands: your weapon does 2 less damage on this floor.'),
+    () => Shrines.bless('taxes', 'A ghostly clerk falls into step behind you, taking notes. Cursed with Taxes: half of any gold you find on this floor is taken.'),
+    () => Shrines.bless('loud', 'You begin telling the corridor about yourself. You can’t stop. Cursed with Loudness: twice as many monsters come looking for you on this floor.'),
+    () => Shrines.bless('vanity', 'You catch your reflection in the altar, and it is hard to look away. Cursed with Vanity: you can’t Brace on this floor.'),
+    () => Shrines.bless('ramble', 'Your spells now come with a very long introduction. Cursed with Rambling: every spell costs 1 more mana on this floor.'),
+    () => Shrines.bless('pride', 'You have never run from anything, and you tell everybody so. Cursed with Pride: you can’t flee on this floor.'),
     () => {
       const dmg = trapDamage(6);
       Player.hurt(dmg);
@@ -125,6 +162,8 @@ const Shrines = {
   current() { return BLESSINGS[state.player.blessing] || null; },
   hitBonus() { return (this.current() || {}).hit || 0; },
   guardBonus() { return (this.current() || {}).guard || 0; },
+  has(what) { return (this.current() || {})[what]; },
+  gold(amount) { return Math.round(amount * (this.has('gold') || 1)); },   // Fortune and Taxes
   sees() { return state.player.blessing === 'sight'; },
 
   // The next floor: it wears off.

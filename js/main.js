@@ -125,7 +125,7 @@ const Game = {
     if (Lairs.update()) return;                    // a headliner caught up with you
 
     if (state.safeSteps > 0) state.safeSteps--;
-    else if (!state.level.penthouse && Math.random() < (state.depth <= CONFIG.EARLY_FLOORS ? CONFIG.EARLY_ENCOUNTER : CONFIG.ENCOUNTER_CHANCE)) return Combat.start();
+    else if (!state.level.penthouse && Math.random() < (state.depth <= CONFIG.EARLY_FLOORS ? CONFIG.EARLY_ENCOUNTER : CONFIG.ENCOUNTER_CHANCE) * (Shrines.has('crowd') || 1)) return Combat.start();
 
     if (Math.random() < 0.03) {
       UI.log(pick(['Something drips. Hopefully water.', 'You hear grumbling through the walls.',

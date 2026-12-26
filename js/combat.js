@@ -82,7 +82,7 @@ const Combat = {
 
   weaponDamage(stat) {
     const p = state.player;
-    return Math.max(1, die(8) + modifier(p.stats[stat]) + p.level - 1);
+    return Math.max(1, die(8) + modifier(p.stats[stat]) + p.level - 1 + (Shrines.has('weapon') || 0));
   },
 
   // Apply damage (at least 1) to the monster and return the amount.
@@ -123,6 +123,7 @@ const Combat = {
   // Spend your turn on your guard: the next attack does much less.
   brace() {
     if (!this.active()) return;
+    if (Shrines.has('noBrace')) return UI.combatLog('You can’t tear your eyes from your own reflection long enough to brace.');   // costs no turn
     state.combat.menu = false;
     state.combat.braced = true;
     UI.combatLog('You plant your feet and brace yourself.');
@@ -144,6 +145,7 @@ const Combat = {
 
   flee() {
     if (!this.active()) return;
+    if (Shrines.has('noFlee')) return UI.combatLog('You have never run from anything, and everybody has heard you say so.');   // costs no turn
     state.combat.menu = false;
     const m = state.combat.monster;
     if (die(20) + modifier(state.player.stats.dex) >= 8 + m.level) {
@@ -214,6 +216,7 @@ const Combat = {
       m.justSwung = false;
       this.attack(m, braced);
     }
+    Player.sayRescued(UI.combatLog);
     UI.updateCombat();
     if (p.hp <= 0) {
       UI.combatLog('Your torch gutters out...', 'bad');
@@ -241,7 +244,7 @@ const Combat = {
     state.combat.windup = windup;
     UI.combatLog(windup.tell, 'warn');
     p.warned = (p.warned || 0) + 1;
-    if (p.warned <= 3) UI.combatLog('A big attack is coming! Brace for it, or Befuddle it so it forgets.');
+    if (p.warned <= 3) UI.combatLog(`A big attack is coming! ${Shrines.has('noBrace') ? '' : 'Brace for it, or '}Befuddle it so it forgets.`);
   },
 
   // The big attack lands. Braced, it barely hurts and leaves the monster open.
@@ -249,6 +252,7 @@ const Combat = {
     let dmg = 0;
     for (let i = 0; i < CONFIG.WINDUP_DICE; i++) dmg += die(m.attack);
     if (braced) dmg = Math.ceil(dmg * CONFIG.BRACE_BIG);
+    if (Shrines.has('thick')) dmg = Math.ceil(dmg * Shrines.has('thick'));
     m.justSwung = true;                            // never two in a row
     Player.hurt(dmg);
     UI.combatLog(`${windup.blow}. ${braced ? `You were ready: only ${dmg} damage.` : `You take ${dmg} damage!`}`, 'bad');
@@ -275,12 +279,13 @@ const Combat = {
     const p = state.player, m = state.combat.monster;
     this.sayNote();
     const reward = m.lair ? CONFIG.LAIR_REWARD : 1;
-    const gold = die(10) * m.level * reward, xp = m.level * 12 * reward;
+    const gold = Shrines.gold(die(10) * m.level * reward), xp = m.level * 12 * reward;
+    const taxed = Shrines.has('gold') < 1 ? ' after taxes' : '';
     p.gold += gold;
     p.kills++;
     UI.deathMark();
-    UI.combatLog(`${this.it(m)} is vanquished! +${xp} XP, +${gold} gold.`, 'good');
-    UI.log(`You defeated ${this.called(m)}. +${xp} XP, +${gold} gold.`, 'good');
+    UI.combatLog(`${this.it(m)} is vanquished! +${xp} XP, +${gold} gold${taxed}.`, 'good');
+    UI.log(`You defeated ${this.called(m)}. +${xp} XP, +${gold} gold${taxed}.`, 'good');
     const before = p.level;
     Player.gainXp(xp);
     if (p.level > before) UI.combatLog(`LEVEL UP! You are now level ${p.level}.`, 'good');

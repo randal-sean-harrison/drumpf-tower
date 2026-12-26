@@ -99,8 +99,8 @@ const FloorTraps = {
   spring() {
     const p = state.player, trap = this.at(p.x, p.y), name = this.kinds[trap.kind].name;
     if (!this.visible(p.x, p.y)) return this.trigger(trap);     // walked into it blind
-    const thief = p.classId === 'thief';
-    const target = thief ? CONFIG.THIEF_EVADE_ROLL : CONFIG.EVADE_ROLL;
+    const nimble = p.classId === 'thief' || Shrines.has('lucky');
+    const target = nimble ? CONFIG.THIEF_EVADE_ROLL : CONFIG.EVADE_ROLL;
     // The words only ever talk about the trap: the wheel speaks for itself.
     UI.wheelCheck(`You step right onto the ${name}! You throw yourself aside...`, target,
       { win: `...just in time! You land clear of the ${name}, unharmed.`,
