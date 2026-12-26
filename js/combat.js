@@ -1,6 +1,21 @@
 /* DRUMPF TOWER — combat.js
    Turn-based fighting. The monsters themselves are listed in monsters.js.
-   Spells live in spells.js, class abilities in abilities.js. */
+   Spells live in spells.js, class abilities in abilities.js.
+
+   BIG ATTACKS: a monster sometimes spends its turn winding up (its `tell`), and
+   lets fly on its next one (its `blow`). In between, you can Brace (it barely
+   hurts, and leaves the monster open to your next blow), Befuddle it (the attack
+   is forgotten), finish it off, or grit your teeth.
+   WEAKNESSES: every monster has one (`weak`), hinted at under its description:
+     fire      Ember Bolt and Sacred Flame hurt it more
+     steel     weapon blows hurt it more
+     wits      Befuddle nearly always works, and lasts longer
+     patience  bracing against its big attack leaves it wide open
+   Once you've found one, it shows on that monster's card from then on.
+   The numbers are in state.js; Drumpf's own tricks are in penthouse.js. */
+
+// How each weakness is shown once you've found it.
+const WEAKNESSES = { fire: 'Fire', steel: 'Steel', wits: 'Wits', patience: 'Patience' };
 
 const Combat = {
   // A wandering monster: one from the floors just below this one (monsters.js).
@@ -28,15 +43,21 @@ const Combat = {
     const baseLevel = base.level || base.floor;
     const bonus = Math.max(0, state.depth - baseLevel);   // old foes toughen up
     const hp = Math.round((base.hp + bonus * 5) * (lair ? CONFIG.LAIR_HP : 1));
+    const above = Math.max(0, state.depth - CONFIG.TOUGH_FROM);   // the upper floors are tougher
+    const full = Math.round(hp * (1 + above * CONFIG.TOUGH_HP));
+    const strength = state.depth <= CONFIG.EARLY_FLOORS ? CONFIG.EARLY_ATTACK : 1 + above * CONFIG.TOUGH_ATTACK;
     const who = pick([base, ...(base.shared || [])]);   // shared monsters: whose turn it is
     return { ...base, latin: who.latin, description: who.description,
-             level: baseLevel + bonus, hp, maxHp: hp, dazed: 0, lair: !!lair };
+             level: baseLevel + bonus, hp: full, maxHp: full,
+             attack: Math.max(3, Math.round(base.attack * strength)), dazed: 0, lair: !!lair };
   },
 
   // monster: a particular foe (from make), or leave out for a random one.
   // after: something to do once you walk away from the fight alive.
   start(monster, after) {
-    state.combat = { monster: monster || this.spawn(), after, over: false, menu: false, busy: false, abilityCooldown: 0 };
+    state.combat = { monster: monster || this.spawn(), after, over: false, menu: false, busy: false, abilityCooldown: 0,
+                     windup: null, braced: false, opening: false, struck: false, note: '' };
+    if (state.combat.monster.boss) Penthouse.begin(state.combat.monster);
     UI.showScreen('combat');
     Sound.boom();                                  // something attacks!
     $('#combat-title').text(`Attacked by ${this.called(state.combat.monster)}`);
@@ -46,6 +67,9 @@ const Combat = {
 
   // "a Troll", or the boss by his own name. start: capitalised for a sentence start.
   called(m, start) { return m.boss ? m.personalName : start ? AOrAn(m.name) : aOrAn(m.name); },
+
+  // "The Troll", or the boss by his own name: starts a sentence in the fight log.
+  it(m) { return m.boss ? m.personalName : `The ${m.name}`; },
 
   // True when you may act: in a fight, and not waiting on the monster.
   active() { return state.combat && !state.combat.over && !state.combat.busy; },
@@ -62,18 +86,54 @@ const Combat = {
   },
 
   // Apply damage (at least 1) to the monster and return the amount.
-  damageMonster(amount) {
-    const m = state.combat.monster, dmg = Math.max(1, amount);
-    m.hp = Math.max(0, m.hp - dmg);
+  // how: 'steel' or 'fire', which some monsters are weak to.
+  damageMonster(amount, how) {
+    const combat = state.combat, m = combat.monster;
+    let dmg = Math.max(1, amount);
+    if (how && m.weak === how) {
+      dmg = Math.round(dmg * CONFIG.WEAK_BONUS);
+      this.learn(m);
+    }
+    if (combat.opening) {                          // you braced, and it left itself open
+      dmg = Math.round(dmg * (m.weak === 'patience' ? CONFIG.PATIENCE_BONUS : CONFIG.OPENING_BONUS));
+      combat.opening = false;
+    }
+    combat.struck = true;
+    m.hp = Math.max(m.boss ? Penthouse.floorHp(m) : 0, m.hp - dmg);
     UI.flash('#panel-monster', 'good');
     return dmg;
+  },
+
+  /* ---- weaknesses ---- */
+  known(m) { return !!(state.player.known || {})[m.name]; },
+
+  // You've found this monster's weakness: remember it, and say so after the blow.
+  learn(m) {
+    if (this.known(m)) return;
+    state.player.known = state.player.known || {};
+    state.player.known[m.name] = true;
+    state.combat.note = `You found a weakness: ${WEAKNESSES[m.weak]}!`;
+  },
+
+  sayNote() {
+    if (state.combat.note) UI.combatLog(state.combat.note, 'good');
+    state.combat.note = '';
+  },
+
+  // Spend your turn on your guard: the next attack does much less.
+  brace() {
+    if (!this.active()) return;
+    state.combat.menu = false;
+    state.combat.braced = true;
+    UI.combatLog('You plant your feet and brace yourself.');
+    this.endTurn();
   },
 
   fight() {
     if (!this.active()) return;
     state.combat.menu = false;
     if (this.rollToHit()) {
-      const dmg = this.damageMonster(this.weaponDamage('str'));
+      const dmg = this.damageMonster(this.weaponDamage('str'), 'steel');
       UI.combatLog(`${Player.heroClass().hit} for ${dmg}.`, 'good');
     } else {
       UI.combatLog(Player.heroClass().miss);
@@ -122,6 +182,7 @@ const Combat = {
   // Your turn is over: show what you did, pause, then let the monster reply.
   endTurn() {
     const combat = state.combat;
+    this.sayNote();
     combat.busy = true;
     UI.updateCombat();
     setTimeout(() => {
@@ -132,27 +193,26 @@ const Combat = {
   },
 
   monsterTurn() {
-    const p = state.player, m = state.combat.monster;
+    const p = state.player, combat = state.combat, m = combat.monster;
     // Every turn the player spends ends up here, so the ability recharges here.
-    if (state.combat.abilityCooldown > 0) state.combat.abilityCooldown--;
+    if (combat.abilityCooldown > 0) combat.abilityCooldown--;
+    const braced = combat.braced, struck = combat.struck, windup = combat.windup;
+    combat.braced = combat.struck = false;
+
     if (m.dazed > 0) {
       m.dazed--;
-      UI.combatLog(`The ${m.name} is too busy thinking to attack.`);
-      return UI.updateCombat();
-    }
-    if (m.boss && Penthouse.lichTurn(m)) {         // one of Drumpf's tricks instead of a blow
-      UI.updateCombat();
-      if (p.hp <= 0) { UI.combatLog('Your torch gutters out...', 'bad'); this.finish(); }
-      return;
-    }
-    if (die(20) + m.level >= 11 + modifier(p.stats.dex) + Shrines.guardBonus()) {   // a Ward makes you harder to hit
-      const dmg = die(m.attack);
-      Player.hurt(dmg);
-      UI.combatLog(`The ${m.name} hits you for ${dmg}.`, 'bad');
-      UI.flash('#panel-hero', 'bad');
-      if (p.hp > 0 && m.curse && Math.random() < m.curse) this.curse(m);
+      UI.combatLog(`${this.it(m)} is too busy thinking to attack.`);
+    } else if (windup) {                           // the big attack it promised
+      combat.windup = null;
+      if (windup.resolve) windup.resolve(m, braced, struck);
+      else this.unleash(m, windup, braced);
+    } else if (m.boss && Penthouse.turn(m)) {      // Drumpf: a new stage, or one of his tricks
+    } else if (!m.boss && !m.justSwung && Math.random() < CONFIG.WINDUP_CHANCE) {
+      this.windUp({ tell: `${this.it(m)} ${m.tell || 'draws back for a mighty blow...'}`,
+                    blow: `${this.it(m)} ${m.blow || 'lets fly'}` });
     } else {
-      UI.combatLog(`The ${m.name} misses and mutters.`);
+      m.justSwung = false;
+      this.attack(m, braced);
     }
     UI.updateCombat();
     if (p.hp <= 0) {
@@ -161,25 +221,65 @@ const Combat = {
     }
   },
 
+  // An ordinary attack: a roll to hit, then its attack die.
+  attack(m, braced) {
+    const p = state.player;
+    if (die(20) + m.level < 11 + modifier(p.stats.dex) + Shrines.guardBonus()) {   // a Ward makes you harder to hit
+      return UI.combatLog(`${this.it(m)} misses and mutters.`);
+    }
+    const dmg = Math.ceil(die(m.attack) * (braced ? CONFIG.BRACE_SMALL : 1));
+    Player.hurt(dmg);
+    UI.combatLog(`${this.it(m)} hits you for ${dmg}${braced ? ', softened by your guard' : ''}.`, 'bad');
+    UI.flash('#panel-hero', 'bad');
+    if (p.hp > 0 && m.curse && Math.random() < m.curse * CONFIG.CURSE_RATE) this.curse(m);
+  },
+
+  // Announce a big attack; it lands on the monster's next turn. The first few
+  // times, each hero is told what to do about it.
+  windUp(windup) {
+    const p = state.player;
+    state.combat.windup = windup;
+    UI.combatLog(windup.tell, 'warn');
+    p.warned = (p.warned || 0) + 1;
+    if (p.warned <= 3) UI.combatLog('A big attack is coming! Brace for it, or Befuddle it so it forgets.');
+  },
+
+  // The big attack lands. Braced, it barely hurts and leaves the monster open.
+  unleash(m, windup, braced) {
+    let dmg = 0;
+    for (let i = 0; i < CONFIG.WINDUP_DICE; i++) dmg += die(m.attack);
+    if (braced) dmg = Math.ceil(dmg * CONFIG.BRACE_BIG);
+    m.justSwung = true;                            // never two in a row
+    Player.hurt(dmg);
+    UI.combatLog(`${windup.blow}. ${braced ? `You were ready: only ${dmg} damage.` : `You take ${dmg} damage!`}`, 'bad');
+    UI.flash('#panel-hero', 'bad');
+    if (!braced || state.player.hp <= 0) return;
+    state.combat.opening = true;
+    if (m.weak === 'patience') this.learn(m);
+    UI.combatLog(`${this.it(m)} has left ${m.boss ? 'himself' : 'itself'} wide open!`, 'good');
+    this.sayNote();
+  },
+
   // Drain 1 point from a random ability that still has some to lose.
   curse(m) {
     const targets = STATS.filter(([key]) => state.player.stats[key] > 3);
     if (!targets.length) return;
     const [key, name] = pick(targets);
     Player.adjustStat(key, -1);
-    const message = `The ${m.name} curses you! ${name} -1.`;
+    const message = `${this.it(m)} curses you! ${name} -1.`;
     UI.combatLog(message, 'bad');
     UI.log(message, 'bad');
   },
 
   win() {
     const p = state.player, m = state.combat.monster;
+    this.sayNote();
     const reward = m.lair ? CONFIG.LAIR_REWARD : 1;
     const gold = die(10) * m.level * reward, xp = m.level * 12 * reward;
     p.gold += gold;
     p.kills++;
     UI.deathMark();
-    UI.combatLog(`${m.boss ? m.personalName : `The ${m.name}`} is vanquished! +${xp} XP, +${gold} gold.`, 'good');
+    UI.combatLog(`${this.it(m)} is vanquished! +${xp} XP, +${gold} gold.`, 'good');
     UI.log(`You defeated ${this.called(m)}. +${xp} XP, +${gold} gold.`, 'good');
     const before = p.level;
     Player.gainXp(xp);

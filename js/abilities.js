@@ -17,7 +17,7 @@ const ABILITIES = {
     hint: 'A careful swing (+2 to hit) for double damage.',
     effect() {
       if (!Combat.rollToHit(2)) return { text: 'Your Mighty Blow flattens only the air.' };
-      const dmg = Combat.damageMonster(2 * Combat.weaponDamage('str'));
+      const dmg = Combat.damageMonster(2 * Combat.weaponDamage('str'), 'steel');
       return { text: `MIGHTY BLOW! ${dmg} damage.`, kind: 'good' };
     }
   },
@@ -26,7 +26,7 @@ const ABILITIES = {
     name: 'Holy Smite',
     hint: 'Never misses. Weapon damage plus 1d8 and your CHA bonus.',
     effect() {
-      const dmg = Combat.damageMonster(Combat.weaponDamage('str') + die(8) + bonusFor('cha'));
+      const dmg = Combat.damageMonster(Combat.weaponDamage('str') + die(8) + bonusFor('cha'), 'steel');
       return { text: `Your hammer blazes with righteous irritation: ${dmg} damage.`, kind: 'good' };
     }
   },
@@ -38,7 +38,7 @@ const ABILITIES = {
       const shots = [1, 2].map(() => Combat.rollToHit() ? Combat.weaponDamage('dex') : 0);
       const landed = shots.filter(Boolean).length;
       if (!landed) return { text: 'Twin Shot: two arrows, zero targets.' };
-      const dmg = Combat.damageMonster(shots[0] + shots[1]);
+      const dmg = Combat.damageMonster(shots[0] + shots[1], 'steel');
       return { text: `Twin Shot: ${landed} of 2 arrows hit for ${dmg}.`, kind: 'good' };
     }
   },
@@ -48,7 +48,7 @@ const ABILITIES = {
     hint: 'A sneaky strike (+4 to hit), double DEX damage, and you pinch some gold.',
     effect() {
       if (!Combat.rollToHit(4)) return { text: 'They turned around. How rude.' };
-      const dmg = Combat.damageMonster(2 * Combat.weaponDamage('dex'));
+      const dmg = Combat.damageMonster(2 * Combat.weaponDamage('dex'), 'steel');
       const gold = die(6) * state.depth;
       state.player.gold += gold;
       return { text: `Backstab for ${dmg}! You also pocket ${gold} gold.`, kind: 'good' };
@@ -84,7 +84,7 @@ const ABILITIES = {
     name: 'Sacred Flame',
     hint: 'Never misses: 1d8 + WIS bonus damage, and you heal half as much.',
     effect() {
-      const dmg = Combat.damageMonster(die(8) + bonusFor('wis') + state.player.level);
+      const dmg = Combat.damageMonster(die(8) + bonusFor('wis') + state.player.level, 'fire');
       const healed = Player.heal(Math.ceil(dmg / 2));
       return { text: `Sacred Flame sears for ${dmg}. You recover ${healed} HP.`, kind: 'good' };
     }

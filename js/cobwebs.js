@@ -2,7 +2,7 @@
    Searching cobwebs (placed by map.js, drawn there too). The first time you walk
    into one you search it, and there is no telling beforehand what's inside:
      - half the time something good (WEB_LOOT_CHANCE): a fat purse, an elixir,
-       a tome of XP, an ability charm, or a ring that blesses or curses you if
+       a tome of XP, a rare ability charm, or a ring that blesses or curses you if
        you choose to put it on (leave it and it stays for another visit);
      - a quarter of the time, nothing (WEB_EMPTY_CHANCE);
      - otherwise trouble: usually a spider, straight into a fight, and sometimes
@@ -35,18 +35,18 @@ const Cobwebs = {
       p.mp = p.maxMp;
       p.poison = 0;
       p.confused = 0;
-      return 'A little blue vial hangs in the silk. You drink it: fully restored, every ache and pain gone.';
+      return 'A little blue vial hangs in the silk. You drink it: fully restored—every ache and pain vanishes!';
     }, { pointless: () => Shrines.unhurt() && state.player.mp === state.player.maxMp && !state.player.confused }),
     () => {
       const xp = 15 + 5 * state.depth;
       Player.gainXp(xp);
-      return `A half-eaten tome of tactics is stuck in the web. You skim the good parts, but, well, no good parts. +${xp} XP.`;
+      return `You find a tome of adventuring tactics... +${xp} XP.`;
     },
     Object.assign(() => {
       const [key, name] = pick(STATS.filter(([k]) => state.player.stats[k] < 18));
       Player.adjustStat(key, 1);
-      return `An enchanted charm dangles from a single thread. It melts into your palm: ${name} +1!`;
-    }, { pointless: () => STATS.every(([k]) => state.player.stats[k] >= 18) })
+      return `An enchanted charm dangles from a single thread. It melts into your palm as you reach for it: ${name} +1!`;
+    }, { chance: CONFIG.CHARM_CHANCE, pointless: () => STATS.every(([k]) => state.player.stats[k] >= 18) })   // rare
   ],
 
   // Harm without a spider.
@@ -70,7 +70,7 @@ const Cobwebs = {
 
   empty: [
     'You search the cobweb. No spider at home, just dust and a very old fly.',
-    'Just a cobweb. A very fine cobweb, some people say. The spider has stepped out.',
+    'Just a cobweb. A very fine cobweb, some people say. The spider? It’s just sitting there. May be asleep? The horrible thing has checked out, it seems.',
     'You rummage through the threads and come up with sticky fingers and nothing else.',
     'Empty. The spider has clearly moved its assets offshore.'
   ],
@@ -111,8 +111,7 @@ const Cobwebs = {
   },
 
   reward() {
-    const useful = this.loot.filter(o => !(o.pointless && o.pointless()));
-    this.tell(pick(useful)(), 'good');
+    this.tell(pickFind(this.loot)(), 'good');
   },
 
   purse() {

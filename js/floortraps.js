@@ -47,7 +47,7 @@ const FloorTraps = {
         return `A click, a rumble... a boulder thunders down the corridor! It flattens you for ${dmg} damage` +
           (pushed ? ` and bowls you back ${pushed} ${pushed === 1 ? 'square' : 'squares'}.` : ' and pins you to the wall.');
     } },
-    { name: 'grease slick', fire() {              // no damage: you skid on until something stops you
+    { name: 'grease slick', fire() {              // you skid on until something stops you: a wall hurts
         const p = state.player, [dx, dy] = FloorTraps.heading();
         let skid = 0, end;
         for (;;) {
@@ -68,8 +68,10 @@ const FloorTraps = {
             }
             continue;
           }
+          const slam = tile === TILES.WALL && skid ? trapDamage(4) : 0;
+          if (slam) Player.hurt(slam);
           end = tile === TILES.WALL
-            ? (skid ? 'and slam into the wall.' : 'and land hard on your backside. Undignified, but unhurt.')
+            ? (skid ? `and slam into the wall for ${slam} damage.` : 'and land hard on your backside. Undignified, but unhurt.')
             : `and bump into ${{ [TILES.TREASURE]: 'a coffer', [TILES.STAIRS]: 'the stairwell', [TILES.MERCHANT]: 'the monk', [TILES.HOARD]: 'a hoard', [TILES.SHRINE]: 'a shrine', [TILES.FOUNTAIN]: 'a fountain', [TILES.PRISONER]: 'a chained prisoner', [TILES.STATUE]: 'a golden statue' }[tile] || 'something'}.`;
           break;
         }

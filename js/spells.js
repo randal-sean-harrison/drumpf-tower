@@ -1,6 +1,7 @@
 /* DRUMPF TOWER — spells.js
    The spell book and the casting rules.
-   Intelligence powers offence, Wisdom powers healing.
+   Intelligence powers offence, Wisdom powers healing (Charisma stands in for
+   one of them for Sorcerers and Paladins: see classes.js).
 
    To add a spell, push an entry onto SPELLS. Its combat button and number key
    appear automatically.
@@ -14,7 +15,7 @@ const SPELLS = [
     id: 'ember', name: 'Ember Bolt', cost: 3, combatOnly: true,
     effect() {
       const p = state.player;
-      const dmg = Combat.damageMonster(die(6) + die(6) + modifier(p.stats.int) + p.level - 1);
+      const dmg = Combat.damageMonster(die(6) + die(6) + Player.castBonus() + p.level - 1, 'fire');
       return { text: `A spiteful spark leaps from your hand: ${dmg} damage.`, kind: 'good' };
     }
   },
@@ -25,7 +26,7 @@ const SPELLS = [
     },
     effect() {
       const p = state.player;
-      const healed = Player.heal(Math.max(1, die(8) + modifier(p.stats.wis) + p.level + 1));
+      const healed = Player.heal(Math.max(1, die(8) + Player.healBonus() + p.level + 1));
       return { text: `You mutter a kindly word. +${healed} HP.`, kind: 'good' };
     }
   },
@@ -36,11 +37,15 @@ const SPELLS = [
     },
     effect() {
       const p = state.player, m = state.combat.monster;
-      if (die(20) + modifier(p.stats.int) + p.level < 9 + m.level) {
-        return { text: `The ${m.name} sees through your riddle.`, kind: 'bad' };
+      const wits = m.weak === 'wits';
+      if (die(20) + Player.castBonus() + p.level + (wits ? CONFIG.WITS_BONUS : 0) < 9 + m.level) {
+        return { text: `${Combat.it(m)} sees through your riddle.`, kind: 'bad' };
       }
-      m.dazed = 2;       // loses its next two turns, starting now
-      return { text: `You ask the ${m.name} a very hard riddle.`, kind: 'good' };
+      m.dazed = m.boss ? 1 : wits ? 3 : 2;       // loses this many turns, starting now
+      if (wits) Combat.learn(m);
+      const forgot = state.combat.windup ? ' The big attack is quite forgotten.' : '';
+      state.combat.windup = null;
+      return { text: `You ask ${m.boss ? m.personalName : `the ${m.name}`} a very hard riddle.${forgot}`, kind: 'good' };
     }
   }
 ];

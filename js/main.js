@@ -11,6 +11,7 @@ const KEY_MOVES = {
 const Game = {
   toCreation() {
     $('#hero-name').val('');          // a new hero, a new name (re-rolling keeps it)
+    UI.updateNameCount();
     state.rollClass = pick(CLASSES);  // start on a random class; the buttons change it
     UI.showScreen('create');
     this.reroll();
@@ -55,9 +56,16 @@ const Game = {
     Player.washOff();
     Player.relight();
     Shrines.fade();
-    const healed = Player.heal(5);
+    const healed = Player.heal(Math.ceil(state.player.maxHp * CONFIG.REST_SHARE));
     Player.restoreMana(state.player.maxMp);
     UI.updateHud();
+    if (Save.auto()) UI.log('The bats jot down your progress. (Autosaved.)');
+    this.arrive(healed);
+    Save.auto();                         // again, so the save has the arrival messages too
+  },
+
+  // What you're told on reaching a new floor.
+  arrive(healed) {
     if (Penthouse.is()) {
       UI.log(`The Penthouse. Everything is gold, even the things that shouldn't be. Your mana returns.${healed ? ` (+${healed} HP.)` : ''} At the end of the red carpet, Drumpf the Lich waits on his throne.`, 'bad');
       return;
@@ -117,7 +125,7 @@ const Game = {
     if (Lairs.update()) return;                    // a headliner caught up with you
 
     if (state.safeSteps > 0) state.safeSteps--;
-    else if (!state.level.penthouse && Math.random() < CONFIG.ENCOUNTER_CHANCE) return Combat.start();
+    else if (!state.level.penthouse && Math.random() < (state.depth <= CONFIG.EARLY_FLOORS ? CONFIG.EARLY_ENCOUNTER : CONFIG.ENCOUNTER_CHANCE)) return Combat.start();
 
     if (Math.random() < 0.03) {
       UI.log(pick(['Something drips. Hopefully water.', 'You hear grumbling through the walls.',
@@ -153,13 +161,13 @@ const Game = {
     Sound.boom();                        // your own skull pops up
   },
 
-  // Death screen, once per hero: get up again, but every ability becomes 5.
-  // The drop can't be bought back from the monk; later bonuses count from 5.
+  // Death screen, once per hero: get up again, but every ability becomes TRUMP_SCORE.
+  // The drop can't be bought back from the monk; later bonuses count from there.
   trumpCard() {
     const p = state.player;
     if (state.screen !== 'dead' || !p || p.trumped) return;
     p.trumped = true;
-    STATS.forEach(([key]) => { p.stats[key] = 5; });
+    STATS.forEach(([key]) => { p.stats[key] = CONFIG.TRUMP_SCORE; });
     p.changes = {};
     p.poison = 0;
     p.confused = 0;
@@ -173,7 +181,7 @@ const Game = {
     state.safeSteps = CONFIG.SAFE_STEPS;
     UI.showScreen('explore');
     UI.updateHud();
-    UI.log('You play the Trump card — the rules simply do not apply to folks this moronic... You stagger to your feet, somehow alive. Every ability is now 5.', 'good');
+    UI.log('You play the Trump card — the rules simply do not apply to folks this moronic... You stagger to your feet, somehow alive. Every ability is now ' + CONFIG.TRUMP_SCORE + '.', 'good');
     if (state.pendingLevels > 0) UI.levelUp();
   },
 
@@ -247,6 +255,7 @@ const Game = {
     } else if (state.screen === 'combat') {
       if (key === 'f') Combat.fight();
       if (key === 'q') Abilities.use();
+      if (key === 'b') Combat.brace();
       if (key === 'r') Combat.flee();
       if (key === 'c') Combat.toggleSpells();
       if (key === 'm') Music.toggle();
@@ -344,6 +353,7 @@ $(function () {
   ArrowDock.init();
 
   $('#death-mark svg').clone().appendTo('#dead-mark');     // one drawing, two places
+  $('#trump-score').text(CONFIG.TRUMP_SCORE);
   drawPortrait($('#trump-face')[0], 'lich');             // the face on the Trump card
   $('#btn-begin').on('click', () => Game.toCreation());
   $('#btn-load, #btn-dead-load').on('click', function () { this.blur(); Slots.open('load'); });
@@ -354,6 +364,7 @@ $(function () {
   Sound.init();
   $('#copyright-year').text(new Date().getFullYear());
   $('#btn-reroll').on('click', () => Game.reroll());
+  $('#hero-name').on('input', () => UI.updateNameCount());
   $('#btn-victory-restart').on('click', function () { this.blur(); Game.restart(); });
   $('#btn-trump').on('click', function () { this.blur(); Game.trumpCard(); });
   $('#class-picker').on('click', '[data-class]', function () { Game.pickClass($(this).data('class')); this.blur(); });
@@ -361,6 +372,7 @@ $(function () {
   $('#btn-create-quit').on('click', () => Game.toTitle());
   $('#btn-fight').on('click', () => Combat.fight());
   $('#btn-ability').on('click', () => Abilities.use());
+  $('#btn-brace').on('click', () => Combat.brace());
   $('#btn-flee').on('click', () => Combat.flee());
   $('#btn-cast').on('click', () => Combat.toggleSpells());
   UI.buildSpellBar();

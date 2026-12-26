@@ -8,6 +8,16 @@ const STAT_USES = {
   con: '+1 max HP', dex: 'hitting and dodging', cha: 'Holy Smite and Wild Surge'
 };
 
+// The same, for this hero: Sorcerers cast, and Paladins heal, with Charisma.
+const statUse = (key) => {
+  const cls = Player.heroClass();
+  if (key === 'cha' && cls.casts) return 'spell power, mana and Wild Surge';
+  if (key === 'cha' && cls.heals) return 'healing, mana and Holy Smite';
+  if ((key === 'int' && cls.casts) || (key === 'wis' && cls.heals)) return `little use to a ${cls.name}`;
+  if (key === 'cha') return `little use to a ${cls.name}`;
+  return STAT_USES[key];
+};
+
 const UI = {
   showScreen(name) {
     state.screen = name;
@@ -102,12 +112,12 @@ const UI = {
     $('#modal').removeClass('hidden');
   },
 
-  // A popup with one button per option ({ label, note, disabled, pick }); number keys choose too.
+  // A popup with one button per option ({ label, note, disabled, key, pick }; key: orange); number keys choose too.
   choose(text, options) {
     this.prompt(text, '', '', null, null);
     $('.modal-box').addClass('wide');
     $('#modal-choices').removeClass('hidden').html(options.map((o, i) =>
-      `<button class="btn choice" data-pick="${i}" ${o.disabled ? 'disabled' : ''}><span>${o.label} [${i + 1}]</span><small>${o.note}</small></button>`).join(''));
+      `<button class="btn choice${o.key ? ' key' : ''}" data-pick="${i}" ${o.disabled ? 'disabled' : ''}><span>${o.label} [${i + 1}]</span><small>${o.note}</small></button>`).join(''));
     state.modal.pick = (i) => {
       if (!options[i] || options[i].disabled) return;
       state.modal = null;
@@ -181,7 +191,7 @@ const UI = {
     const p = state.player;
     const level = p.level - state.pendingLevels + 1;
     const options = STATS.filter(([key]) => p.stats[key] < 18);
-    this.prompt(`LEVEL UP! You reach level ${level}. +6 max HP, +2 max Mana, and you are fully restored.` +
+    this.prompt(`LEVEL UP! You reach level ${level}. +${Player.hpPerLevel(Player.heroClass())} max HP, +${Player.mpPerLevel(Player.heroClass())} max Mana, and you are fully restored.` +
       (options.length ? ' Choose a stat to raise:' : ''),
       options.length ? '' : 'Continue [Y]', '',
       options.length ? null : () => this.finishLevelUp(), null);
@@ -192,7 +202,7 @@ const UI = {
     $('#modal-choices').removeClass('hidden').html(STATS.map(([key, name], i) => {
       const score = p.stats[key], maxed = score >= 18;
       const better = key !== 'con' && modifier(score + 1) > modifier(score);
-      const effect = better ? `bonus rises to ${modifier(score + 1) >= 0 ? '+' : ''}${modifier(score + 1)}!` : STAT_USES[key];
+      const effect = better ? `bonus rises to ${modifier(score + 1) >= 0 ? '+' : ''}${modifier(score + 1)}!` : statUse(key);
       return `<button class="btn choice${better ? ' better' : ''}${keyStats.includes(key) ? ' key' : ''}" data-stat="${key}" ${maxed ? 'disabled' : ''}>
         <span>${name} ${score}${maxed ? ' (max)' : ` → ${score + 1}`} [${i + 1}]</span>
         <small>${effect}</small></button>`;
@@ -221,6 +231,12 @@ const UI = {
   },
 
   /* ---- character creation ---- */
+  // The little badge in the name box: how many more letters will fit.
+  updateNameCount() {
+    const box = $('#hero-name')[0], left = box.maxLength - box.value.length;
+    $('#name-count').text(left).toggleClass('full', left <= 0);
+  },
+
   renderRoll() {
     const roll = state.roll, cls = state.rollClass, best = Classes.keyStats(cls);
     $('#class-picker').html(CLASSES.map(c =>
@@ -235,8 +251,10 @@ const UI = {
       return `<tr class="${best.includes(key) ? 'key' : ''}"><td>${label(key, name)}</td><td class="num">${roll[key].total}</td>
         <td>(${mod >= 0 ? '+' : ''}${mod})</td></tr>`;
     }).join(''));
-    $('#roll-hp').html(`Hit Points: ${Player.maxHpFor(roll.con.total, 1)}  (8 + CON)<br>` +
-      `Mana: ${Player.maxMpFor(roll.int.total, roll.wis.total, 1)}  (4 + INT &amp; WIS bonuses)`);
+    const totals = {};
+    STATS.forEach(([key]) => { totals[key] = roll[key].total; });
+    $('#roll-hp').html(`Hit Points: ${Player.maxHpFor(cls, totals, 1)}  (${8 + (cls.hp ? cls.hp[0] : 0)} + CON)<br>` +
+      `Mana: ${Player.maxMpFor(cls, totals, 1)}  (4 + ${Classes.castStat(cls).toUpperCase()} &amp; ${Classes.healStat(cls).toUpperCase()} bonuses)`);
     const ability = ABILITIES[cls.id];
     $('#roll-ability').html(`<strong>Special Skill: ${ability.name} (every ${CONFIG.ABILITY_EVERY} turns)</strong><br>${ability.hint}`);
     drawPortrait($('#create-portrait')[0], cls.sprite);
@@ -261,26 +279,34 @@ const UI = {
 
   updateCombat() {
     const m = state.combat.monster, { over, menu } = state.combat;
+    const winding = !!state.combat.windup && !over;
+    $('#panel-monster').toggleClass('winding', winding);
+    $('#btn-brace').toggleClass('urge', winding && !state.combat.windup.status);
     $('#panel-monster .card').html(`<h3>${this.escape(m.personalName || m.name)}</h3>` +
       (m.latin ? `<p class="monster-type monster-latin">${this.escape(m.latin)}</p>` : `<p class="monster-type">${m.name}</p>`) +
-      `<p class="monster-about">${this.escape(m.description)}</p>` +
+      `<p class="monster-about">${this.escape(m.description)}${m.hint ? ` <span class="monster-hint">${this.escape(m.hint)}</span>` : ''}</p>` +
       '<div class="monster-stats">' +
       this.rows([['Level', m.level], ['HP', `${m.hp}/${m.maxHp}`], ['Attack', `1d${m.attack}`]]) +
       this.bar(m.hp, m.maxHp, 'hp') +
-      (m.dazed ? this.rows([['Status', 'Befuddled']]) : '') +
+      this.rows([
+        ...(m.boss ? [['Stage', `${m.stage} of 3: ${Penthouse.stageName(m)}`]] : []),
+        ...(Combat.known(m) ? [['Weakness', WEAKNESSES[m.weak]]] : []),
+        ...(m.dazed ? [['Status', 'Befuddled']] : winding ? [['Status', state.combat.windup.status || 'Winding up!']] : state.combat.opening ? [['Status', 'Wide open']] : [])
+      ]) +
       '</div>');
+    const bonus = modifier(state.player.stats.str) + state.player.level - 1;
     $('#panel-hero .card').html(`<h3>${this.heroTitle()}</h3>` +
-      this.heroRows([['Attack', `1d8${modifier(state.player.stats.str) >= 0 ? '+' : ''}${modifier(state.player.stats.str) + state.player.level - 1}`]]));
+      this.heroRows([['Attack', `1d8${bonus < 0 ? '' : '+'}${bonus}`]]));
     const ability = Abilities.current();
     const busy = !!state.combat.busy;       // waiting for the monster to reply
     const wait = state.combat.abilityCooldown - (busy && state.combat.abilityCooldown ? 1 : 0);
     $('#btn-ability').text(`${ability.name}${wait ? ` (${wait})` : ''} [Q]`).attr('title', ability.hint)
       .toggleClass('unaffordable', wait > 0);
-    $('#btn-fight, #btn-ability, #btn-flee, #btn-cast').toggleClass('hidden', over || menu);
+    $('#btn-fight, #btn-ability, #btn-brace, #btn-flee, #btn-cast').toggleClass('hidden', over || menu);
     $('#spell-bar').toggleClass('hidden', over || !menu);
     SPELLS.forEach(s => $(`[data-spell="${s.id}"]`).toggleClass('unaffordable', state.player.mp < s.cost));
     $('#btn-continue').toggleClass('hidden', !over);
-    $('#btn-fight, #btn-ability, #btn-flee, #btn-cast').prop('disabled', busy);
+    $('#btn-fight, #btn-ability, #btn-brace, #btn-flee, #btn-cast').prop('disabled', busy);
   },
 
   combatLog(text, kind) {

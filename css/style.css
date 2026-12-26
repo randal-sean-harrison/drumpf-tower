@@ -1,16 +1,6 @@
 /* DRUMPF TOWER — style.css
    Limited 8-bit palette lives in :root. Change colors here. */
 
-/* Pirata One's zero has a bar through it and reads like an 8, so the zero
-   (and only the zero) is borrowed from Germania One, enlarged to match. */
-@font-face {
-  font-family: "Gothic Zero";
-  src: url(https://fonts.gstatic.com/s/germaniaone/v21/Fh4yPjrqIyv2ucM2qzBjeS3uywhPF6iqeg.woff2) format("woff2");
-  unicode-range: U+0030;
-  size-adjust: 114%;
-  font-display: swap;
-}
-
 :root {
   --bg: #1a1a1a;
   --panel: #24222a;
@@ -18,7 +8,7 @@
   --text: #e8e4d8;
   --dim: #948e9e;
   --accent: #dd6d3c;        /* the orange in the castle windows on the title art */
-  --gothic: "Gothic Zero", "Pirata One", serif;   /* used on every screen */
+  --gothic: "Pirata One", serif;   /* used on every screen */
   --red: #d9534f;
   --green: #7bc67e;
   --blue: #5b8fd9;
@@ -216,6 +206,7 @@ tr.key td { color: var(--accent); }
 #message-log p:first-child { color: var(--text); }
 #message-log p.good, p.good { color: var(--green) !important; }
 #message-log p.bad, p.bad { color: var(--red) !important; }
+p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 
 .lvl { margin-left: 2em; font-size: var(--font-sm); }
 
@@ -318,7 +309,11 @@ tr.key td { color: var(--accent); }
 .monster-type { color: var(--text); }
 .monster-latin { opacity: .6; font-style: italic; }   /* the mock scientific name */
 .monster-about { margin-top: 8px; color: var(--dim); line-height: 1.35; }
+.monster-hint { color: var(--text); }              /* a clue to its weakness */
 .monster-stats { margin-top: 18px; }
+/* Winding up a big attack: the monster glows, and Brace lights up. */
+.panel.winding { border-color: var(--accent); box-shadow: 0 0 26px rgba(221, 109, 60, .7); }
+.btn.urge { color: var(--accent); border-color: var(--accent); }
 
 /* A slain monster: the skull and crossbones pops up over its panel, then fades. */
 #panel-monster { position: relative; }
@@ -388,7 +383,10 @@ tr.key td { color: var(--accent); }
 .hero-class { font-size: .72em; font-variant: small-caps; color: var(--text); }
 .hero-name { overflow-wrap: anywhere; }
 #hud-name .hero-sub { display: block; }
-#screen-create #hero-name { width: min(380px, 100%); padding: 6px 12px; font: inherit; letter-spacing: inherit; text-align: center; color: var(--accent); background: #000; border: 3px solid var(--line); }
+#screen-create .name-box { position: relative; width: min(430px, 100%); }
+#name-count { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); min-width: 32px; padding: 2px 6px; border-radius: 999px; background: var(--line); color: var(--text); font-size: 16px; line-height: 1.2; letter-spacing: 0; text-align: center; pointer-events: none; }   /* letters left */
+#name-count.full { background: var(--accent); color: #140a06; }
+#screen-create #hero-name { width: 100%; padding: 6px 50px 6px 12px; font: inherit; letter-spacing: inherit; text-align: center; color: var(--accent); background: #000; border: 3px solid var(--line); }
 #screen-create #hero-name::placeholder { color: var(--dim); opacity: 0.45; }   /* "Name your ... (optional)" faded well back; a typed name stays bright */
 #screen-create #hero-name:focus::placeholder { color: transparent; }   /* clicking in clears the hint at once */
 #screen-create #hero-name:focus { border-color: var(--accent); outline: none; }
@@ -398,7 +396,7 @@ tr.key td { color: var(--accent); }
   #screen-create .rule { margin: 4px 0; }
   #screen-create .buttons { margin-top: 8px; }
   #screen-create #class-picker { margin-top: 0; }
-  #screen-create #hero-name { padding: 3px 12px; }
+  #screen-create #hero-name { padding: 3px 50px 3px 12px; }
   #create-title { margin-top: -4px; }
 }
 
@@ -455,6 +453,7 @@ tr.key td { color: var(--accent); }
 @media (max-width: 600px) {
   :root { --font-sm: 9px; --font: 11px; --font-h: 18px; }
   #screen-create { --font-sm: 16px; --font: 19px; --font-h: 34px; }
+  #screen-create #hero-name::placeholder { letter-spacing: 1px; word-spacing: 0; }   /* fits beside the letter count */
   #screen-explore, #modal, #shop, #slots { --font-sm: 16px; --font: 19px; }
   .shop-ware { flex-direction: column; text-align: center; }
   .shop-ware > div:first-child, #shop .shop-ware .buy { flex: none; }

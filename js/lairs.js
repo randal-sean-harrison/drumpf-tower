@@ -68,7 +68,7 @@ const Lairs = {
       const key = pick(keys);
       Player.adjustStat(key, 1);
       return `A golden idol in your own likeness. Gazing at it, your ${Player.statName(key)} rises to ${state.player.stats[key]}, for good!`;
-    }, { pointless: () => Classes.keyStats(Player.heroClass()).every(key => state.player.stats[key] >= 18) }),
+    }, { chance: CONFIG.IDOL_CHANCE, pointless: () => Classes.keyStats(Player.heroClass()).every(key => state.player.stats[key] >= 18) }),
     () => {
       const p = state.player;
       p.hp = p.maxHp;
@@ -86,7 +86,7 @@ const Lairs = {
       return;
     }
     state.level.tiles[p.y][p.x] = TILES.FLOOR;   // emptied
-    const message = pick(this.hoards.filter(h => !(h.pointless && h.pointless())))();
+    const message = pickFind(this.hoards)();
     UI.log(message, 'good');
     UI.updateHud();
     UI.prompt(message, 'Continue [Enter]', '', () => {}, null);

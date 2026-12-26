@@ -10,14 +10,15 @@ const Player = {
 
   // Six rolls, dealt out for a class: the two highest go to its two key
   // stats (in random order), the other four to the other stats at random.
-  // A set that's too lucky is quietly re-rolled (limits: STAT_TOTAL_MAX, STAT_HIGH
-  // and STAT_HIGH_MAX in state.js), so no hero starts with a pile of 16s and 17s.
+  // Sets are quietly re-rolled until they add up to STAT_TOTAL, with every score between
+  // STAT_ROLL_MIN and STAT_ROLL_MAX (state.js). So re-rolling moves the points about, but
+  // never gives you more of them.
   rollStats(cls) {
     let rolls;
     do {
       rolls = STATS.map(() => this.rollStat());
-    } while (rolls.reduce((sum, r) => sum + r.total, 0) > CONFIG.STAT_TOTAL_MAX ||
-             rolls.filter(r => r.total >= CONFIG.STAT_HIGH).length > CONFIG.STAT_HIGH_MAX);
+    } while (rolls.reduce((sum, r) => sum + r.total, 0) !== CONFIG.STAT_TOTAL ||
+             rolls.some(r => r.total > CONFIG.STAT_ROLL_MAX || r.total < CONFIG.STAT_ROLL_MIN));
     return this.arrange(rolls, cls);
   },
 
@@ -31,11 +32,21 @@ const Player = {
     return roll;
   },
 
-  maxHpFor(con, level) { return 8 + con + (level - 1) * 6; },
+  // Max HP and mana for a class at a level (its extras are in classes.js).
+  hpPerLevel(cls) { return 6 + (cls.hp ? cls.hp[1] : 0); },
+  mpPerLevel(cls) { return 2 + (cls.mana || 0); },
 
-  maxMpFor(int, wis, level) {
-    return Math.max(3, 4 + modifier(int) + modifier(wis) + (level - 1) * 2);
+  maxHpFor(cls, stats, level) {
+    return 8 + (cls.hp ? cls.hp[0] : 0) + stats.con + (level - 1) * this.hpPerLevel(cls);
   },
+
+  maxMpFor(cls, stats, level) {
+    return Math.max(3, 4 + modifier(stats[Classes.castStat(cls)]) + modifier(stats[Classes.healStat(cls)]) + (level - 1) * this.mpPerLevel(cls));
+  },
+
+  // The bonus behind the hero's offensive spells, and behind Heal.
+  castBonus() { return modifier(state.player.stats[Classes.castStat(this.heroClass())]); },
+  healBonus() { return modifier(state.player.stats[Classes.healStat(this.heroClass())]); },
 
   heroClass() { return Classes.find(state.player.classId); },
 
@@ -43,8 +54,9 @@ const Player = {
   create(roll, classId, name) {
     const stats = {};
     STATS.forEach(([key]) => { stats[key] = roll[key].total; });
-    const hp = this.maxHpFor(stats.con, 1);
-    const mp = this.maxMpFor(stats.int, stats.wis, 1);
+    const cls = Classes.find(classId);
+    const hp = this.maxHpFor(cls, stats, 1);
+    const mp = this.maxMpFor(cls, stats, 1);
     const id = Date.now().toString(36) + rand(1e6).toString(36);
     return { id, name: (name || '').replace(/\s+/g, ' ').trim(), classId, x: 0, y: 0, facingLeft: false, stats, level: 1, xp: 0, gold: 0, hp, maxHp: hp, mp, maxMp: mp, kills: 0, changes: {} };
   },
@@ -52,18 +64,20 @@ const Player = {
   // Recompute max HP and mana from stats and level, trimming any overflow.
   recalcMaximums() {
     const p = state.player;
-    p.maxHp = this.maxHpFor(p.stats.con, p.level);
-    p.maxMp = this.maxMpFor(p.stats.int, p.stats.wis, p.level);
+    p.maxHp = this.maxHpFor(this.heroClass(), p.stats, p.level);
+    p.maxMp = this.maxMpFor(this.heroClass(), p.stats, p.level);
     p.hp = Math.min(p.hp, p.maxHp);
     p.mp = Math.min(p.mp, p.maxMp);
   },
 
   // Change a stat (clamped 3..18) and keep the maximums in step.
-  adjustStat(key, delta) {
+  // traded: a point moved between abilities (Treasure.trade). It isn't counted as a
+  // loss, or the monk would sell the traded point back.
+  adjustStat(key, delta, traded) {
     const p = state.player;
     const before = p.stats[key];
     p.stats[key] = Math.max(3, Math.min(18, before + delta));
-    this.trackChange(key, p.stats[key] - before);
+    if (!traded) this.trackChange(key, p.stats[key] - before);
     this.recalcMaximums();
     return p.stats[key] !== before;
   },
@@ -83,7 +97,7 @@ const Player = {
   netChange(key) { return this.changes()[key] || 0; },
 
   // Points still missing, which the monk can restore.
-  lostPoints(key) { return Math.max(0, -this.netChange(key)); },
+  lostPoints(key) { return Math.max(0, Math.min(18 - state.player.stats[key], -this.netChange(key))); },
 
   trackChange(key, change) {
     const changes = this.changes(), total = this.netChange(key) + change;

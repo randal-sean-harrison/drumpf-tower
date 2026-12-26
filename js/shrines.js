@@ -21,7 +21,7 @@ const BLESSINGS = {
 };
 
 const SHRINE_SIGHTS = [
-  'A dusty shrine to the God of Small Print. A tiny plaque reads: Terms and conditions apply.',
+  'A dusty shrine to the goddess Melania. Demi-goddess... let’s be honest. A tiny plaque reads: "Who cares?!"',
   'A cracked altar to Saint Tremendous, patron of crowds that were definitely bigger than the previous saint.',
   'A gilded altar. The candles are lit. Nobody admits to lighting them.',
   'A cracked shrine to the Goddess of Second Chances. She looks like she has given a few too many.'
@@ -89,7 +89,7 @@ const Shrines = {
       () => {
         const steps = poisonSteps();
         state.player.poison = Math.max(state.player.poison || 0, steps);
-        return `It tastes of pennies and regret. Poisoned for ${steps} steps.`;
+        return `It tastes of gold. What hot shame and arrogance maybe tastes like. Poisoned for ${steps} steps.`;
       },
       () => {
         const dmg = trapDamage(4);
@@ -144,7 +144,7 @@ const Shrines = {
 
   visitFountain() {
     const p = state.player;
-    if (this.spent(p.x, p.y)) return UI.log('The fountain is dry. A single coin of lint sits at the bottom.');
+    if (this.spent(p.x, p.y)) return UI.log('The fountain is dry. A piece of lint sits at the bottom.');
     UI.prompt(pick(FOUNTAIN_SIGHTS), 'Drink [Enter]', 'Leave it [Del]',
       () => this.drink(),
       () => UI.log("You decide you're not that thirsty."));

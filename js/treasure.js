@@ -5,14 +5,15 @@
    Opening every chest on a floor earns a bonus (checkCleared).
    Two traps start a fight: the Mimic (in monsters.js) and the alarm bell.
    To add an outcome, push another function that returns a message. Give it a
-   `pointless()` test if there are times it shouldn't be offered. */
+   `pointless()` test if there are times it shouldn't be offered, and a `chance`
+   if it should turn up a set share of the time (pickFind in state.js). */
 
 // What you see when you step onto a chest: one is picked at random. Add your own.
 const CHEST_SIGHTS = [
-  'A battered coffer sits here, looking innocent. Far too innocent.',
-  'A gilded chest squats in the corner, monogrammed with a gaudy ‘D’.',
-  'The chest is wrapped in a sash that reads "Chest of the Year."',
-  'A dusty strongbox hums a tuneless little song to itself.',
+  'A battered coffer sits here. Looks innocent enough...',
+  'A gilded chest squats in the corner, monogrammed with a gaudy gold ‘D’.',
+  'The chest is wrapped in a bright red sash that reads "Chest of the Year."',
+  'A dusty strongbox sways from side to side, pumping its two little latches to a song only it can hear. It has been at this for thirty-nine minutes.',
   'A coffer sits here, its lock grinning at you in a way locks should not.',
   'An iron-banded trunk sits here. Someone has scratched "THIS IS MOST DEFINITELY NOT A TRAP" into the lid.',
   'A squat little chest with tiny handles. Very small handles. You pretend not to notice.',
@@ -83,10 +84,13 @@ const Treasure = {
     Object.assign(
       () => `A warm cordial. You recover ${Player.heal(die(8) + 4)} HP.`,
       { pointless: () => state.player.hp >= state.player.maxHp }),   // no healing the healthy
-    () => {
-      const [key, name] = pick(STATS);
-      return Player.adjustStat(key, 1) ? `A glowing trinket hums. ${name} +1!` : `A glowing trinket hums. Your ${name} cannot improve.`;
-    }
+    Object.assign(() => {                     // rare: +1 to an ability
+      const [key, name] = pick(STATS.filter(([k]) => state.player.stats[k] < 18));
+      Player.adjustStat(key, 1);
+      return `A glowing trinket hums. ${name} +1!`;
+    }, { chance: CONFIG.TRINKET_CHANCE, pointless: () => STATS.every(([k]) => state.player.stats[k] >= 18) }),
+    Object.assign(() => Treasure.trade(),     // common: move a point from one ability to another
+      { chance: CONFIG.TRADE_CHANCE, pointless: () => !STATS.some(([k]) => Treasure.canGive(k)) })
   ],
 
   traps: [
@@ -149,16 +153,16 @@ const Treasure = {
     Object.assign(() => {
       const p = state.player, xp = Math.min(p.xp, die(10) + 5 * state.depth);
       p.xp -= xp;                             // never below this level's start
-      return `A spiteful mirror shows you with a comb-over. An awful, awful comb-over. You lose ${xp} XP.`;
+      return `A spiteful mirror shows you with a comb-over. An awful, almost painful-looking comb-over. You lose ${xp} XP.`;
     }, { pointless: () => state.player.xp === 0 }),
     Object.assign(() => {                     // snuffed torch: you see much less until the next floor
       state.player.snuffed = true;
       return 'A gust from the lid snuffs your torch to a sputter. You can barely see past your nose on this floor.';
     }, { pointless: () => state.player.snuffed }),
     Object.assign(() => {                     // alternative facts: directions reversed for a while (Game.step)
-      const steps = poisonSteps();
+      const steps = CONFIG.CONFUSED_STEPS;
       state.player.confused = steps;
-      return `A scroll of Alternative Facts unfurls, full of very confident lies. Left is right. Up is down. Your feet believe it for ${steps} steps.`;
+      return `A scroll of Alternative Facts unfurls, full of "social" truths. Left is right. Up is down. Your feet believe it for ${steps} steps.`;
     }, { pointless: () => state.player.confused > 0 })
   ],
 
@@ -209,12 +213,56 @@ const Treasure = {
   // No trap: apply a random boon, log it and show it in a popup.
   // The floor is checked once you close it.
   reward() {
-    const useful = this.boons.filter(outcome => !(outcome.pointless && outcome.pointless()));
-    const message = pick(useful)();
+    const message = pickFind(this.boons)();
+    if (!message) return;                     // the trading pendant shows its own popups
     UI.log(message, 'good');
     UI.updateHud();
     UI.prompt(message, 'Continue [Enter]', '', () => this.checkCleared(), null);
     state.modal.enter = true;
+  },
+
+  /* ---- the trading pendant: move 1 point from one ability to another ---- */
+  // A point can come from any ability above 3, if another has room for it.
+  canGive(key) {
+    const { stats } = state.player;
+    return stats[key] > 3 && STATS.some(([k]) => k !== key && stats[k] < 18);
+  },
+
+  // A button for one ability: "Strength 12 → 13", and what that changes.
+  tradeOption([key, name], delta, disabled, pick) {
+    const score = state.player.stats[key], bonus = modifier(score + delta);
+    const note = key === 'con' ? `${delta > 0 ? '+' : '-'}1 max HP`
+      : bonus !== modifier(score) ? `bonus ${delta > 0 ? 'rises' : 'falls'} to ${bonus >= 0 ? '+' : ''}${bonus}` : statUse(key);
+    return { label: disabled ? `${name} ${score}` : `${name} ${score} → ${score + delta}`, note, disabled, pick,
+      key: Classes.keyStats(Player.heroClass()).includes(key) };
+  },
+
+  // First popup: which ability gives up the point (or leave the pendant alone).
+  trade() {
+    UI.choose('A gold-plated pendant, engraved "The Art of the Deal." It will move one point from one ability to another. Which one gives up a point?', [
+      ...STATS.map(stat => this.tradeOption(stat, -1, !this.canGive(stat[0]), () => this.tradeTo(stat))),
+      { label: 'No deal', note: 'Leave the pendant alone', pick: () => {
+        UI.log('You walk away from the deal. The pendant calls you a loser.');
+        this.checkCleared();
+      } }
+    ]);
+  },
+
+  // Second popup: which ability gets it.
+  tradeTo([from, fromName]) {
+    UI.choose(`${fromName} gives up a point. Which ability gets it?`, [
+      ...STATS.map(stat => this.tradeOption(stat, 1, stat[0] === from || state.player.stats[stat[0]] >= 18, () => {
+        const [to, toName] = stat;
+        Player.adjustStat(from, -1, true);
+        Player.adjustStat(to, 1, true);
+        const message = `A tremendous deal! ${fromName} drops to ${state.player.stats[from]}, and ${toName} rises to ${state.player.stats[to]}. The pendant takes full credit and crumbles.`;
+        UI.log(message, 'good');
+        UI.updateHud();
+        UI.prompt(message, 'Continue [Enter]', '', () => this.checkCleared(), null);
+        state.modal.enter = true;
+      })),
+      { label: 'Back', note: 'Choose a different ability to give', pick: () => this.trade() }
+    ]);
   },
 
   // A trap has called up a monster: say so before the fight begins.

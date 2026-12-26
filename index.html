@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Drumpf Tower</title>
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body>
 
@@ -64,7 +64,7 @@
     <p id="roll-role" class="note"></p>
     <div class="buttons name-row">
       <button id="btn-reroll" class="btn">Re-roll stats [R]</button>
-      <input id="hero-name" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Your hero's name">
+      <div class="name-box"><input id="hero-name" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Your hero's name"><span id="name-count" aria-hidden="true">14</span></div>
     </div>
     <hr class="rule">
     <div class="buttons">
@@ -158,6 +158,7 @@
     <div class="buttons">
       <button id="btn-fight" class="btn primary">Fight [F]</button>
       <button id="btn-ability" class="btn primary"></button>
+      <button id="btn-brace" class="btn" title="Soften the next attack. Against a big one, it leaves the monster open.">Brace [B]</button>
       <button id="btn-flee" class="btn">Flee [R]</button>
       <button id="btn-cast" class="btn">Cast [C]</button>
       <button id="btn-continue" class="btn primary hidden">Continue [Enter]</button>
@@ -178,7 +179,7 @@
         <span class="trump-title">Play the<br>Trump Card</span>
         <canvas id="trump-face" width="96" height="96" aria-hidden="true"></canvas>   <!-- drawn in main.js -->
         <span class="trump-rule">The rules simply don't apply to you.</span>
-        <span class="trump-price">You live, but every ability drops to 5.</span>
+        <span class="trump-price">You live, but every ability becomes <span id="trump-score">8</span>.</span>
         <span class="trump-use">One use only [T]</span>
       </button>
       <p class="trump-or">or</p>
@@ -238,29 +239,29 @@
   </div>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script src="js/state.js?v=4"></script>
-  <script src="js/sprites.js?v=2"></script>
-  <script src="js/classes.js?v=2"></script>
-  <script src="js/map.js?v=11"></script>
-  <script src="js/player.js?v=2"></script>
-  <script src="js/ui.js?v=4"></script>
-  <script src="js/save.js?v=2"></script>
-  <script src="js/slots.js?v=2"></script>
-  <script src="js/sound.js?v=2"></script>
-  <script src="js/music.js?v=2"></script>
-  <script src="js/treasure.js?v=2"></script>
-  <script src="js/floortraps.js?v=2"></script>
-  <script src="js/cobwebs.js?v=3"></script>
-  <script src="js/shrines.js?v=2"></script>
-  <script src="js/prisoners.js?v=2"></script>
-  <script src="js/statues.js?v=2"></script>
-  <script src="js/monsters.js?v=2"></script>
-  <script src="js/combat.js?v=2"></script>
-  <script src="js/penthouse.js?v=2"></script>
-  <script src="js/lairs.js?v=2"></script>
-  <script src="js/spells.js?v=2"></script>
-  <script src="js/abilities.js?v=2"></script>
-  <script src="js/shop.js?v=2"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/state.js?v=14"></script>
+  <script src="js/sprites.js?v=3"></script>
+  <script src="js/classes.js?v=5"></script>
+  <script src="js/map.js?v=13"></script>
+  <script src="js/player.js?v=5"></script>
+  <script src="js/ui.js?v=11"></script>
+  <script src="js/save.js?v=4"></script>
+  <script src="js/slots.js?v=4"></script>
+  <script src="js/sound.js?v=3"></script>
+  <script src="js/music.js?v=3"></script>
+  <script src="js/treasure.js?v=5"></script>
+  <script src="js/floortraps.js?v=4"></script>
+  <script src="js/cobwebs.js?v=6"></script>
+  <script src="js/shrines.js?v=4"></script>
+  <script src="js/prisoners.js?v=4"></script>
+  <script src="js/statues.js?v=3"></script>
+  <script src="js/monsters.js?v=6"></script>
+  <script src="js/combat.js?v=5"></script>
+  <script src="js/penthouse.js?v=5"></script>
+  <script src="js/lairs.js?v=4"></script>
+  <script src="js/spells.js?v=4"></script>
+  <script src="js/abilities.js?v=4"></script>
+  <script src="js/shop.js?v=4"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>

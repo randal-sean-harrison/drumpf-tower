@@ -15,19 +15,26 @@ const CONFIG = {
   ROOM_ATTEMPTS: 55,     // higher = more rooms
   LAYOUT_RETRIES: 600,   // extra layouts to try when chests outnumber rooms
   TREASURES: 10,         // treasure tiles per level (one to a room: the floors have about 17 rooms)
-  STAT_TOTAL_MAX: 76,    // a new hero's six rolls can't add up to more than this (a set that does is re-rolled; average is 73)
-  STAT_HIGH: 16,         // a roll this high counts as "high"...
-  STAT_HIGH_MAX: 2,      // ...and a hero can't start with more than this many of them
+  // Ability scores: 10 is an average person, 18 is godlike.
+  STAT_TOTAL: 62,        // a new hero's six scores always add up to exactly this (six average people's worth is 60)
+  STAT_ROLL_MAX: 15,     // no score starts above this...
+  STAT_ROLL_MIN: 6,      // ...or below this
   PURSE_START: 10,       // a gold purse in a chest, or a thief's loot: this, plus twice a d20 roll (2-40)...
   PURSE_STEP: 5,         // ...plus this much more for each floor above the first
   CLEAR_BONUS_START: 25, // gold for opening every chest on floor 1...
   CLEAR_BONUS_STEP: 5,   // ...plus this much more for each floor above it
   THIEF_EXTRA_CHESTS: 2, // thieves find this many more per level
   PENTHOUSE: 30,         // the top floor: Drumpf the Lich's golden hall (penthouse.js)
+  MONK_FIRST: 2,         // the monk's first stop, early on, and then...
   MONK_EVERY: 3,         // the monk rests on every Nth floor (3 = floors 3, 6, 9...), and just below the penthouse
+  REST_SHARE: 0.5,       // climbing to a new floor gives back this share of your full HP
+  TRUMP_SCORE: 8,        // the Trump Card saves your life, but every ability becomes this
   THIEF_EVADE_ROLL: 3,   // thief dodges a trap if the wheel stops on this or higher (3 = 67%)
   EVADE_ROLL: 5,         // every other class needs this or higher (5 = 33%)
   ENCOUNTER_CHANCE: 0.05,// chance of a monster per step
+  EARLY_FLOORS: 3,       // the first few floors are gentler: wandering monsters turn up...
+  EARLY_ENCOUNTER: 0.025,// ...only this often per step
+  EARLY_ATTACK: 0.8,     // ...and every monster's attack is only this much of its usual
   WANDER_FLOORS: 5,      // wandering monsters come from this many floors below you (monsters.js)
   LAIR_HP: 1.5,          // a headliner in its lair has this many times its usual HP...
   LAIR_REWARD: 2,        // ...and gives this many times the usual XP and gold
@@ -38,6 +45,7 @@ const CONFIG = {
   SAFE_STEPS: 4,         // guaranteed quiet steps after a fight or new level
   FLOOR_TRAPS: 10,       // hidden floor traps per floor (thieves can see them)
   POISON_STEPS: 4,       // poison traps: lose 1 HP per step for this many steps plus the floor number (never below 1 HP)
+  CONFUSED_STEPS: 10,    // alternative-facts trap: directions are reversed for this many steps, on every floor
   TAN_LOSS: 4,           // spray-tan trap: one of the class's two key stats, lost until the next floor
   BOULDER_PUSH: 3,       // rolling-boulder trap: squares it bowls you back (fewer if a wall is in the way)
   SHRINE_CHANCE: 1,      // chance a floor has a shrine (shrines.js): 1 = every floor
@@ -55,7 +63,27 @@ const CONFIG = {
   FOUNTAIN_GOOD_CHANCE: 0.65, // a drink from a fountain does you good this often
   BLESS_BONUS: 2,        // Might and Fumbling: +/- this to hit. Ward and Exposure: +/- this to monsters' rolls against you
   BOON_CHANCE: 0.5,      // otherwise a treasure is a trap
-  XP_PER_LEVEL: 60,      // next level needs (your LVL x this) XP; higher = tougher
+  TRINKET_CHANCE: 0.05,  // a good chest holds a trinket (+1 to an ability) this often: keep these three rare...
+  CHARM_CHANCE: 0.03,    // ...a good find in a cobweb is a charm (+1) this often...
+  IDOL_CHANCE: 0.1,      // ...and a hoard is a golden idol (+1 to a key ability) this often
+  TRADE_CHANCE: 0.25,    // a good chest holds the trading pendant (move a point between abilities) this often
+  // Fights: a monster sometimes spends a turn winding up a big attack, and says so first.
+  WINDUP_CHANCE: 0.3,    // how often a monster winds up instead of attacking
+  WINDUP_DICE: 2,        // a big attack always lands, and rolls the monster's attack die this many times
+  BRACE_BIG: 0.25,       // bracing lets this share of a big attack through...
+  BRACE_SMALL: 0.5,      // ...and this share of an ordinary one
+  OPENING_BONUS: 1.5,    // brace against a big attack and your next blow does this many times the damage...
+  PATIENCE_BONUS: 2.25,  // ...or this many, against a monster whose weakness is patience
+  WEAK_BONUS: 1.5,       // fire or steel against a monster that is weak to it
+  WITS_BONUS: 6,         // added to Befuddle's roll against a monster that is weak to wits
+  TOUGH_FROM: 10,        // above this floor, monsters get steadily tougher. For each floor above it:
+  TOUGH_HP: 0.045,       // ...this much more HP (0.045 = 4.5%)
+  TOUGH_ATTACK: 0.05,    // ...and this much more attack
+  TANTRUM_ATTACK: 1.35,  // Drumpf's last stage: his attack grows this many times
+  APPEALS_MAX: 3,        // Drumpf's lawyers can appeal this many times...
+  APPEAL_HEAL: 0.12,     // ...and each one that succeeds gives back this share of his HP
+  CURSE_RATE: 0.5,       // monsters' curses (`curse` in monsters.js) land this share as often as listed: 1 = in full, 0 = never
+  XP_PER_LEVEL: 120,     // next level needs (your LVL x this) XP; higher = tougher
   HEAL_PRICE: 2,         // monk: gold per hit point
   MANA_PRICE: 2,         // monk: gold per mana point
   TRAIN_PRICE: 3,        // monk: gold per experience point
@@ -105,6 +133,13 @@ const die = (sides) => 1 + rand(sides);                     // 1 .. sides
 const pick = (list) => list[rand(list.length)];
 const trapDamage = (sides) => die(sides) + state.depth;      // a trap: its die plus the floor number, so higher floors hurt more
 const poisonSteps = () => CONFIG.POISON_STEPS + state.depth;   // a poison trap: 5 steps on floor 1, one more each floor up
+// Pick from a list of finds, skipping any that would be pointless now. One with a `chance`
+// turns up exactly that often; the rest share what's left equally.
+const pickFind = (list) => {
+  const useful = list.filter(o => !(o.pointless && o.pointless()));
+  let roll = Math.random();
+  return useful.find(o => o.chance && (roll -= o.chance) < 0) || pick(useful.filter(o => !o.chance));
+};
 const shuffle = (list) => {                                 // a shuffled copy
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) { const j = rand(i + 1); [out[i], out[j]] = [out[j], out[i]]; }

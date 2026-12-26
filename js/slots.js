@@ -1,7 +1,8 @@
 /* DRUMPF TOWER — slots.js
    The save-slot picker, used both to save and to load. Each slot shows who is
    in it (name and class), their level and their floor. Storage is in save.js.
-   Keys: 1-3 pick a slot, Esc cancels. */
+   The autosave (save.js) is listed only when loading.
+   Keys: 1-4 pick a slot, Esc cancels. */
 
 const Slots = {
   init() {
@@ -38,9 +39,12 @@ const Slots = {
   render(mode) {
     $('#slots-title').text(mode === 'save' ? 'Save your game' : 'Choose a saved game');
     $('#slot-list').html(SAVE_KEYS.map((k, i) => {
+      const auto = i === AUTO_SLOT;
+      if (auto && mode === 'save') return '';
       const data = Save.read(i);
       const current = mode === 'save' && data && Save.sameHero(i, data);
-      const who = data ? `<strong>${UI.nameTag(data.player)}</strong><small>${this.where(data)}${current ? ' &middot; this hero' : ''}</small>`
+      const who = data ? `<strong>${UI.nameTag(data.player)}</strong><small>${auto ? 'Autosave &middot; ' : ''}${this.where(data)}${current ? ' &middot; this hero' : ''}</small>`
+        : auto ? '<strong>Autosave</strong><small>Made each time you reach a new floor</small>'
         : '<strong>Empty slot</strong><small>Nothing saved here</small>';
       const remove = mode === 'load' && data
         ? `<button class="btn slot-delete" data-slot="${i}" aria-label="Delete slot ${i + 1}" title="Delete this saved game">&#10005;</button>` : '';
@@ -51,7 +55,7 @@ const Slots = {
 
   choose(slot) {
     const mode = state.modal && state.modal.slots, data = Save.read(slot);
-    if (!mode) return;
+    if (!mode || (mode === 'save' && slot === AUTO_SLOT)) return;
     if (mode === 'load') {
       if (!data) return;
       this.close();

@@ -104,7 +104,7 @@ const GameMap = {
     return level;
   },
 
-  hasMonk(depth) { return depth % CONFIG.MONK_EVERY === 0 || depth === CONFIG.PENTHOUSE - 1; },
+  hasMonk(depth) { return depth === CONFIG.MONK_FIRST || depth % CONFIG.MONK_EVERY === 0 || depth === CONFIG.PENTHOUSE - 1; },
 
   // The wandering monk (the shop), somewhere in a room: preferably not the starting room or one
   // that already holds a chest.

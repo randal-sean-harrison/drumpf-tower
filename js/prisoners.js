@@ -92,7 +92,10 @@ const Prisoners = {
       name: 'Turncoat Soldier', ...pick(TURNCOATS),
       sprite: 'knight', floor: depth, level: depth,
       hp: 8 + 6 * depth, attack: 4 + Math.round(depth * 0.6),
-      intro: 'shakes off the last of his chains and comes for you.'
+      intro: 'shakes off the last of his chains and comes for you.',
+      tell: 'puts a hand on his heart and swears he would never hurt you...',
+      blow: 'hurts you',
+      weak: 'wits', hint: 'He will consider any deal at all, even in the middle of a fight.'
     });
   },
 
