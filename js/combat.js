@@ -6,7 +6,7 @@
    lets fly on its next one (its `blow`). In between, you can Brace (it barely
    hurts, and leaves the monster open to your next blow), Befuddle it (the attack
    is forgotten), finish it off, or grit your teeth.
-   WEAKNESSES: every monster has one (`weak`), hinted at under its description:
+   WEAKNESSES: every monster has one (`weak`), found by trying things:
      fire      Ember Bolt and Sacred Flame hurt it more
      steel     weapon blows hurt it more
      wits      Befuddle nearly always works, and lasts longer

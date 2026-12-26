@@ -284,7 +284,7 @@ const UI = {
     $('#btn-brace').toggleClass('urge', winding && !state.combat.windup.status);
     $('#panel-monster .card').html(`<h3>${this.escape(m.personalName || m.name)}</h3>` +
       (m.latin ? `<p class="monster-type monster-latin">${this.escape(m.latin)}</p>` : `<p class="monster-type">${m.name}</p>`) +
-      `<p class="monster-about">${this.escape(m.description)}${m.hint ? ` <span class="monster-hint">${this.escape(m.hint)}</span>` : ''}</p>` +
+      `<p class="monster-about">${this.escape(m.description)}</p>` +
       '<div class="monster-stats">' +
       this.rows([['Level', m.level], ['HP', `${m.hp}/${m.maxHp}`], ['Attack', `1d${m.attack}`]]) +
       this.bar(m.hp, m.maxHp, 'hp') +

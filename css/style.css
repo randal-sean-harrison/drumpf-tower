@@ -309,7 +309,6 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 .monster-type { color: var(--text); }
 .monster-latin { opacity: .6; font-style: italic; }   /* the mock scientific name */
 .monster-about { margin-top: 8px; color: var(--dim); line-height: 1.35; }
-.monster-hint { color: var(--text); }              /* a clue to its weakness */
 .monster-stats { margin-top: 18px; }
 /* Winding up a big attack: the monster glows, and Brace lights up. */
 .panel.winding { border-color: var(--accent); box-shadow: 0 0 26px rgba(221, 109, 60, .7); }

@@ -14,7 +14,7 @@ const CHEST_SIGHTS = [
   'A gilded chest squats in the corner, monogrammed with a gaudy gold ‘D’.',
   'The chest is wrapped in a bright red sash that reads "Chest of the Year."',
   'A dusty strongbox sways from side to side, pumping its two little latches to a song only it can hear. It has been at this for thirty-nine minutes.',
-  'A coffer sits here, its lock grinning at you in a way locks should not.',
+  'A coffer sits here. Its lock seems to...grin...at you?',
   'An iron-banded trunk sits here. Someone has scratched "THIS IS MOST DEFINITELY NOT A TRAP" into the lid.',
   'A squat little chest with tiny handles. Very small handles. You pretend not to notice.',
   'A chest sits in a puddle of something. You hold your nose and lift the lid.',
@@ -27,7 +27,8 @@ const CHEST_SIGHTS = [
 ];
 
 // What a purse of gold smells of: one line from either list, at random.
-// Each finishes the sentence "It smells of ...". Add or change lines freely.
+// Each finishes the sentence "It smells of ...", unless it starts with "There is", which
+// is used just as it stands. Add or change lines freely.
 const PURSE_SMELLS = {
  good: [
    "Elderberry pie cooling on a witch’s windowsill.",
@@ -54,7 +55,7 @@ const PURSE_SMELLS = {
    "A wet owlbear. Both halves.",
    "The last inch of ale in the communal tankard.",
    "Whatever woke up.",
-   "A boiled egg the previous adventurer packed for luck.",
+   "There is a whiff of boiled egg the previous adventurer packed for luck.",
    "The rag the goblin cook uses to clean his other rag.",
    "A saddle blanket peeled off a rented mule.",
    "Garbage soup on a hot summer’s day.",
@@ -72,6 +73,7 @@ const Treasure = {
   // "It smells of ...", from PURSE_SMELLS.
   smell() {
     const line = pick(pick([PURSE_SMELLS.good, PURSE_SMELLS.bad]));
+    if (line.startsWith('There is')) return line;
     return `It smells of ${line[0].toLowerCase() + line.slice(1)}`;
   },
 
@@ -124,7 +126,7 @@ const Treasure = {
     },
     Object.assign(() => {
       state.player.mp = 0;
-      return 'A purple glow slurps up every last drop of your Mana.';
+      return 'A golden glow slurps up every last drop of your Mana.';
     }, { pointless: () => state.player.mp === 0 }),
     Object.assign(() => {
       const gold = Math.min(state.player.gold, die(20) + 5 * state.depth);   // grows with the floor, like the purses do
@@ -255,7 +257,7 @@ const Treasure = {
         const [to, toName] = stat;
         Player.adjustStat(from, -1, true);
         Player.adjustStat(to, 1, true);
-        const message = `A tremendous deal! ${fromName} drops to ${state.player.stats[from]}, and ${toName} rises to ${state.player.stats[to]}. The pendant takes full credit and crumbles.`;
+        const message = `A tremendous deal! ${fromName} drops to ${state.player.stats[from]}, and ${toName} rises to ${state.player.stats[to]}. The pendant claims the win, calls it the greatest deal in history, and crumbles to dust.`;
         UI.log(message, 'good');
         UI.updateHud();
         UI.prompt(message, 'Continue [Enter]', '', () => this.checkCleared(), null);

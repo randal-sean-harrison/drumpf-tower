@@ -34,7 +34,7 @@
    tell          the warning before its big attack: finishes "The Sewer Rat ..."
    blow          the big attack itself: finishes "The Sewer Rat ..." (no full stop)
    weak          its weakness: 'fire', 'steel', 'wits' or 'patience' (see combat.js)
-   hint          a clue to that weakness, shown after the description
+   hint          a clue to that weakness (not shown in the game at the moment)
    trapOnly      optional: true means it only appears from a trapped chest
    Keep latin and description inside double quotes, so apostrophes are
    fine. To use a double quote inside them, write \" instead. */
