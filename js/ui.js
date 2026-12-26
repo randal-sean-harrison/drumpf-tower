@@ -87,7 +87,7 @@ const UI = {
       const tan = p.tan && key === Player.tanStat() ? p.tan : 0;
       const net = Player.netChange(key) - tan;
       const kind = tan ? 'tanned' : net > 0 ? 'gained' : 'lost';
-      const hint = tan ? ` title="Includes -${tan} spray tan on this floor"` : '';
+      const hint = tan ? ` title="Includes -${tan} orange powder on this floor"` : '';
       const tag = net ? `<span class="${kind}"${hint}>(${net > 0 ? '+' : ''}${net})</span> ` : '';
       return [name, tag + p.stats[key]];
     });

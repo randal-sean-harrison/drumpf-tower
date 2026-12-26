@@ -72,7 +72,7 @@ const Cobwebs = {
     'You search the cobweb. No spider at home, just dust and a very old fly.',
     'Just a cobweb. A very fine cobweb, some people say. The spider? It’s just sitting there. May be asleep? The horrible thing has checked out, it seems.',
     'You rummage through the threads and come up with sticky fingers and nothing else.',
-    'Empty. The spider has clearly moved its assets offshore.'
+    'Empty. The spider has clearly moved its treasure to a friendlier kingdom.'
   ],
 
   // Search the web at x,y, if there is one with anything left to find out. True

@@ -28,7 +28,7 @@ const FloorTraps = {
     } },
     { name: 'alarm rune', fire() {
         FloorTraps.fight = Combat.spawn();
-        return 'You tread on a glowing rune. It wails like a car alarm.';
+        return 'You tread on a glowing rune. It wails like forty scalded cats.';
     } },
     { name: 'flame pit', fire() {
         const dmg = trapDamage(6);

@@ -52,7 +52,7 @@ const Statues = {
     Object.assign(() => {
       const healed = Player.heal(state.player.maxHp);
       state.player.poison = 0;
-      return `A warm golden breath rolls over you, smelling of hotel carpet. Your wounds close${healed ? ` (+${healed} HP)` : ''} and the poison fades.`;
+      return `A warm golden breath rolls over you, smelling of old carpet. Your wounds close${healed ? ` (+${healed} HP)` : ''} and the poison fades.`;
     }, { pointless: () => Shrines.unhurt() }),
     Object.assign(() => {
       state.player.mp = state.player.maxMp;

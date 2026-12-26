@@ -13,8 +13,10 @@ const CHEST_SIGHTS = [
   'A battered coffer sits here. Looks innocent enough...',
   'A gilded chest squats in the corner, monogrammed with a gaudy gold ‘D’.',
   'The chest is wrapped in a bright red sash that reads "Chest of the Year."',
-  'A dusty strongbox sways from side to side, pumping its two little latches to a song only it can hear. It has been at this for thirty-nine minutes.',
-  'A coffer sits here. Its lock seems to...grin...at you?',
+  'A dusty strongbox flaps its lid at you, as if making a very important point. You wait. There is no point.',
+  'A coffer sits here, surrounded by portraits of the same coffer.',
+  'A chest sits here, sulking. It says the last adventurer opened it very unfairly. Very unfairly!',
+  'A coffer sits here. Its lock seems to...grin...at you wanly?',
   'An iron-banded trunk sits here. Someone has scratched "THIS IS MOST DEFINITELY NOT A TRAP" into the lid.',
   'A squat little chest with tiny handles. Very small handles. You pretend not to notice.',
   'A chest sits in a puddle of something. You hold your nose and lift the lid.',
@@ -22,7 +24,7 @@ const CHEST_SIGHTS = [
   'A crate stamped "Tremendous Valuables (Do Not Audit)".',
   'An old sea chest, miles from any sea, smelling faintly of herring.',
   'A coffer wrapped in red tape. Somebody really did not want this opened.',
-  'A heavy chest with gold-plated corners, a gold-plated lock, a gold-plated top. Gold-plated everything. Somebody sure loves gold!',
+  'A heavy chest with gold-plated corners, a gold-plated lock, a gold-plated top...Somebody sure loves gold!',
   'A small casket with a note: "A perfect chest. Many people are saying it’s not trapped."'
 ];
 
@@ -150,7 +152,7 @@ const Treasure = {
       p.tan = before - p.stats[key];          // given back on the next floor (Player.washOff)
       p.tanStat = key;
       Player.recalcMaximums();
-      return `A nozzle hisses and coats you in streaky orange. ${Player.statName(key)} -${p.tan} on this floor.`;
+      return `A bellows wheezes and coats you in streaky orange powder. ${Player.statName(key)} -${p.tan} on this floor.`;
     }, { pointless: () => state.player.tan > 0 || !Player.tannable().length }),
     Object.assign(() => {
       const p = state.player, xp = Math.min(p.xp, die(10) + 5 * state.depth);

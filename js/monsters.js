@@ -34,7 +34,7 @@
    tell          the warning before its big attack: finishes "The Sewer Rat ..."
    blow          the big attack itself: finishes "The Sewer Rat ..." (no full stop)
    weak          its weakness: 'fire', 'steel', 'wits' or 'patience' (see combat.js)
-   hint          a clue to that weakness (not shown in the game at the moment)
+   hint          a clue to that weakness (whispered by the scullion: see prisoners.js)
    trapOnly      optional: true means it only appears from a trapped chest
    Keep latin and description inside double quotes, so apostrophes are
    fine. To use a double quote inside them, write \" instead. */
@@ -76,8 +76,8 @@ const MONSTERS = [
     description: "Tends a vast web day and night, and sends every tremor of its master along each strand.",
     sprite: 'spider', floor: 0, level: 1, hp: 11, attack: 5, curse: 0.08,
     intro: 'drops in on a very smug thread.',
-    tell: "starts tapping furiously at its web with all eight legs...",
-    blow: "posts the whole lot at you at once",
+    tell: "starts plucking furiously at its web with all eight legs...",
+    blow: "flings the whole lot at you at once",
     weak: 'fire', hint: "Its web is as dry as old parchment."
   },
   {
@@ -106,7 +106,7 @@ const MONSTERS = [
     description: "An old servant that quit its post but not its grumbling. It rattles on about how things ought to be done.",
     sprite: 'skeleton', floor: 2, level: 3, hp: 16, attack: 8, curse: 0.12,
     intro: 'rattles with resentment.',
-    tell: "clears its throat to summarize a very long report...",
+    tell: "clears its throat to summarize a very long scroll...",
     blow: "summarizes it, misleadingly, with a thighbone",
     weak: 'steel', hint: "Old bones, brittle joints."
   },
@@ -179,7 +179,7 @@ const MONSTERS = [
     sprite: 'rustmonster', floor: 3, headliner: true, hp: 15, attack: 7,
     intro: 'twitches its feelers at your belt buckle.',
     tell: "rubs its feelers together over a very long list of cuts...",
-    blow: "cuts your armor by forty percent, effective immediately",
+    blow: "cuts your armor nearly in half, by order of nobody in particular",
     weak: 'fire', hint: "It eats iron. It does not eat embers."
   },
   {
@@ -218,7 +218,7 @@ const MONSTERS = [
     description: "Charges in bellowing words no bard will repeat. Its campaigns are famously short.",
     sprite: 'orc', floor: 5, headliner: true, hp: 30, attack: 6,
     intro: 'roars something unflattering about your mother.',
-    tell: "checks how many days it has left in the job, and sees red...",
+    tell: "counts how many days it has left at court, and sees red...",
     blow: "spends all eleven of them on you at once",
     weak: 'patience', hint: "Its rages are over almost before they begin."
   },
@@ -260,9 +260,9 @@ const MONSTERS = [
     description: "Once the toast of the city, now it lurks among old bones, gnawing on past glories and passersby.",
     sprite: 'ghoul', floor: 7, headliner: true, hp: 40, attack: 8, curse: 0.08,
     intro: 'licks its lips. You are on the menu.',
-    tell: "begins to drip something dark, and calls a press conference...",
-    blow: "holds it in entirely the wrong place: on top of you",
-    weak: 'fire', hint: "It melts a little under hot lights."
+    tell: "begins to drip something dark, and summons the heralds for an announcement...",
+    blow: "makes it in entirely the wrong place: on top of you",
+    weak: 'fire', hint: "It melts a little near a hot flame."
   },
   {
     name: 'Harpy',
@@ -272,7 +272,7 @@ const MONSTERS = [
       description: "Preens its feathers and sweetly sings that every note is true, while sharpening its talons on doubters." }],
     sprite: 'harpy', floor: 7, headliner: true, hp: 34, attack: 10,
     intro: 'shrieks a song that is mostly insults.',
-    tell: "draws breath for a press briefing...",
+    tell: "unrolls a proclamation and draws a very deep breath...",
     blow: "shrieks that yours was a stupid question",
     weak: 'steel', hint: "Its armor is all noise. A plain blow goes right through."
   },
@@ -292,7 +292,7 @@ const MONSTERS = [
     description: "A burly brawler that takes any hard question as an invitation to settle matters outside.",
     sprite: 'bugbear', floor: 8, headliner: true, hp: 50, attack: 8,
     intro: 'was hiding behind that door the whole time.',
-    tell: "stands, sets down its papers and says you can finish this right here...",
+    tell: "stands, rolls up its sleeves and says you can finish this right here...",
     blow: "finishes this right here",
     weak: 'patience', hint: "It throws everything it has into the first swing."
   },
@@ -303,7 +303,7 @@ const MONSTERS = [
     sprite: 'lizardshaman', floor: 9, headliner: true, hp: 50, attack: 8, curse: 0.10,
     intro: 'hisses a curse and rattles its bones.',
     tell: "adjusts its horns and bangs its spear on the floor...",
-    blow: "howls, and brings the flagpole down on you",
+    blow: "howls, and brings the banner pole down on you",
     weak: 'wits', hint: "Its prophecies fall apart if you ask what happens next."
   },
   {
@@ -312,7 +312,7 @@ const MONSTERS = [
     description: "Sits mild and quiet as a chapel pew, and swears it has not heard a thing. Lean on it and find out.",
     sprite: 'wardrobe', floor: 9, headliner: true, hp: 72, attack: 7,
     intro: 'was only pretending to be furniture.',
-    tell: "sits very still and says it has not seen the report...",
+    tell: "sits very still and says it has not read the decree...",
     blow: "snaps shut on you like a hymnbook",
     weak: 'fire', hint: "Old, dry and very well polished wood."
   },
@@ -354,8 +354,8 @@ const MONSTERS = [
     description: "A shapeshifter that plays your devoted friend to your face, and remembers every word for later.",
     sprite: 'doppelganger', floor: 11, headliner: true, hp: 65, attack: 10,
     intro: 'looks exactly like you, only smugger.',
-    tell: "presses a tiny button under its cloak and smiles...",
-    blow: "plays your own best blow back at you",
+    tell: "uncorks a little jar of captured whispers and smiles...",
+    blow: "gives you back your own best blow",
     weak: 'wits', hint: "Describe something impossible and it will try to become it."
   },
   {
@@ -416,8 +416,8 @@ const MONSTERS = [
     description: "It fixes you with a flat, unblinking stare. Whatever it is thinking, its face will never tell.",
     sprite: 'basilisk', floor: 14, headliner: true, hp: 80, attack: 12, curse: 0.12,
     intro: 'fixes you with a stony glare.',
-    tell: "holds up a sheet of fresh banknotes and stares over the top...",
-    blow: "signs its name across you",
+    tell: "holds up a tray of freshly minted coins and stares over the top...",
+    blow: "stamps its own name across you",
     weak: 'patience', hint: "That stare takes everything it has. Afterward, it has to blink."
   },
   {
@@ -437,7 +437,7 @@ const MONSTERS = [
     sprite: 'manticore', floor: 15, headliner: true, hp: 85, attack: 12,
     intro: 'bristles its tail of spikes.',
     tell: "smiles politely while its tail rises behind it...",
-    blow: "raises your rates, sharply",
+    blow: "raises your taxes, sharply",
     weak: 'patience', hint: "The tail takes a while to reload."
   },
   {
@@ -456,7 +456,7 @@ const MONSTERS = [
     description: "Her song carries through every hall, whether or not anyone requested it. Cover your ears.",
     sprite: 'banshee', floor: 16, headliner: true, hp: 68, attack: 15, curse: 0.20,
     intro: 'wails a note that curdles your blood.',
-    tell: "taps a microphone and breathes in for the chorus...",
+    tell: "calls for silence and breathes in for the chorus...",
     blow: "hits the high note, and then you",
     weak: 'steel', hint: "Nobody has thought to interrupt the song with a sword."
   },
@@ -478,7 +478,7 @@ const MONSTERS = [
     intro: 'smiles far too sweetly.',
     tell: "smiles and says there is just one more question...",
     blow: "asks it, right between your ribs",
-    weak: 'wits', hint: "Answer with a riddle and it has to go to a commercial."
+    weak: 'wits', hint: "Answer with a riddle and it has to stop and think."
   },
   {
     name: 'Lamia',
@@ -509,7 +509,7 @@ const MONSTERS = [
     sprite: 'shamblingmound', floor: 19, headliner: true, hp: 130, attack: 11,
     intro: 'squelches out of the compost.',
     tell: "quietly blocks every exit in the room...",
-    blow: "buries you in committee",
+    blow: "buries you at the very bottom of the pile",
     weak: 'fire', hint: "A heap of very old, very dry leaves."
   },
   {
@@ -518,8 +518,8 @@ const MONSTERS = [
     description: "It prefers the dark and says so. Whatever light and order it touches, it hopes to unmake.",
     sprite: 'wraithlord', floor: 19, headliner: true, hp: 105, attack: 14, curse: 0.20,
     intro: 'rises from the dark, hungry for life.',
-    tell: "pulls on a third shirt and gathers up the dark...",
-    blow: "floods the zone, and you are the zone",
+    tell: "pulls on a third tunic and gathers up the dark...",
+    blow: "floods the hall with darkness, and you are in the hall",
     weak: 'fire', hint: "It prefers the dark for a reason."
   },
   {
@@ -538,8 +538,8 @@ const MONSTERS = [
     description: "A mean-spirited brute that insults you as you strike it, and grows back with a nastier remark.",
     sprite: 'troll', floor: 20, headliner: true, hp: 143, attack: 12,
     intro: 'grins with far too many teeth.',
-    tell: "types something vicious without looking up...",
-    blow: "replies to all",
+    tell: "scratches something vicious on a scrap of bark without looking up...",
+    blow: "nails it to your forehead",
     weak: 'fire', hint: "Its wounds grow back, unless they are burned."
   },
   {
@@ -558,8 +558,8 @@ const MONSTERS = [
     description: "Vain and severe. Meet its gaze too long and you will join the statues in its collection.",
     sprite: 'medusa', floor: 21, headliner: true, hp: 115, attack: 15, curse: 0.15,
     intro: 'hisses from every head at once.',
-    tell: "adjusts its hat and turns toward the cameras...",
-    blow: "gives you the full photo opportunity",
+    tell: "adjusts its hat and turns toward the portrait painter...",
+    blow: "strikes a pose, and then you",
     weak: 'wits', hint: "Ask it to hold that pose, and it will."
   },
   {
@@ -598,8 +598,8 @@ const MONSTERS = [
     description: "Hangs so quietly among the furnishings that you forget it is there, until you find it wrapped around everything.",
     sprite: 'cloaker', floor: 23, headliner: true, hp: 94, attack: 19,
     intro: 'unfolds from the shadows like a cape.',
-    tell: "says nothing, and quietly takes on another job...",
-    blow: "wraps you up in its portfolio",
+    tell: "says nothing, and quietly takes on another title...",
+    blow: "adds you to its holdings",
     weak: 'fire', hint: "All fabric: beautifully cut and very flammable."
   },
 
@@ -620,7 +620,7 @@ const MONSTERS = [
     description: "A mighty relic from a deep and oily age, bewildered to find itself in a throne room.",
     sprite: 'dinosaur', floor: 24, headliner: true, hp: 169, attack: 13,
     intro: 'thunders in. On floor 24. Somehow.',
-    tell: "mutters something about its boss that it will later decline to deny...",
+    tell: "mutters something about its master that it will later decline to deny...",
     blow: "puts its foot down, with you under it",
     weak: 'wits', hint: "A good question takes a long time to reach its brain."
   },
@@ -641,7 +641,7 @@ const MONSTERS = [
     sprite: 'genie', floor: 25, headliner: true, hp: 135, attack: 17,
     intro: 'refuses to grant you any wishes.',
     tell: "says your wish is sitting on its desk right now...",
-    blow: "opens the folder, and it is mostly fist",
+    blow: "unrolls the scroll, and it is mostly fist",
     weak: 'patience', hint: "There is never much left once the big reveal is over."
   },
   {
@@ -660,8 +660,8 @@ const MONSTERS = [
     description: "Cold, patient and without pity. It casts no reflection, and spares mortals nary a second thought.",
     sprite: 'vampire', floor: 26, headliner: true, hp: 140, attack: 18, curse: 0.20,
     intro: 'would like a quick word with your neck.',
-    tell: "drafts an order for your removal...",
-    blow: "removes you, by way of a wall",
+    tell: "drafts a writ for your banishment...",
+    blow: "banishes you, by way of a wall",
     weak: 'fire', hint: "It has never liked daylight, or anything that looks like it."
   },
   {
@@ -670,7 +670,7 @@ const MONSTERS = [
     description: "A dragon that never speaks when it can roar. Its scorn hangs in the air long after it has left.",
     sprite: 'greendragon', floor: 27, headliner: true, hp: 145, attack: 18, curse: 0.10,
     intro: 'exhales a cloud of poison and contempt.',
-    tell: "swells up and turns to face the camera...",
+    tell: "swells up and turns to face the gallery...",
     blow: "gives its opening statement at full volume",
     weak: 'patience', hint: "After a good long roar, it has to stop for breath."
   },
@@ -680,8 +680,8 @@ const MONSTERS = [
     description: "Tunnels wherever it pleases and swallows things whole, without first asking what they were for.",
     sprite: 'purpleworm', floor: 27, headliner: true, hp: 188, attack: 14,
     intro: 'bursts through the floor, mouth first.',
-    tell: "rears up with a chainsaw and far too much enthusiasm...",
-    blow: "makes you more efficient",
+    tell: "rears up with an enormous axe and far too much enthusiasm...",
+    blow: "trims you for the good of the realm",
     weak: 'patience', hint: "It breaks things first, then has to stop and put them back."
   },
   {

@@ -32,7 +32,7 @@ const Penthouse = {
   /* ---- Drumpf's fight: three stages, each with its own trick ----
      1 The Rally      the crowd roars. Brace (don't clap) or his attack grows.
      2 The Courtroom  his lawyers file an appeal and he heals, unless you hurt
-                      him first. Bracing won't stop paperwork.
+                      him first. Bracing won't stop parchment.
      3 The Tantrum    he hits harder, and "YOU'RE FIRED!" also drains an ability
                       unless you brace. Befuddle spoils any of them. */
   stages: [
@@ -80,8 +80,8 @@ const Penthouse = {
 
   rally() {
     Combat.windUp({
-      tell: 'Drumpf leans into the microphone, and the crowd leans in with him...',
-      blow: 'Drumpf weaves for ninety minutes without once reaching the point',
+      tell: 'Drumpf steps out onto the balcony, and the crowd below leans in...',
+      blow: 'Drumpf weaves until the candles burn out, without once reaching the point',
       resolve(m, braced) {
         Combat.unleash(m, this, braced);
         if (state.player.hp <= 0) return;
@@ -98,13 +98,13 @@ const Penthouse = {
     state.combat.windup = {
       status: 'Filing an appeal',                  // (bracing is no help, so Brace doesn't light up)
       resolve(m, braced, struck) {
-        if (struck) return UI.combatLog('Your blow scatters the paperwork. The appeal is thrown out!', 'good');
+        if (struck) return UI.combatLog('Your blow scatters the parchments. The appeal is thrown out!', 'good');
         const healed = Math.min(m.maxHp - m.hp, Math.round(m.maxHp * CONFIG.APPEAL_HEAL));
         m.hp += healed;
         UI.combatLog(`The appeal is filed, then appealed, then delayed until spring. Drumpf recovers ${healed} HP.`, 'bad');
       }
     };
-    UI.combatLog('His lawyers reach for their briefcases. An appeal is coming: hurt him before they can file it!', 'warn');
+    UI.combatLog('His lawyers unroll their longest parchment. An appeal is coming: hurt him before they can file it!', 'warn');
   },
 
   fired() {

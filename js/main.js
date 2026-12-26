@@ -115,7 +115,7 @@ const Game = {
     if (tile === TILES.STAIRS) {
       const top = Penthouse.is(state.depth + 1);
       return UI.prompt(top
-        ? `A golden escalator rises to a sign: PENTHOUSE, FLOOR 68. (It is floor ${CONFIG.PENTHOUSE}.)${this.chestReminder()} Ride it up to face Drumpf?`
+        ? `A golden staircase glides upward all by itself, by some lazy enchantment, to a sign: PENTHOUSE, FLOOR 68. (It is floor ${CONFIG.PENTHOUSE}.)${this.chestReminder()} Ride it up to face Drumpf?`
         : `A stairwell stretches up into the dark.${this.chestReminder()} Go higher?`,
         'Ascend [Y]', 'Stay [N]',
         () => this.descend(),

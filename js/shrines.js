@@ -23,14 +23,25 @@ const BLESSINGS = {
 const SHRINE_SIGHTS = [
   'A dusty shrine to the goddess Melania. Demi-goddess... let’s be honest. A tiny plaque reads: "Who cares?!"',
   'A cracked altar to Saint Tremendous, patron of crowds that were definitely bigger than the previous saint.',
-  'A gilded altar. The candles are lit. Nobody admits to lighting them.',
+  'A gilded altar. The holy book on it is upside down. And has never been opened.',
+  'A gilded altar. The saint’s face has been painted over with somebody...larger...and more orange?',
+  'A gilded altar the size of a plate, with a collection plate the size of an altar.',
+  'An altar to Saint Tariff. The tithe is ten coppers. The tax on the tithe is eleven.',
+  'An altar to the God of Loyalty. The names of his faithful are carved below. Sorry—name. It’s his name.',
+  'A shrine to the God of Winning. Gold is heaped upon the altar (in the painting of the altar, behind the empty altar).',
   'A cracked shrine to the Goddess of Second Chances. She looks like she has given a few too many.'
 ];
 
 const FOUNTAIN_SIGHTS = [
-  'A stone fountain burbles in the gloom. The water is suspiciously clear.',
+  'A stone fountain burbles in the gloom. The water is suspiciously clearer than it smells...',
   'A golden fountain shaped like a very large man pointing at himself. Water trickles from his mouth.',
-  'A cracked marble fountain. A sign says DRINKING WATER, PROBABLY.'
+  'A cracked marble fountain. A sign says DRINKING WATER, PROBABLY.',
+  'A fountain stands in a knee-deep swampy puddle. The banner above it says DRAINED! Several pairs of eyes blink at you from the swamp.',
+  'A fountain with a golden spout as big as a barrel, and a trickle as thin as a thread.',
+  'A fountain carved as two golden swans. One of them is looking the other way, and has been for years.',
+  'A fountain gurgles loudly (about how well it is gurgling).',
+  'A fountain topped by a golden statue of a very large man on a horse. The horse looks exhausted.',
+  'A fountain carved as a pair of golden hands, spread wide to show how much water there is. There is not much water.'
 ];
 
 const Shrines = {
@@ -60,7 +71,7 @@ const Shrines = {
       Player.hurt(dmg);
       return `A bolt of divine disapproval knocks you flat for ${dmg} damage.`;
     },
-    () => 'Your prayer goes straight to voicemail. Nothing happens.'
+    () => 'Your prayer goes unanswered. The god is out hunting, and has left no word of when he will be back. Nothing happens.'
   ],
 
   drinks: {
@@ -77,7 +88,7 @@ const Shrines = {
       () => {
         const gold = Treasure.purse();
         state.player.gold += gold;
-        return `As you drink, your fingers find coins at the bottom: ${gold} gold!`;
+        return `As you drink, your fingers wander lazily—you find coins at the bottom! +${gold} gold.`;
       },
       () => {
         const xp = 10 + 5 * state.depth;
@@ -89,7 +100,7 @@ const Shrines = {
       () => {
         const steps = poisonSteps();
         state.player.poison = Math.max(state.player.poison || 0, steps);
-        return `It tastes of gold. What hot shame and arrogance maybe tastes like. Poisoned for ${steps} steps.`;
+        return `It tastes like what maybe hot shame and arrogance tastes like? Poisoned for ${steps} steps.`;
       },
       () => {
         const dmg = trapDamage(4);
@@ -144,7 +155,7 @@ const Shrines = {
 
   visitFountain() {
     const p = state.player;
-    if (this.spent(p.x, p.y)) return UI.log('The fountain is dry. A piece of lint sits at the bottom.');
+    if (this.spent(p.x, p.y)) return UI.log('The fountain is dry. A few mossy pebbles sit at the bottom.');
     UI.prompt(pick(FOUNTAIN_SIGHTS), 'Drink [Enter]', 'Leave it [Del]',
       () => this.drink(),
       () => UI.log("You decide you're not that thirsty."));

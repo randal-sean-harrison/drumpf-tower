@@ -313,6 +313,23 @@ const GameMap = {
         if (this.isVisible(x, y)) state.level.seen[y][x] = true;
   },
 
+  // The mapmaker's sketch: show every open square and the walls around it. Returns which
+  // way the stairs are ("north-east"), or '' if you're standing on them.
+  revealAll() {
+    let stairs = null;
+    state.level.tiles.forEach((row, y) => row.forEach((tile, x) => {
+      if (tile === TILES.WALL) return;
+      if (tile === TILES.STAIRS) stairs = { x, y };
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) state.level.seen[y + dy][x + dx] = true;
+    }));
+    if (!stairs) return '';
+    const dx = stairs.x - state.player.x, dy = stairs.y - state.player.y;
+    const ns = Math.abs(dy) * 2 > Math.abs(dx) ? (dy < 0 ? 'north' : 'south') : '';
+    const ew = Math.abs(dx) * 2 > Math.abs(dy) ? (dx < 0 ? 'west' : 'east') : '';
+    return [ns, ew].filter(Boolean).join('-');
+  },
+
   // Camera target: player centred, clamped to the map edges.
   cameraTarget() {
     // Phones: the view runs on past the top wall, so the hero never walks under the music buttons.

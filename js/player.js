@@ -143,7 +143,7 @@ const Player = {
     p.tan = 0;
     delete p.tanStat;
     this.recalcMaximums();
-    UI.log(`The spray tan finally flakes off. Your ${this.statName(key)} returns.`, 'good');
+    UI.log(`The orange powder finally flakes off. Your ${this.statName(key)} returns.`, 'good');
   },
 
   // Snuffed-torch trap: your torch flares back up on the next floor.
