@@ -326,6 +326,12 @@ const SPRITES = {
     '...bbbbbbbbbb...', '..bb.BBBBBBb.bb.', '..f..BBBBBBB..f.', '.....BBBBBBB....',
     '.....bb...bb....', '.....bb...bbnnn.', '....bbb..bbb...n', '..............n.'
   ],
+  fallenking: [   // the Ringwraith: a faded king, crown askew, dripping a little
+    '................', '....y.yy.y......', '....yyyyyy......', '....ssssss......',
+    '...Bsrssrs......', '...BssssssB.....', '...B.skks.B.....', '......ss..B.....',
+    '...eeeeeeee.....', '..eeePyyPeee....', '..ee.PPPP.ee....', '.ss.PPPPPP.ssy..',
+    '.y..PPPPPP..s...', '...ePPPPPPe.....', '...e.PP.PPe.....', '.....P...P......'
+  ],
   ghoul: [
     '................', '.....eeeeee.....', '....eeeeeeee....', '....eyeeeeye....',
     '....eeeeeeee....', '....ekwkwkwe....', '.....eRRRRe.....', '......eRRe......',
@@ -505,6 +511,12 @@ const SPRITES = {
     '.g.gffffffg.g...', '...gfrffrfg.....', '...gffkkffg.....', '....ffffff......',
     '...GGGGGGGG.....', '..fGGGGGGGGf....', '..f.GGGGGG.f....', '....GGGGGG......',
     '...GGGGGGGG.....', '...GGGGGGGG.....', '..GGGGGGGGGG....', '................'
+  ],
+  spiritnaga: [
+    '................', '.....PPPPPP.....', '....PPkkkkPP....', '...PPkffffkPP...',
+    '...PPkrffrkPP...', '...PPkffffkPP...', '....PPkffkPP....', '.....PprrpP.....',
+    '......prrp......', '......prrp....p.', '..PPPPprrpPPP.p.', '.PpppppyypppPPp.',
+    '.PpPPPPPPPPpPP..', '..PPppppppppPPP.', '.PppPPPPPPPPppP.', '..PPPPPPPPPPPP..'
   ],
   couatl: [
     '................', 'r..............r', 'ry............yr', 'ryu...cccc...uyr',

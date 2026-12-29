@@ -25,9 +25,8 @@ const CONFIG = {
   CLEAR_BONUS_STEP: 5,   // ...plus this much more for each floor above it
   THIEF_EXTRA_CHESTS: 2, // thieves find this many more per level
   PENTHOUSE: 30,         // the top floor: Drumpf the Lich's golden hall (penthouse.js)
-  MONK_FIRST: 2,         // the monk's first stop, early on, and then...
-  MONK_EVERY: 3,         // the monk rests on every Nth floor (3 = floors 3, 6, 9...), and just below the penthouse
-  REST_SHARE: 0.5,       // climbing to a new floor gives back this share of your full HP
+  MONK_EVERY: 4,         // the monk rests on every Nth floor (4 = floors 4, 8, 12...)
+  REST_SHARE: 1,         // you rest on the stairs between floors: this share of your full HP and mana comes back (0 = none)
   TRUMP_SCORE: 8,        // the Trump Card saves your life, but every ability becomes this
   THIEF_EVADE_ROLL: 3,   // thief dodges a trap if the wheel stops on this or higher (3 = 67%)
   EVADE_ROLL: 5,         // every other class needs this or higher (5 = 33%)
@@ -68,7 +67,7 @@ const CONFIG = {
   IDOL_CHANCE: 0.1,      // ...and a hoard is a golden idol (+1 to a key ability) this often
   TRADE_CHANCE: 0.25,    // a good chest holds the trading pendant (move a point between abilities) this often
   // Fights: a monster sometimes spends a turn winding up a big attack, and says so first.
-  WINDUP_CHANCE: 0.3,    // how often a monster winds up instead of attacking
+  WINDUP_CHANCE: 0.3,    // how often a monster gets its special attack ready instead of attacking (specials.js)
   WINDUP_DICE: 2,        // a big attack always lands, and rolls the monster's attack die this many times
   BRACE_BIG: 0.25,       // bracing lets this share of a big attack through...
   BRACE_SMALL: 0.5,      // ...and this share of an ordinary one
@@ -82,6 +81,12 @@ const CONFIG = {
   TANTRUM_ATTACK: 1.35,  // Drumpf's last stage: his attack grows this many times
   APPEALS_MAX: 3,        // Drumpf's lawyers can appeal this many times...
   APPEAL_HEAL: 0.12,     // ...and each one that succeeds gives back this share of his HP
+  FLEE_BUSY: 6,          // added to your roll to flee while a monster is getting its special ready
+  SONG_TURNS: 4,         // specials: a song keeps you from your special skill this many extra turns
+  STEAL_SHARE: 0.15,     // ...a thief takes this share of your gold (at least 5)
+  REGROW_SHARE: 0.15,    // ...a monster that heals gets back this share of its HP
+  RAGE_ATTACK: 1.2,      // ...and one in a rage has its attack grow this many times
+  RUST_BONUS: 3,         // ...rusted armour: added to that monster's rolls to hit you
   CURSE_RATE: 0.5,       // monsters' curses (`curse` in monsters.js) land this share as often as listed: 1 = in full, 0 = never
   XP_PER_LEVEL: 120,     // next level needs (your LVL x this) XP; higher = tougher
   HEAL_PRICE: 2,         // monk: gold per hit point

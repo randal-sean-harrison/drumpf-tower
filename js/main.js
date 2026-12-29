@@ -8,6 +8,25 @@ const KEY_MOVES = {
   arrowright: [1, 0], d: [1, 0]
 };
 
+// How you rested on the way up to a new floor. All of them are shuffled and used once
+// each before any comes round again (Game.restStory). Add or change lines freely.
+const REST_STORIES = [
+  'There is time to rest on the stairs before you go on. You bind your wounds, eat something that was probably cheese—meat? No, certainly cheese...and doze.',
+  'You sit down on the stairs for just a moment. You wake hours later with your boots on the wrong feet, and no idea how.',
+  'You find a quiet landing, and a blanket somebody left behind. You decide to ignore the smell.',
+  'You make camp on the stairs and count your fingers. Ten. You count your toes. Also ten! You haven’t felt this good in floors.',
+  'You sleep on the stairs, beneath a portrait of his lordship. Its eyes follow you all night, but it never once offers to help.',
+  'You bandage your wounds with a strip of tapestry that shows a great victory that never happened.',
+  'You light a small fire on the landing and boil your last turnip. It is the finest meal ever served in this tower.',
+  'You rest on the stairs with one eye open. Then the other one.',
+  'A mouse shares your landing, and half of your bread. It wishes you luck. It has seen what’s up there.',
+  'You nap on the stairs, using your boots as a pillow. You will not be doing that again.',
+  'You doze off on the landing. Something tucks you in. You decide not to look.',
+  'You rest on the stairs and sing yourself a lullaby. From somewhere above, something joins in.',
+  'You sit on the stairs and share your supper with a rat. The rat does most of the sharing.',
+  'You find a golden chair on the landing. It is the least comfortable chair you have ever slept in.'
+];
+
 const Game = {
   toCreation() {
     $('#hero-name').val('');          // a new hero, a new name (re-rolling keeps it)
@@ -56,23 +75,38 @@ const Game = {
     Player.washOff();
     Player.relight();
     Shrines.fade();
-    const healed = Player.heal(Math.ceil(state.player.maxHp * CONFIG.REST_SHARE));
-    Player.restoreMana(state.player.maxMp);
+    Player.heal(Math.ceil(state.player.maxHp * CONFIG.REST_SHARE));      // a rest on the stairs
+    if (CONFIG.REST_SHARE) state.player.poison = 0;
+    Player.restoreMana(Math.ceil(state.player.maxMp * CONFIG.REST_SHARE));
     UI.updateHud();
-    if (Save.auto()) UI.log('The bats jot down your progress. (Autosaved.)');
-    this.arrive(healed);
-    Save.auto();                         // again, so the save has the arrival messages too
+    this.arrive();
+  },
+
+  // The next resting story from this hero's shuffled pile (kept with the hero, so it's saved).
+  // When the pile runs out it's reshuffled, never starting with the one just used.
+  restStory() {
+    const p = state.player;
+    p.rests = (p.rests || []).filter(i => i < REST_STORIES.length);
+    if (!p.rests.length) {
+      p.rests = shuffle(REST_STORIES.map((story, i) => i));
+      if (p.rests[0] === p.lastRest) p.rests.push(p.rests.shift());
+    }
+    p.lastRest = p.rests.shift();
+    return REST_STORIES[p.lastRest];
   },
 
   // What you're told on reaching a new floor.
-  arrive(healed) {
+  arrive() {
+    if (CONFIG.REST_SHARE) UI.log(`${this.restStory()} Your health and mana return.`, 'good');
     if (Penthouse.is()) {
-      UI.log(`The Penthouse. Everything is gold, even the things that shouldn't be. Your mana returns.${healed ? ` (+${healed} HP.)` : ''} At the end of the red carpet, Drumpf the Lich waits on his throne.`, 'bad');
+      UI.log(`The Penthouse. Everything is gold, even the things that shouldn't be. At the end of the red carpet, Drumpf the Lich waits on his throne.`, 'bad');
+      UI.log('He hasn’t noticed you yet. This would be a very good moment to save...');
       return;
     }
-    UI.log(`Floor ${state.depth}. The air grows grumpier. Your mana returns.${healed ? ` You catch your breath (+${healed} HP).` : ''}`);
+    UI.log(`Floor ${state.depth}. The air grows grumpier.`);
     if (GameMap.hasMonk(state.depth)) UI.log('A small bell chimes. A wandering monk is resting on this floor.', 'good');
     this.announceLairs();
+    UI.log('All is quiet on the stairs. A good moment to save, before something notices you...');
   },
 
   // Said at the stairs while chests are still unopened on this floor.

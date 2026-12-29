@@ -80,6 +80,7 @@ const Penthouse = {
 
   rally() {
     Combat.windUp({
+      type: 'blow',
       tell: 'Drumpf steps out onto the balcony, and the crowd below leans in...',
       blow: 'Drumpf weaves until the candles burn out, without once reaching the point',
       resolve(m, braced) {
@@ -96,7 +97,8 @@ const Penthouse = {
 
   appeal() {
     state.combat.windup = {
-      status: 'Filing an appeal',                  // (bracing is no help, so Brace doesn't light up)
+      type: 'trick',
+      status: 'Filing an appeal!',
       resolve(m, braced, struck) {
         if (struck) return UI.combatLog('Your blow scatters the parchments. The appeal is thrown out!', 'good');
         const healed = Math.min(m.maxHp - m.hp, Math.round(m.maxHp * CONFIG.APPEAL_HEAL));
@@ -109,6 +111,7 @@ const Penthouse = {
 
   fired() {
     Combat.windUp({
+      type: 'blow',
       tell: 'Drumpf jabs a withered finger at you and draws a very deep breath...',
       blow: '"YOU\'RE FIRED!" howls Drumpf, and the windows shatter',
       resolve(m, braced) {

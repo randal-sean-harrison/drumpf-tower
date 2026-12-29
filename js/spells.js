@@ -43,7 +43,7 @@ const SPELLS = [
       }
       m.dazed = m.boss ? 1 : wits ? 3 : 2;       // loses this many turns, starting now
       if (wits) Combat.learn(m);
-      const forgot = state.combat.windup ? ' The big attack is quite forgotten.' : '';
+      const forgot = state.combat.windup ? ' Whatever it was about to do is quite forgotten.' : '';
       state.combat.windup = null;
       return { text: `You ask ${m.boss ? m.personalName : `the ${m.name}`} a very hard riddle.${forgot}`, kind: 'good' };
     }

@@ -2,10 +2,8 @@
    Turn-based fighting. The monsters themselves are listed in monsters.js.
    Spells live in spells.js, class abilities in abilities.js.
 
-   BIG ATTACKS: a monster sometimes spends its turn winding up (its `tell`), and
-   lets fly on its next one (its `blow`). In between, you can Brace (it barely
-   hurts, and leaves the monster open to your next blow), Befuddle it (the attack
-   is forgotten), finish it off, or grit your teeth.
+   SPECIAL ATTACKS: a monster sometimes spends its turn getting its special ready,
+   and uses it on the next one. What stops it depends on its type: see specials.js.
    WEAKNESSES: every monster has one (`weak`), found by trying things:
      fire      Ember Bolt and Sacred Flame hurt it more
      steel     weapon blows hurt it more
@@ -56,7 +54,8 @@ const Combat = {
   // after: something to do once you walk away from the fight alive.
   start(monster, after) {
     state.combat = { monster: monster || this.spawn(), after, over: false, menu: false, busy: false, abilityCooldown: 0,
-                     windup: null, braced: false, opening: false, struck: false, note: '' };
+                     windup: null, braced: false, opening: false, struck: false, note: '',
+                     stunned: false, held: false, rusted: false };      // what specials can do to you (specials.js)
     if (state.combat.monster.boss) Penthouse.begin(state.combat.monster);
     UI.showScreen('combat');
     Sound.boom();                                  // something attacks!
@@ -146,9 +145,10 @@ const Combat = {
   flee() {
     if (!this.active()) return;
     if (Shrines.has('noFlee')) return UI.combatLog('You have never run from anything, and everybody has heard you say so.');   // costs no turn
+    if (state.combat.held) return UI.combatLog(`${this.it(state.combat.monster)} has hold of you! Hurt it to get free.`);   // nor this
     state.combat.menu = false;
-    const m = state.combat.monster;
-    if (die(20) + modifier(state.player.stats.dex) >= 8 + m.level) {
+    const m = state.combat.monster, busy = state.combat.windup ? CONFIG.FLEE_BUSY : 0;
+    if (die(20) + modifier(state.player.stats.dex) + busy >= 8 + m.level) {
       UI.combatLog('You flee with tremendous dignity. Some people would say the most dignity. The most dignity and the best dignity. Tremendous, tremendous. Dignity.');
       this.dropCoins();
       return this.finish();
@@ -201,7 +201,18 @@ const Combat = {
     const braced = combat.braced, struck = combat.struck, windup = combat.windup;
     combat.braced = combat.struck = false;
 
-    if (m.dazed > 0) {
+    if (combat.held) {                             // caught in its grip until you hurt or befuddle it
+      if (struck || m.dazed > 0) {
+        combat.held = false;
+        UI.combatLog('You wrench yourself free!', 'good');
+      } else {
+        const dmg = Math.ceil(die(m.attack) / 3);
+        Player.hurt(dmg);
+        UI.combatLog(`${this.it(m)} squeezes you for ${dmg}.`, 'bad');
+      }
+    }
+    if (p.hp <= 0) {                               // squeezed to death: nothing more to do
+    } else if (m.dazed > 0) {
       m.dazed--;
       UI.combatLog(`${this.it(m)} is too busy thinking to attack.`);
     } else if (windup) {                           // the big attack it promised
@@ -210,8 +221,7 @@ const Combat = {
       else this.unleash(m, windup, braced);
     } else if (m.boss && Penthouse.turn(m)) {      // Drumpf: a new stage, or one of his tricks
     } else if (!m.boss && !m.justSwung && Math.random() < CONFIG.WINDUP_CHANCE) {
-      this.windUp({ tell: `${this.it(m)} ${m.tell || 'draws back for a mighty blow...'}`,
-                    blow: `${this.it(m)} ${m.blow || 'lets fly'}` });
+      Specials.begin(m);
     } else {
       m.justSwung = false;
       this.attack(m, braced);
@@ -220,14 +230,19 @@ const Combat = {
     UI.updateCombat();
     if (p.hp <= 0) {
       UI.combatLog('Your torch gutters out...', 'bad');
-      this.finish();
+      return this.finish();
+    }
+    if (combat.stunned) {                          // you lose a turn: straight on to its next one
+      combat.stunned = false;
+      UI.combatLog('You lose a turn.', 'bad');
+      this.endTurn();
     }
   },
 
   // An ordinary attack: a roll to hit, then its attack die.
   attack(m, braced) {
     const p = state.player;
-    if (die(20) + m.level < 11 + modifier(p.stats.dex) + Shrines.guardBonus()) {   // a Ward makes you harder to hit
+    if (die(20) + m.level + (state.combat.rusted ? CONFIG.RUST_BONUS : 0) < 11 + modifier(p.stats.dex) + Shrines.guardBonus()) {   // a Ward makes you harder to hit
       return UI.combatLog(`${this.it(m)} misses and mutters.`);
     }
     const dmg = Math.ceil(die(m.attack) * (braced ? CONFIG.BRACE_SMALL : 1));
@@ -237,25 +252,28 @@ const Combat = {
     if (p.hp > 0 && m.curse && Math.random() < m.curse * CONFIG.CURSE_RATE) this.curse(m);
   },
 
-  // Announce a big attack; it lands on the monster's next turn. The first few
-  // times, each hero is told what to do about it.
+  // Announce a special; it lands on the monster's next turn. The first couple of
+  // times for each type, the hero is told what to do about it.
   windUp(windup) {
     const p = state.player;
     state.combat.windup = windup;
     UI.combatLog(windup.tell, 'warn');
-    p.warned = (p.warned || 0) + 1;
-    if (p.warned <= 3) UI.combatLog(`A big attack is coming! ${Shrines.has('noBrace') ? '' : 'Brace for it, or '}Befuddle it so it forgets.`);
+    const type = windup.type || 'blow';
+    p.warned = typeof p.warned === 'object' ? p.warned : {};
+    p.warned[type] = (p.warned[type] || 0) + 1;
+    if (p.warned[type] <= 2) UI.combatLog(type === 'blow' && Shrines.has('noBrace') ? 'A heavy blow is coming. Befuddle it, or run!' : SPECIAL_TYPES[type].tip);
   },
 
-  // The big attack lands. Braced, it barely hurts and leaves the monster open.
-  unleash(m, windup, braced) {
+  // A heavy blow lands. Braced, it barely hurts and leaves the monster open.
+  // scale: a share of its full damage. effect: what else it does (specials.js).
+  unleash(m, windup, braced, scale = 1, effect = null) {
     let dmg = 0;
     for (let i = 0; i < CONFIG.WINDUP_DICE; i++) dmg += die(m.attack);
-    if (braced) dmg = Math.ceil(dmg * CONFIG.BRACE_BIG);
+    dmg = Math.ceil(dmg * scale * (braced ? CONFIG.BRACE_BIG : 1));
     if (Shrines.has('thick')) dmg = Math.ceil(dmg * Shrines.has('thick'));
     m.justSwung = true;                            // never two in a row
     Player.hurt(dmg);
-    UI.combatLog(`${windup.blow}. ${braced ? `You were ready: only ${dmg} damage.` : `You take ${dmg} damage!`}`, 'bad');
+    UI.combatLog(`${windup.blow}. ${braced ? `You were ready: only ${dmg} damage.` : `You take ${dmg} damage!`}${effect ? ` ${effect(m, dmg)}`.trimEnd() : ''}`, 'bad');
     UI.flash('#panel-hero', 'bad');
     if (!braced || state.player.hp <= 0) return;
     state.combat.opening = true;
@@ -281,11 +299,12 @@ const Combat = {
     const reward = m.lair ? CONFIG.LAIR_REWARD : 1;
     const gold = Shrines.gold(die(10) * m.level * reward), xp = m.level * 12 * reward;
     const taxed = Shrines.has('gold') < 1 ? ' after taxes' : '';
-    p.gold += gold;
+    p.gold += gold + (m.loot || 0);
     p.kills++;
     UI.deathMark();
     UI.combatLog(`${this.it(m)} is vanquished! +${xp} XP, +${gold} gold${taxed}.`, 'good');
     UI.log(`You defeated ${this.called(m)}. +${xp} XP, +${gold} gold${taxed}.`, 'good');
+    if (m.loot) UI.combatLog(`You take back your ${m.loot} gold.`, 'good');
     const before = p.level;
     Player.gainXp(xp);
     if (p.level > before) UI.combatLog(`LEVEL UP! You are now level ${p.level}.`, 'good');
