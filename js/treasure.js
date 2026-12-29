@@ -299,6 +299,7 @@ const Treasure = {
     if (GameMap.chestsLeft()) return;
     const gold = this.clearBonus(state.depth);
     state.player.gold += gold;
+    Sound.royal();
     const message = `Every coffer on floor ${state.depth} is yours! Bonus: ${gold} gold.`;
     UI.log(message, 'good');
     UI.updateHud();

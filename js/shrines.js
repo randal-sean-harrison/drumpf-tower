@@ -3,8 +3,8 @@
    every floor has one of each (CONFIG.SHRINE_CHANCE and
    CONFIG.FOUNTAIN_CHANCE are 1). Step on one and choose: pray / drink, or leave it.
    Each works once: then the candles go out, or the fountain runs dry.
-     - Praying usually blesses you (CONFIG.BLESSING_CHANCE), otherwise curses
-       you. A blessing or curse that lasts stays until the next floor, one at a
+     - Praying costs as much as you like (OFFERINGS): the more of your purse you
+       give, the likelier a blessing, and otherwise you're cursed. A blessing or curse that lasts stays until the next floor, one at a
        time, and shows in the side panel.
      - Drinking is mostly good (CONFIG.FOUNTAIN_GOOD_CHANCE), sometimes not.
    To add an outcome, add a function to the right list: it returns its message,
@@ -55,6 +55,21 @@ const SHRINE_SIGHTS = [
   'A cracked shrine to the Goddess of Second Chances. She looks like she has given a few too many.'
 ];
 
+// What you can give when you pray. share: how much of your purse (or of a small sum that
+// grows with the floor, if your purse is nearly empty). chance: how often it earns a
+// blessing. mood: shown under the choice, as a clue to the odds. thanks: said before the
+// blessing, if you get one.
+const OFFERINGS = [
+  { label: 'Thoughts and prayers', share: 0,    chance: 0.35, mood: 'Nobody up there is listening',
+    thanks: 'Against all odds, somebody was listening.' },
+  { label: 'A few coins',          share: 0.1,  chance: 0.55, mood: 'Somebody up there glances down',
+    thanks: 'The coins vanish before they land.' },
+  { label: 'A fair offering',      share: 0.25, chance: 0.75, mood: 'Somebody up there leans in',
+    thanks: 'The coins vanish, and the air grows a good deal friendlier.' },
+  { label: 'A lordly sum',         share: 0.5,  chance: 0.9,  mood: 'Somebody up there has always liked you', choice: true,
+    thanks: 'Trumpets sound! You have been a dear, dear friend of the heavens ever since a moment ago. Name your favor.' }
+];
+
 const FOUNTAIN_SIGHTS = [
   'A stone fountain burbles in the gloom. The water is suspiciously clearer than it smells...',
   'A golden fountain shaped like a very large man pointing at himself. Water trickles from his mouth.',
@@ -72,18 +87,18 @@ const Shrines = {
 
   /* ---- what can happen ---- */
   blessings: [
-    () => Shrines.bless('might', 'A warm light settles on your shoulders. Blessed with Might: +2 to hit on this floor.'),
-    () => Shrines.bless('ward', 'A faint golden shell shimmers around you. Blessed with a Ward: monsters on this floor find you harder to hit.'),
+    Object.assign(() => Shrines.bless('might', 'A warm light settles on your shoulders. Blessed with Might: +2 to hit on this floor.'), { id: 'might', note: '+2 to hit' }),
+    Object.assign(() => Shrines.bless('ward', 'A faint golden shell shimmers around you. Blessed with a Ward: monsters on this floor find you harder to hit.'), { id: 'ward', note: 'Monsters find you harder to hit' }),
     Object.assign(() => Shrines.bless('sight', 'Your eyes sting, then clear. Blessed with Sight: you can see every trap on this floor.'),
-      { pointless: () => state.player.classId === 'thief' }),     // thieves see them anyway
-    () => Shrines.bless('fortune', 'Your purse feels heavier already. It isn’t. But it will be. Blessed with Fortune: double gold on this floor.'),
+      { id: 'sight', note: 'See every trap', pointless: () => state.player.classId === 'thief' }),     // thieves see them anyway
+    Object.assign(() => Shrines.bless('fortune', 'Your purse feels heavier already. It isn’t. But it will be. Blessed with Fortune: double gold on this floor.'), { id: 'fortune', note: 'Double gold' }),
     Object.assign(() => Shrines.bless('luck', 'A coin lands on its edge and glints at you. Blessed with Luck: you dodge traps like a thief on this floor.'),
-      { pointless: () => state.player.classId === 'thief' }),
+      { id: 'luck', note: 'Dodge traps like a thief', pointless: () => state.player.classId === 'thief' }),
     Object.assign(() => Shrines.bless('soft', 'Your boots forget how to squeak. Blessed with Soft Shoes: whoever is asleep on this floor stays asleep until you attack.'),
-      { pointless: () => !Lairs.all().some(l => !l.awake) }),
-    () => Shrines.bless('zeal', 'You feel very sure of yourself, for no reason at all. Blessed with Zeal: your special skill is ready every 2 turns on this floor.'),
-    () => Shrines.bless('thick', 'Insults bounce off you. So do most clubs. Blessed with Thick Skin: big attacks do half damage on this floor.'),
-    () => Shrines.bless('second', 'The goddess sighs. "Fine. One more." Blessed with a Second Chance: the first blow that would kill you on this floor, won’t.'),
+      { id: 'soft', note: 'Sleepers stay asleep', pointless: () => !Lairs.all().some(l => !l.awake) }),
+    Object.assign(() => Shrines.bless('zeal', 'You feel very sure of yourself, for no reason at all. Blessed with Zeal: your special skill is ready every 2 turns on this floor.'), { id: 'zeal', note: 'Special skill every 2 turns' }),
+    Object.assign(() => Shrines.bless('thick', 'Insults bounce off you. So do most clubs. Blessed with Thick Skin: big attacks do half damage on this floor.'), { id: 'thick', note: 'Big attacks do half damage' }),
+    Object.assign(() => Shrines.bless('second', 'The goddess sighs. "Fine. One more." Blessed with a Second Chance: the first blow that would kill you on this floor, won’t.'), { id: 'second', note: 'Survive one killing blow' }),
     Object.assign(() => {
       const p = state.player;
       p.hp = p.maxHp;
@@ -91,7 +106,7 @@ const Shrines = {
       p.poison = 0;
       p.confused = 0;
       return 'The candles flare. Every ache, every lie, every drop of poison melts away. You are fully restored.';
-    }, { pointless: () => Shrines.unhurt() && state.player.mp === state.player.maxMp && !state.player.confused })
+    }, { title: 'Restoration', note: 'All your health and mana', pointless: () => Shrines.unhurt() && state.player.mp === state.player.maxMp && !state.player.confused })
   ],
 
   curses: [
@@ -185,11 +200,15 @@ const Shrines = {
   visitShrine() {
     const p = state.player;
     if (this.spent(p.x, p.y)) return UI.log('The shrine is silent now. Its candles are cold.');
-    UI.prompt(pick(SHRINE_SIGHTS), 'Pray [Enter]', 'Leave it [Del]',
-      () => this.pray(),
-      () => UI.log('You leave the shrine in peace. It seems relieved.'));
-    state.modal.enter = true;
-    state.modal.del = true;
+    UI.choose(`${pick(SHRINE_SIGHTS)} What will you offer?`, [
+      ...OFFERINGS.map(offer => {
+        const cost = this.cost(offer), poor = cost > p.gold;
+        return { label: cost ? `${offer.label}: ${cost} gold` : offer.label, disabled: poor,
+          note: poor ? `You have ${p.gold || 'no'} gold` : offer.mood, pick: () => this.pray(offer) };
+      }),
+      { label: 'Leave it', note: 'Keep your gold and your distance',
+        pick: () => UI.log('You leave the shrine in peace. It seems relieved.') }
+    ]);
   },
 
   visitFountain() {
@@ -202,11 +221,38 @@ const Shrines = {
     state.modal.del = true;
   },
 
-  pray() {
-    const p = state.player;
+  // The price of an offering: a share of your purse, but never less than that share of
+  // a modest purse for this floor (so spending up first doesn't make a lordly sum cheap).
+  cost(offer) {
+    return Math.round(offer.share * Math.max(state.player.gold, CONFIG.OFFERING_BASE + CONFIG.OFFERING_STEP * state.depth));
+  },
+
+  pray(offer) {
+    const p = state.player, cost = this.cost(offer);
     this.use(p.x, p.y);
-    const blessed = Math.random() < CONFIG.BLESSING_CHANCE;
-    this.result(blessed ? this.blessings : this.curses, blessed, 'divine disapproval');
+    p.gold -= cost;
+    if (Math.random() < offer.chance) {
+      if (offer.choice) return this.favor(offer);
+      return this.result(this.blessings, true, '', { before: `${offer.thanks} ` });
+    }
+    // Ignored, or worse. Pray for nothing, and something may come for you instead.
+    if (!cost && Math.random() < CONFIG.STINGY_FIGHT_CHANCE) {
+      this.fight = Combat.spawn();
+      const message = 'Your thoughts and your prayers are received, and laughed at. Something is sent down to collect a proper offering.';
+      UI.log(message, 'bad');
+      return Treasure.announce(message, this.fight);
+    }
+    this.result(this.curses, false, 'divine disapproval', { after: cost ? ' There are no refunds.' : '' });
+  },
+
+  // A lordly sum: the heavens let you choose between two blessings.
+  favor(offer) {
+    const two = shuffle(this.blessings.filter(o => !(o.pointless && o.pointless()))).slice(0, 2);
+    UI.updateHud();
+    UI.choose(offer.thanks, two.map(blessing => ({
+      label: blessing.title || BLESSINGS[blessing.id].name, note: blessing.note,
+      pick: () => this.result([blessing], true, '')
+    })));
   },
 
   drink() {
@@ -217,9 +263,10 @@ const Shrines = {
   },
 
   // Pick one that would do something, show it, then death, a fight, or carry on.
-  result(list, good, killer) {
+  // before, after: extra words around its message.
+  result(list, good, killer, { before = '', after = '' } = {}) {
     this.fight = null;
-    const message = pick(list.filter(o => !(o.pointless && o.pointless())))();
+    const message = before + pick(list.filter(o => !(o.pointless && o.pointless())))() + after;
     UI.log(message, good ? 'good' : 'bad');
     UI.updateHud();
     if (state.player.hp <= 0) return Game.die(killer);

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!--
+  DRUMPF TOWER — strategies.html
+  How to win. Plain text: edit it here. The numbers come from js/state.js, js/classes.js
+  and js/specials.js, so check this page if you change those.
+  The menu, header and footer are repeated on each of the four guide pages
+  (about, bestiary, features, strategies). Styles: css/guide.css.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winning strategies — Drumpf Tower</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/guide.css?v=5">
+</head>
+<body class="guide">
+  <header class="guide-head">
+    <a class="guide-title" href="index.html">Drumpf Tower</a>
+    <nav class="guide-nav" aria-label="Guide">
+      <a href="about.html">About</a>
+      <a href="bestiary.html">Bestiary</a>
+      <a href="features.html">Features</a>
+      <a href="strategies.html" aria-current="page">Strategies</a>
+      <a class="play" href="index.html">Back to the tower</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Winning strategies</h1>
+    <p class="lead">You can win this game with patience, a little arithmetic and a willingness to run away. You
+      cannot win it by pressing Fight. People have tried.</p>
+
+    <nav class="contents" aria-label="On this page">
+      <a href="#hero">Choosing a hero</a>
+      <a href="#combat">Combat</a>
+      <a href="#floor">Working a floor</a>
+      <a href="#gold">Gold</a>
+      <a href="#levels">Growing stronger</a>
+      <a href="#saving">Saving</a>
+      <a href="#drumpf">Facing Drumpf</a>
+    </nav>
+
+    <section id="hero">
+      <h2>Choosing a hero</h2>
+      <p>If this is your first climb, play a <strong>Cleric</strong>. If you want to suffer, play a
+        <strong>Sorcerer</strong>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Class</th><th>Key abilities</th><th>What they are good for</th></tr></thead>
+          <tbody>
+            <tr><td>Cleric</td><td>Wisdom, Constitution</td><td>Sacred Flame never misses and heals you as it burns. The most forgiving class.</td></tr>
+            <tr><td>Ranger</td><td>Dexterity, Wisdom</td><td>Hits often, dodges well, and can heal. A good second choice.</td></tr>
+            <tr><td>Thief</td><td>Dexterity, Intelligence</td><td>More coffers, sees every trap, dodges most of them, and often slips past sleeping guards.</td></tr>
+            <tr><td>Fighter</td><td>Strength, Constitution</td><td>The most health and a heavy blow, but little mana for healing.</td></tr>
+            <tr><td>Paladin</td><td>Strength, Charisma</td><td>Holy Smite never misses, and Charisma powers the healing.</td></tr>
+            <tr><td>Wizard</td><td>Intelligence, Wisdom</td><td>Plenty of mana and the strongest spells. Do not get hit.</td></tr>
+            <tr><td>Sorcerer</td><td>Charisma, Constitution</td><td>Wild Surge hits hardest of all, and sometimes hits you. The hardest class.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Every hero starts with the same 62 points. Re-rolling moves them around but never adds to them, so do not
+        wait for a miracle. Look for good scores in your two key abilities, then in these:</p>
+      <ul>
+        <li><strong>Dexterity</strong> helps every class. It decides whether you hit, whether you are hit, and whether you get away.</li>
+        <li><strong>Constitution</strong> is your health.</li>
+        <li><strong>Strength</strong> is the damage behind Fight, whatever weapon you carry.</li>
+        <li><strong>Charisma</strong> does nothing in a fight unless you are a Paladin or a Sorcerer.</li>
+      </ul>
+    </section>
+
+    <section id="combat" class="signals">
+      <h2>Combat</h2>
+      <p>Watch the monster. Before a special attack it always spends a turn getting ready. The
+        box under its health tells you what is coming, and the right buttons light up.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>When it says</th><th>Do this</th><th>Or else</th></tr></thead>
+          <tbody>
+            <tr><td>Winding up!</td><td><strong>Brace.</strong> You take a quarter of the damage, and your next blow does half as much again.</td><td>A very heavy hit, and sometimes venom or a lost turn.</td></tr>
+            <tr><td>Casting a spell!</td><td><strong>Befuddle it</strong>, or flee. Bracing does nothing.</td><td>You are turned to stone, dazed, drained or cursed.</td></tr>
+            <tr><td>Up to something!</td><td><strong>Hurt it</strong> before it finishes.</td><td>It steals your gold, heals itself or grabs hold of you.</td></tr>
+            <tr><td>Losing its temper!</td><td><strong>Befuddle it</strong>, or flee.</td><td>It hits harder for the rest of the fight.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Always keep 2 mana for Befuddle.</strong> It can fail, but when it works it spoils any special attack, and the monster loses a turn or more.</li>
+        <li><strong>Use your special skill at once.</strong> It is ready when a fight starts, and again every four turns. Saving it wastes it.</li>
+        <li><strong>Heal early.</strong> At a third of your health, a special attack can finish you. Heal before that, not after.</li>
+        <li><strong>Look for the weakness.</strong> Every monster has one. Fire means Ember Bolt or Sacred Flame, Steel means weapons, Wits means Befuddle, and Patience means Brace. Once found, it is written on that monster's card for good.</li>
+        <li><strong>Run sooner than you would like.</strong> Fleeing costs you a pouch of gold, but it is easier while a monster is busy getting ready. You cannot flee from one that has hold of you, so hurt it first.</li>
+      </ul>
+    </section>
+
+    <section id="floor">
+      <h2>Working a floor</h2>
+      <p>The guard at the stairs is the only fight you must win, so arrive ready for it. A sensible order:</p>
+      <ol>
+        <li><strong>Save</strong> as soon as you arrive.</li>
+        <li><strong>Open the coffers and search the cobwebs</strong> while you are healthy. Traps hurt less when you can afford them.</li>
+        <li><strong>Note the fountain</strong>, but do not drink until you need to.</li>
+        <li><strong>Pray before the big fights</strong>, not after. A blessing only lasts until the next floor.</li>
+        <li><strong>Heal, then fight the keeper</strong> of the hoard, if you feel strong enough.</li>
+        <li><strong>Fight the guard last.</strong> You rest on the stairs, so there is no reason to save your health or mana for the next floor.</li>
+      </ol>
+      <p>A sleeping guard wakes when it sees you and then follows you. It moves at half your speed, so you can lead
+        it away, finish what you were doing and fight it when it suits you.</p>
+      <p>If you are poisoned, you lose a point of health with each step until it wears off. It cannot kill you, but
+        the next thing you meet can.</p>
+    </section>
+
+    <section id="gold">
+      <h2>Gold</h2>
+      <p>You cannot take it with you, and you do not win by having the most. That is somebody else's game. Spend it
+        in this order:</p>
+      <ol>
+        <li><strong>Lift curses from your two key abilities</strong>, at 25 gold a point. Nothing else the monk sells lasts as long.</li>
+        <li><strong>Offerings.</strong> They cost a share of what you carry, so pray generously just after you have been to the monk, when your purse is light, and carefully just before.</li>
+        <li><strong>Training</strong>, when a little experience would take you to the next level.</li>
+        <li><strong>Healing</strong>, only if you must. A fountain, a spell or the stairs will do it for nothing.</li>
+      </ol>
+      <p>The monk is on floors 4, 8, 12, 16, 20, 24 and 28. Floor 28 is your last chance to spend anything.</p>
+    </section>
+
+    <section id="levels">
+      <h2>Growing stronger</h2>
+      <ul>
+        <li><strong>Raise your two key abilities first.</strong> They are marked in orange. Even numbers count: a bonus goes up at 12, 14, 16 and 18.</li>
+        <li><strong>Then raise Dexterity and Constitution.</strong></li>
+        <li><strong>A new level heals you completely.</strong> If you are badly hurt and close to one, a small fight may be the best medicine.</li>
+        <li><strong>Do not rush the stairs.</strong> The monsters grow with every floor, and faster above floor 10. Aim to be about one level for each floor you climb.</li>
+        <li><strong>Beat the keepers when you can.</strong> Guards and keepers are worth double experience.</li>
+        <li><strong>Trade wisely.</strong> The Art of the Deal pendant moves a point from one ability to another. Take it from Charisma, unless you are a Paladin or a Sorcerer.</li>
+      </ul>
+    </section>
+
+    <section id="saving">
+      <h2>Saving</h2>
+      <p>Nothing is saved for you. There are three slots, and you can save whenever you are walking about, but not
+        during a fight.</p>
+      <ul>
+        <li><strong>Save on every new floor</strong>, and again before you face the guard or the keeper.</li>
+        <li><strong>Use two slots, not one.</strong> Keep one save from an earlier floor, in case you save yourself into a corner.</li>
+        <li><strong>Saved games live in your browser.</strong> They do not follow you to another computer, and clearing your browser's data erases them.</li>
+      </ul>
+      <p>If you die, you may play the <strong>Trump Card</strong>, once. The rules no longer apply to you and you
+        live, but every ability becomes 8. If you have a recent save, load that instead. Keep the card for when you
+        do not.</p>
+    </section>
+
+    <section id="drumpf">
+      <h2>Facing Drumpf</h2>
+      <p>He waits on floor 30. You will want to be about level 33, with both key abilities near 18. He fights in
+        three stages, and each has its own trick.</p>
+      <ol>
+        <li><strong>The Rally.</strong> When he steps onto the balcony, Brace. Do not clap. If the crowd roars, his attack grows.</li>
+        <li><strong>The Courtroom.</strong> When his lawyers unroll a parchment, hit him before they can file it, or he heals. Bracing does not stop lawyers. Use something that never misses, such as Ember Bolt.</li>
+        <li><strong>The Tantrum.</strong> He hits much harder. When he points at you, Brace, or you will be fired, and an ability with you.</li>
+      </ol>
+      <p>Befuddle, when it works, spoils any of these. And remember that nothing wounds him so deeply as being ignored.</p>
+    </section>
+
+    <section class="last-word">
+      <h2>If you remember nothing else</h2>
+      <p>Save often. Read the box. Brace against blows, befuddle magic, and hit anything that looks pleased with
+        itself.</p>
+    </section>
+  </main>
+
+  <footer class="credit">
+    <a class="credit-link" href="https://randalseanharrison.com" target="_blank" rel="noopener" title="randalseanharrison.com (opens in a new tab)">
+      <img src="img/portrait.jpg" width="45" height="45" alt="Portrait of the creator: visit randalseanharrison.com">
+    </a>
+    <span>Copyright <span id="copyright-year">2026</span></span>
+  </footer>
+
+  <script src="js/guide.js?v=3"></script>
+</body>
+</html>

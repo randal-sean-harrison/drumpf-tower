@@ -286,6 +286,9 @@ const UI = {
     const type = winding && SPECIAL_TYPES[state.combat.windup.type || 'blow'];
     $('#btn-fight, #btn-ability, #btn-brace, #btn-flee, #btn-cast').removeClass('urge');
     if (type) $(type.urge).addClass('urge');
+    // What it's up to, in a box of its own under its HP.
+    const status = m.dazed ? 'Befuddled' : winding ? state.combat.windup.status || type.status
+      : state.combat.held ? 'Has hold of you!' : state.combat.opening ? 'Wide open' : '';
     $('#panel-monster .card').html(`<h3>${this.escape(m.personalName || m.name)}</h3>` +
       (m.latin ? `<p class="monster-type monster-latin">${this.escape(m.latin)}</p>` : `<p class="monster-type">${m.name}</p>`) +
       `<p class="monster-about">${this.escape(m.description)}</p>` +
@@ -294,9 +297,9 @@ const UI = {
       this.bar(m.hp, m.maxHp, 'hp') +
       this.rows([
         ...(m.boss ? [['Stage', `${m.stage} of 3: ${Penthouse.stageName(m)}`]] : []),
-        ...(Combat.known(m) ? [['Weakness', WEAKNESSES[m.weak]]] : []),
-        ...(m.dazed ? [['Status', 'Befuddled']] : winding ? [['Status', state.combat.windup.status || type.status]] : state.combat.held ? [['Status', 'Has hold of you!']] : state.combat.opening ? [['Status', 'Wide open']] : [])
+        ...(Combat.known(m) ? [['Weakness', WEAKNESSES[m.weak]]] : [])
       ]) +
+      (status ? `<div class="monster-status"><span>Status</span><strong>${status}</strong></div>` : '') +
       '</div>');
     const bonus = modifier(state.player.stats.str) + state.player.level - 1 + (Shrines.has('weapon') || 0);
     $('#panel-hero .card').html(`<h3>${this.heroTitle()}</h3>` +

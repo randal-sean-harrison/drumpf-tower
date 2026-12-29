@@ -71,10 +71,10 @@ const Game = {
 
   descend() {
     state.depth++;
-    this.enterLevel();
-    Player.washOff();
+    Player.washOff();                    // all of these end before the new floor is drawn
     Player.relight();
     Shrines.fade();
+    this.enterLevel();
     Player.heal(Math.ceil(state.player.maxHp * CONFIG.REST_SHARE));      // a rest on the stairs
     if (CONFIG.REST_SHARE) state.player.poison = 0;
     Player.restoreMana(Math.ceil(state.player.maxMp * CONFIG.REST_SHARE));
@@ -213,6 +213,7 @@ const Game = {
     p.hp = p.maxHp;
     p.mp = p.maxMp;
     state.safeSteps = CONFIG.SAFE_STEPS;
+    GameMap.revealAroundPlayer();        // (your torch may have just come back)
     UI.showScreen('explore');
     UI.updateHud();
     UI.log('You play the Trump card — the rules simply do not apply to folks this moronic... You stagger to your feet, somehow alive. Every ability is now ' + CONFIG.TRUMP_SCORE + '.', 'good');
@@ -240,7 +241,7 @@ const Game = {
 
   onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Enter' && $(e.target).is('.credit-link')) return;   // let the link work
+    if (e.key === 'Enter' && $(e.target).is('.info-link')) return;   // let the link work
     if ($(e.target).is('#hero-name')) {        // typing a name: letters aren't shortcuts
       if (e.key === 'Enter' && !e.repeat && !(e.originalEvent || e).isComposing) { e.preventDefault(); this.accept(); }
       if (e.key === 'Escape') e.target.blur();
@@ -396,7 +397,6 @@ $(function () {
   UI.refreshLoadButtons();
   $('#btn-sound').on('click', function () { this.blur(); Sound.toggle(); });
   Sound.init();
-  $('#copyright-year').text(new Date().getFullYear());
   $('#btn-reroll').on('click', () => Game.reroll());
   $('#hero-name').on('input', () => UI.updateNameCount());
   $('#btn-victory-restart').on('click', function () { this.blur(); Game.restart(); });

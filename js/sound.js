@@ -90,6 +90,17 @@ const FANFARE = {       // Drumpf the Lich is beaten: the game is won
   hallLevel: 0.35
 };
 
+const ROYAL = {         // every coffer on a floor is yours: a soft, simple "ta-daa" from a herald's trumpet
+  volume: 0.045,        // overall loudness
+  notes: [              // a short A, then a held D with the A still under it
+    [440.00, 0.00, 0.14],
+    [[440.00, 587.33], 0.18, 0.85]
+  ],
+  brightness: 1900,     // lower is mellower, higher is brassier
+  hallTime: 1.6,
+  hallLevel: 0.45
+};
+
 const Sound = {
   ctx: null,
   master: null,
@@ -208,7 +219,7 @@ const Sound = {
     setTimeout(() => ctx.close(), (BOOM.length + 0.3) * 1000);   // let the fade finish
   },
 
-  // Play a tune (GRIM or FANFARE). Its own short-lived engine, like the boom.
+  // Play a tune (GRIM, FANFARE or ROYAL). Its own short-lived engine, like the boom.
   fanfare(tune = FANFARE) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx || document.hidden) return;
@@ -219,6 +230,7 @@ const Sound = {
   },
 
   grim() { this.fanfare(GRIM); },
+  royal() { this.fanfare(ROYAL); },          // the last chest on a floor
 
   // A bell tolls: a monster falls. Its own short-lived engine, like the boom.
   toll() {

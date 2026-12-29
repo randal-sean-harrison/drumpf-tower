@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!--
+  DRUMPF TOWER — features.html
+  What you find on each floor, written like a manual. Plain text: edit it here.
+  data-sprite is a picture from js/sprites.js ("cobweb" is drawn by js/guide.js).
+  The menu, header and footer are repeated on each of the four guide pages
+  (about, bestiary, features, strategies). Styles: css/guide.css.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features — Drumpf Tower</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/guide.css?v=5">
+</head>
+<body class="guide">
+  <header class="guide-head">
+    <a class="guide-title" href="index.html">Drumpf Tower</a>
+    <nav class="guide-nav" aria-label="Guide">
+      <a href="about.html">About</a>
+      <a href="bestiary.html">Bestiary</a>
+      <a href="features.html" aria-current="page">Features</a>
+      <a href="strategies.html">Strategies</a>
+      <a class="play" href="index.html">Back to the tower</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Features of the tower</h1>
+    <p class="lead">Each floor is different, but it is furnished from the same store room. To use anything, walk
+      onto it. You will always be asked before you open, drink, pray or free. You will not be asked about the
+      cobwebs or the floor.</p>
+    <div class="cards">
+      <article class="card">
+        <canvas class="sprite" data-sprite="cobweb" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>Cobwebs</h2>
+          <p>Found in the corners of rooms. Walk into one to search it. There is no way to tell what is inside
+        until you do.</p>
+          <p>About half hold something good: a purse, a healing vial, a tome, or very rarely a charm that
+        raises an ability. The rest are empty, sharp, or occupied.</p>
+          <p class="tip"><strong>Advice:</strong> Some hold a ring. It is as likely to curse you as to bless you, and you may leave it where it is.</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas class="sprite" data-sprite="fountain" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>Fountains</h2>
+          <p>One on every floor below the penthouse. You may drink from each once.</p>
+          <p>Two drinks in three do you good: healing, mana, gold or experience. The third may poison you, or turn
+        out to belong to something.</p>
+          <p class="tip"><strong>Advice:</strong> A fountain does not go anywhere. Leave it until you are hurt, then come back.</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas class="sprite" data-sprite="shrine" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>Altars and shrines</h2>
+          <p>One on every floor below the penthouse. Step up, choose an offering, and pray. Each works once.</p>
+          <p>The more of your gold you give, the likelier a blessing. Give half your purse and you may choose between
+        two. Give nothing, and something may be sent down to discuss it.</p>
+          <p class="tip"><strong>Advice:</strong> Blessings and curses last until the next floor, and you can only have one at a time.</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas class="sprite" data-sprite="chest" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>Coffers</h2>
+          <p>Ten to a floor, and twelve for a Thief. Never more than one to a room.</p>
+          <p>Half hold a reward. The other half are trapped, and you get one spin of the wheel to dodge. Thieves dodge
+        two traps in three. Everybody else manages one in three.</p>
+          <p class="tip"><strong>Advice:</strong> Open every coffer on a floor and you earn a bonus, which grows as you climb.</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas class="sprite" data-sprite="prisoner" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>Prisoners</h2>
+          <p>Chained to the wall on about half of the floors. You may free them or leave them.</p>
+          <p>Each has a good outcome and a bad one, and you will not know which until the chains are off. A soldier may
+        hand you a healing potion, or draw a sword on you.</p>
+          <p class="tip"><strong>Advice:</strong> Listen to what they say. It tells you who they are, and so what you stand to gain or lose.</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas class="sprite" data-sprite="statue" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>Golden statues</h2>
+          <p>Found on some floors, already talking. Step up to listen.</p>
+          <p>They say nothing useful, at length. Now and then, in the middle of a sentence, one gives you something:
+        gold, experience, healing or a blessing.</p>
+          <p class="tip"><strong>Advice:</strong> You may listen as often as you can bear. Each statue gives only one gift.</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas class="sprite" data-sprite="monk" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>The wandering monk</h2>
+          <p>Rests on every fourth floor: 4, 8, 12 and so on. A small bell tells you when he is near.</p>
+          <p>He sells healing and mana for 2 gold a point, and training for 3 gold a point of experience. For 25 gold
+        he restores one ability point lost to a curse.</p>
+          <p class="tip"><strong>Advice:</strong> He is the only merchant in the tower, so arrive with gold.</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas class="sprite" data-sprite="floortrap" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>Floor traps</h2>
+          <p>Ten to a floor, hidden in rooms and never in corridors. Pits, darts, boulders, grease and worse.</p>
+          <p>Once you have set one off, it stays on your map. Step on it again and you get a spin of the wheel to
+        dodge it.</p>
+          <p class="tip"><strong>Advice:</strong> Thieves see every trap. Anybody can with the blessing of Sight, or a grateful stonemason.</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas class="sprite" data-sprite="stairs" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>The stairs, and their guard</h2>
+          <p>The way up is chained shut until you beat the monster that guards it. That is the one fight on each floor
+        you cannot avoid.</p>
+          <p>The guard sleeps until it sees you. Then it follows you, at half your speed.</p>
+          <p class="tip"><strong>Advice:</strong> You rest between floors, and arrive with your health and mana restored.</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas class="sprite" data-sprite="hoard" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h2>Hoards, and their keepers</h2>
+          <p>One on each floor below the penthouse, with a second powerful monster sitting on it.</p>
+          <p>Beat the keeper and the hoard is yours: a heap of gold, a complete healing, or once in a while a golden idol
+        that raises one of your two best abilities. It is never trapped.</p>
+          <p class="tip"><strong>Advice:</strong> This fight is optional. It is also worth twice the usual experience and gold.</p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="credit">
+    <a class="credit-link" href="https://randalseanharrison.com" target="_blank" rel="noopener" title="randalseanharrison.com (opens in a new tab)">
+      <img src="img/portrait.jpg" width="45" height="45" alt="Portrait of the creator: visit randalseanharrison.com">
+    </a>
+    <span>Copyright <span id="copyright-year">2026</span></span>
+  </footer>
+
+  <script src="js/sprites.js?v=11"></script>
+  <script src="js/guide.js?v=3"></script>
+</body>
+</html>

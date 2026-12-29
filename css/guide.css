@@ -1,0 +1,94 @@
+/* DRUMPF TOWER — guide.css
+   The guide pages: about, bestiary, features and strategies. Loaded after
+   style.css, which has the colors, the fonts and the creator credit. */
+
+body.guide {
+  --card: #35333c;            /* the cards: a lighter gray than the page */
+  --card-line: #4d4957;
+  display: block; padding: 0 20px;
+  font: 22px/1.45 var(--gothic); letter-spacing: 1.2px; word-spacing: 2px;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.guide main, .guide-head, .guide .credit { max-width: 960px; margin-left: auto; margin-right: auto; }
+.guide main { padding-bottom: 40px; }
+
+/* Header: the game's name, then the menu. */
+.guide-head { padding: 28px 0 14px; border-bottom: 3px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 28px; }
+.guide-title { color: var(--accent); font-size: 44px; line-height: 1.1; letter-spacing: 2px; text-decoration: none; }
+.guide-nav { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.guide-nav a { color: var(--text); text-decoration: none; padding: 4px 0; border-bottom: 3px solid transparent; }
+.guide-nav a:hover { color: var(--accent); }
+.guide-nav a[aria-current] { color: var(--accent); border-color: var(--accent); }
+.guide-nav .play { color: var(--accent); }
+.guide a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.guide h1 { color: var(--accent); font-weight: 400; font-size: 52px; line-height: 1.15; letter-spacing: 2px; margin: 40px 0 14px; }
+.guide h2 { font-weight: 400; font-size: 32px; line-height: 1.2; letter-spacing: 1.5px; }
+.lead { margin-bottom: 16px; color: #cfcbd6; }
+
+/* Cards: picture on the left, words on the right. */
+.cards { display: flex; flex-direction: column; gap: 18px; margin-top: 30px; }
+.card { display: flex; gap: 24px; align-items: flex-start; padding: 22px; background: var(--card); border: 1px solid var(--card-line); border-radius: 8px; }
+.card-text { flex: 1; min-width: 0; }
+.card-text p { max-width: 680px; }
+.card-text p + p { margin-top: 8px; }
+.sprite { flex: none; width: 128px; height: 128px; background: #000; border: 3px solid var(--line); }
+.genus { color: #aaa5b5; font-style: italic; }
+.card-text p:not(.genus) + .genus { margin-top: 18px; }     /* a second person behind the same monster */
+.tip strong { color: var(--green); font-weight: 400; }
+
+/* Bestiary: the search box. */
+.guide [hidden] { display: none; }
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 26px; }
+.filter input { flex: 1 1 100%; min-width: 0; padding: 8px 14px; font: inherit; letter-spacing: inherit; color: var(--text); background: #000; border: 3px solid var(--line); border-radius: 0; -webkit-appearance: none; appearance: none; color-scheme: dark; }
+.filter input::placeholder { color: var(--dim); }
+.filter input:focus { border-color: var(--accent); outline: none; }
+#filter-count { color: #aaa5b5; }
+
+/* About: three doors. */
+.doors { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 34px; }
+.door { flex: 1 1 240px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 20px; text-align: center; text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--card-line); border-radius: 8px; transition: border-color .2s; }
+.door:hover { border-color: var(--accent); }
+.door strong { color: var(--accent); font-weight: 400; font-size: 32px; line-height: 1.1; }
+
+/* Strategies: long reading, in one column. */
+.contents { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 22px 0 8px; }
+.contents a, .guide section a { color: var(--accent); text-underline-offset: 4px; }
+.guide section { margin-top: 48px; scroll-margin-top: 20px; }
+.guide section > h2 { margin-bottom: 14px; }
+.guide section > p, .guide section li { max-width: 760px; }
+.guide section > p + p, .guide ul, .guide ol, .guide section > p { margin-top: 14px; }
+.guide ul, .guide ol { padding-left: 32px; }
+.guide li + li { margin-top: 10px; }
+.guide li::marker { color: var(--accent); }
+.guide section strong { font-weight: 400; color: #f2c14e; }
+.table-wrap { overflow-x: auto; margin-top: 18px; background: var(--card); border: 1px solid var(--card-line); border-radius: 8px; }
+.guide table { width: 100%; min-width: 620px; }
+.guide th, .guide td { padding: 12px 18px; text-align: left; vertical-align: top; }
+.guide th { font-weight: 400; color: #aaa5b5; }
+.guide tbody tr { border-top: 1px solid var(--card-line); }
+.guide td:first-child { color: var(--accent); white-space: nowrap; }
+.last-word { padding: 24px; background: var(--card); border: 1px solid var(--accent); border-radius: 8px; }
+.guide .last-word { margin-top: 56px; }
+
+.guide .credit { justify-content: flex-start; margin-top: 0; padding: 28px 0 8px; border-top: 3px solid var(--line); opacity: .8; }
+
+@media (max-width: 600px) {
+  body.guide { font-size: 20px; padding: 0 14px; letter-spacing: .8px; }
+  .guide-title { font-size: 36px; }
+  .guide h1 { font-size: 40px; margin-top: 28px; }
+  .guide h2 { font-size: 28px; }
+  .card { gap: 14px; padding: 14px; }
+  .sprite { width: 72px; height: 72px; border-width: 2px; }
+  .door .sprite { width: 112px; height: 112px; }
+  .guide ul, .guide ol { padding-left: 26px; }
+  /* Tables become a stack: each row is a block, with its first cell as the heading. */
+  .guide table, .guide tbody, .guide tr, .guide td { display: block; min-width: 0; }
+  .guide thead { display: none; }
+  .guide tbody tr { padding: 14px 16px; }
+  .guide tbody tr:first-child { border-top: 0; }
+  .guide td { padding: 0; }
+  .guide td:first-child { font-size: 24px; }
+  .guide td + td { margin-top: 4px; }
+  .signals td:nth-child(3)::before { content: 'Or else: '; color: #aaa5b5; }
+}

@@ -429,10 +429,10 @@ const SPRITES = {
     '..g.g.g.g.g.g...', '.gg.gg.gg.gg.gg.', '................', '................'
   ],
   hellhound: [
-    '................', '................', '..........o.....', '.........oyo....',
-    '.........kkkk...', '........kkrkkk..', '........kkkkkkoo', '.........kkwkyyo',
-    '.o.....kkkkk....', '.oykkkkkkkkk....', '..kkkkkkkkkk....', '..kkkkkkkkkk....',
-    '..kk.k....k.kk..', '..k..k....k..k..', '.oo..oo...oo.oo.', '................'
+    '................', '................', '.........R..R...', '.........RR.RR..',
+    '.o......oRRRRR..', 'oyo....oyRRyRRR.', '.RR....oyRRRRRRR', '.RRo.ooyoRRRwkwo',
+    '..RRRRRRRRRRkooy', '..RRRRRRRRRRRwo.', '..RRRRRRRRRR....', '..RRRR..RRRR....',
+    '..RRR....RRR....', '..R.RR...R.RR...', '..R..R...R..R...', '..oo.oo..oo.oo..'
   ],
   manticore: [
     '................', 'PP............PP', 'PPP..oooooo..PPP', 'PPP.oooooooo.PPP',
@@ -470,11 +470,11 @@ const SPRITES = {
     '..f.llllllllll..', '...llllllllllll.', '...llllllllllll.', '...ll.ll..ll.ll.',
     '...ll.ll..ll.ll.', '..lll.ll.lll.ll.', '................', '................'
   ],
-  blackpudding: [
-    '................', '................', '................', '................',
-    '................', '......kkkk......', '....kkkkkkkk....', '...kkekkkkkkk...',
-    '..kkeekkkkkkkk..', '..kkkkkkkkekkk..', '.kkkkkkkkkkkkkk.', '.kkkkekkkkkkkkk.',
-    'kkkkkkkkkkkkkkkk', 'kkkkkkkkkkkekkkk', '.eeeeeeeeeeeeee.', '................'
+  blackpudding: [   // slate rather than black, or it vanishes against the background
+    '................', '................', '.....dddddd.....', '....deeeeeed....',
+    '...deseeeeeed...', '...deeyeeyeed...', '..ddeekeekeedd..', '.deeeeeeeeeeeed.',
+    'deeekkkkkkkkeeed', 'deeeekwkkwkeeeed', 'dekeeekkkkeeeked', 'dekeeeeeeeeeeked',
+    'deekkeeeeeekkeed', 'eeeeeekeekeeeeee', 'eeekeeeeeeeekeee', '.ee.eee..eee.ee.'
   ],
   shamblingmound: [
     '................', '................', '......mmmm......', '....mmGmmGmm....',
@@ -539,14 +539,14 @@ const SPRITES = {
   drider: [
     '................', '......wwww......', '.....wPPPPw.....', '.....wrPPrw.....',
     '.....wPPPPw.....', '......PPPP......', '....PPPPPPPP....', '...P.PPPPPP.P...',
-    '...P.kkkkkk.P...', '..k.kkkkkkkk.k..', '.k.kkkkkkkkkk.k.', 'k.k.kkkkkkkk.k.k',
-    'k.k..kkkkkk..k.k', 'k..k..k..k..k..k', '..k..........k..', '................'
+    '...P.eeeeee.P...', '..d.eeeddeee.d..', '.d.eeeerreeee.d.', 'd.d.eeerreee.d.d',
+    'd.d..eeeeee..d.d', 'd..d..d..d..d..d', '..d..........d..', '................'
   ],
-  cloaker: [
-    '................', '................', '................', '......kkkk......',
-    '....kkkkkkkk....', '..kkkkrkkrkkkk..', '.kkkkkkkkkkkkkk.', 'kkkkkwkwkwkkkkkk',
-    'kkekkkkkkkkkkekk', 'kekkkkkkkkkkkkek', 'ek.kkkkkkkkkk.ke', 'e..kkkkkkkkkk..e',
-    '...kk.kkkk.kk...', '...k..k..k..k...', '................', '................'
+  cloaker: [   // a cloak spread wide, with a face in its red lining
+    '................', 'p..............p', 'PP....pppp....PP', 'PPP..pPPPPp..PPP',
+    'PRPPpPPPPPPpPPRP', 'PRRPPRRRRRRPPRRP', 'PRRRRRyRRyRRRRRP', 'PRRRRRkRRkRRRRRP',
+    '.PRRRkkkkkkRRRP.', '.PRRRkwkkwkRRRP.', '..PRRRkkkkRRRP..', '..PRPRRRRRRPRP..',
+    '...P.PRRRRP.P...', '......PRRP......', '.......PP.......', '.......P........'
   ],
   hydra: [
     '................', '.ggg..ggg..ggg..', '.gyg..gyg..gyg..', '.ggk..ggk..ggk..',
@@ -579,10 +579,10 @@ const SPRITES = {
     '...PPPPPPPPPP...', '..PPPPPPPPPPPP..', '..yyyyyyyyyyyy..', '................'
   ],
   vampire: [
-    '................', '.....kkkkkk.....', '....kkkkkkkk....', '....kwwwwwwk....',
-    '....wrwwwwrw....', '....wwwwwwww....', '.....wwkkww.....', 'RR.kkkkwwkkkk.RR',
-    'RRRkkkkkkkkkkRRR', 'RRRRkkkkkkkkRRRR', '.RRRkkkkkkkkRRR.', '..RRkkkkkkkkRR..',
-    '..RRkkkkkkkkRR..', '...Rkkk..kkkR...', '....kkk..kkk....', '................'
+    '................', '.....eeeeee.....', '....eeeeeeee....', 'R...ewweewwe...R',
+    'RR..wrwwwwrw..RR', 'RRR.wwwwwwww.RRR', 'RRRR.wkkkkw.RRRR', 'RRRReewkkweeRRRR',
+    'RRRReeewweeeRRRR', 'RRRReeerreeeRRRR', '.RRReeewweeeRRR.', '.RRReeeeeeeeRRR.',
+    '..RReeeeeeeeRR..', '..RReee..eeeRR..', '...Reee..eeeR...', '....ddd..ddd....'
   ],
   greendragon: [
     '................', '.G............G.', 'GgG....dd....GgG', 'GggG..gggg..GggG',

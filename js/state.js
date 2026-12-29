@@ -58,14 +58,17 @@ const CONFIG = {
   STATUE_CHANCE: 0.4,    // chance a floor has a golden statue that talks (statues.js)
   STATUE_REWARD_CHANCE: 0.12, // each time you listen, the chance it gives you something (once per statue)
   PRISONER_CHANCE: 0.5,  // chance a floor has a chained prisoner (prisoners.js)
-  BLESSING_CHANCE: 0.7,  // praying at a shrine blesses you this often; otherwise it curses you
+  POTION_STEP: 3,        // a freed fighter's healing potion: 2d8, plus this much more for each floor
+  OFFERING_BASE: 40,     // at a shrine you give a share of your purse, but never less than that share of this much gold...
+  OFFERING_STEP: 20,     // ...plus this much more for each floor (the shares and their odds are OFFERINGS in shrines.js)
+  STINGY_FIGHT_CHANCE: 0.4, // pray for free and fail, and a monster comes this often, instead of a curse
   FOUNTAIN_GOOD_CHANCE: 0.65, // a drink from a fountain does you good this often
   BLESS_BONUS: 2,        // Might and Fumbling: +/- this to hit. Ward and Exposure: +/- this to monsters' rolls against you
   BOON_CHANCE: 0.5,      // otherwise a treasure is a trap
   TRINKET_CHANCE: 0.05,  // a good chest holds a trinket (+1 to an ability) this often: keep these three rare...
   CHARM_CHANCE: 0.03,    // ...a good find in a cobweb is a charm (+1) this often...
   IDOL_CHANCE: 0.1,      // ...and a hoard is a golden idol (+1 to a key ability) this often
-  TRADE_CHANCE: 0.25,    // a good chest holds the trading pendant (move a point between abilities) this often
+  TRADE_CHANCE: 0.085,   // a good chest holds the trading pendant (move a point between abilities) this often
   // Fights: a monster sometimes spends a turn winding up a big attack, and says so first.
   WINDUP_CHANCE: 0.3,    // how often a monster gets its special attack ready instead of attacking (specials.js)
   WINDUP_DICE: 2,        // a big attack always lands, and rolls the monster's attack die this many times

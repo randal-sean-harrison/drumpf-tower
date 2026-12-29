@@ -343,7 +343,7 @@ const MONSTERS = [
     name: "Orc",
     latin: "Anthonicus scaramuccius",
     description:
-      "Charges in bellowing words no bard will repeat. Its campaigns are famously short.",
+      "Charges in bellowing words no bard would repeat. Its campaigns are famously short.",
     sprite: "orc",
     floor: 5,
     headliner: true,

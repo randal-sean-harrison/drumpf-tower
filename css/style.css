@@ -115,7 +115,14 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
 #btn-sound .waves, #btn-sound.on .cross, #btn-music-corner .waves, #btn-music-corner.on .cross { display: none; }
 #btn-sound.on .waves, #btn-music-corner.on .waves { display: inline; }
 
-/* Creator credit: round portrait, centred at the foot of the title page. The title screen
+/* The title page's way in to the guide: an i in a circle, at the foot of the page. */
+.info-foot { margin-top: auto; padding: 32px 0 8px; margin-bottom: 4rem; }
+.info-link { display: block; border-radius: 50%; color: #b9bcc8; opacity: .7; transition: color .2s, opacity .2s, transform .2s; }
+.info-link svg { display: block; }
+.info-link:hover, .info-link:focus-visible { color: var(--accent); opacity: 1; transform: scale(1.15); outline: none; }
+.info-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* Creator credit (on the guide pages): round portrait. On the title page, the title screen
    fills the window, so the auto margins centre the rest and push this to the bottom;
    the padding keeps it well clear of the buttons when the window is short. */
 #screen-intro { min-height: calc(100vh - 32px); }   /* 32px: the page's own padding */
@@ -310,6 +317,9 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 .monster-latin { opacity: .6; font-style: italic; }   /* the mock scientific name */
 .monster-about { margin-top: 8px; color: var(--dim); line-height: 1.35; }
 .monster-stats { margin-top: 18px; }
+/* What the monster is up to (casting, winding up...): a lighter box, well clear of its HP. */
+.monster-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 18px; padding: 10px 14px; background: rgba(255, 255, 255, .08); border-radius: 6px; }
+.monster-status strong { font-weight: 400; color: var(--accent); }
 /* Winding up a big attack: the monster glows, and Brace lights up. */
 .panel.winding { border-color: var(--accent); box-shadow: 0 0 26px rgba(221, 109, 60, .7); }
 .btn.urge { color: var(--accent); border-color: var(--accent); }
@@ -437,7 +447,7 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
   .title { font-size: 88px; }
   #screen-intro { --art-room: 493px; }
   .subtitle { margin: 14px 0; }          /* tighter, so the title page still nearly fits */
-  .credit { padding-top: 20px; }
+  .info-foot { padding-top: 20px; }
   .panel .portrait { width: 96px; }
   #create-portrait { width: 80px; }
   .rule { margin: 12px 0; }
