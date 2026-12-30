@@ -374,6 +374,12 @@ const SPRITES = {
     '.nnnnnRwwRnnnnn.', '.nnwknnnnnnnwkn.', 'nnnnnnnRwRnnnnnn', 'nnwknnnnnnwknnnn',
     'RnnnnnnnnnnnnnnR', 'RRRnnnnnnnnnnRRR', '.RRRRRRRRRRRRRR.', '................'
   ],
+  bridgetroll: [
+    '................', '.....BBBBBB.....', '....mmmmmmmm....', '..mmmmmmmmmmmm..',
+    '..m.mwkmmkwm.m..', '....mmmmmmmm....', '....mkkkkkkm....', '....mkwkkwkm....',
+    '...mmmmmmmmmm...', '..mmUUUUUUUUmm..', '..mmmmmmmmmmmm..', 'bb..UUUUUUUU..bb',
+    'rrwwrrwwrrwwrrww', 'bb..UUU..UUU..bb', 'bb..mmm..mmm..bb', 'bb.mmmm..mmmm.bb'
+  ],
   gargoyle: [
     '................', '..d..........d..', '..dd..dddd..dd..', '.ddd.dssssd.ddd.',
     'ddd..srssrs..ddd', 'dddd.ssssss.dddd', 'ddddd.skks.ddddd', 'dddddssssssddddd',
@@ -608,11 +614,11 @@ const SPRITES = {
     'RRekkeeeeeekkeoy', 'RRe.eeeeeeee.eo.', 'RR..eeeeeeee..o.', 'RR..eekkkkee..s.',
     'R...eeeeeeee..y.', '....eee..eee....', '...kkkk..kkkk...', '................'
   ],
-  demilich: [
-    '................', '................', '......wwww......', '....wwwwwwww....',
-    '...wwwwwwwwww...', '...wwrrwwrrww...', '...wwrrwwrrww...', '...wwwwkkwwww...',
-    '....wwwkkwww....', '....wkwkwkwk....', '.....wwwwww.....', '................',
-    '..s...s..s...s..', '...s.s....s.s...', '.s..s..ss..s..s.', '................'
+  homunculus: [
+    '................', '................', '.....BBBBBB.....', '....BBBBBBBB....',
+    '.b..BllllllB..b.', '.bb.lrrllrrl.bb.', '.bbbllllllllbbb.', '.bbbBBllllBBbbb.',
+    '..bbBBwkkwBBbb..', '...b.BBBBBB.b...', '....llllllll....', '...l.llrrll.l...',
+    '...l.llrrll.l...', '.....llllll.....', '.....ll..ll.....', '....lll..lll....'
   ],
   demon: [
     '................', 'kk....k..k....kk', 'kkk...kRRk...kkk', 'kkkk.RRRRRR.kkkk',

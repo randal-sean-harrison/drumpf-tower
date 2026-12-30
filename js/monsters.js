@@ -13,6 +13,8 @@
        floors below you: on floor 21 you meet monsters from floors 16-20.
        So a headliner turns up again as an ordinary wanderer later on.
      - The small fry at the top (floors 0-4) only wander the first few floors.
+     - A monster with a floor but no headliner line (the Gargoyle) has no lair:
+       it only wanders, on the five floors above its own.
      - Each monster's picture is in sprites.js, under its sprite name. */
 
 /* ---- EDIT YOUR MONSTERS HERE ----
@@ -46,7 +48,7 @@ const MONSTERS = [
     name: "Belfry Bat",
     latin: "Katicus zachariacus",
     description:
-      "Flaps in with great commotion and is gone before you can raise your torch.",
+      "She flaps in with great commotion and is gone before you can raise your torch. Was that even a real bat?",
     sprite: "bat",
     floor: 0,
     level: 1,
@@ -63,7 +65,7 @@ const MONSTERS = [
     name: "Cellar Pudding",
     latin: "Reincicus priebicus",
     description:
-      "Soft, wobbly and easily pushed about. It takes the shape of whoever leaned on it last.",
+      "Soft, wobbly and easily pushed about. It takes the shape of whomever leaned on it last.",
     sprite: "slime",
     floor: 0,
     level: 1,
@@ -97,7 +99,7 @@ const MONSTERS = [
     name: "Cobweb Spider",
     latin: "Danicus scavinicus",
     description:
-      "Tends a vast web day and night, and sends every tremor of its master along each strand.",
+      "It spins its web with confidence, weaving deception into every strand. Now and then the truth flies in by mistake. And is eaten.",
     sprite: "spider",
     floor: 0,
     level: 1,
@@ -223,7 +225,7 @@ const MONSTERS = [
     name: "Goblin",
     latin: "Ericus drumpfuccius",
     description:
-      "Second in line to the family hoard, though nobody has told it there is a line. It guards the gold proudly, loudly, and facing the wrong way (toward the gold).",
+      "Goblins usually kill by stealth. This one bursts from hiding, shouts \"Drumpf!\" at you and waits for you to drop dead in fear.",
     sprite: "goblinraider",
     floor: 1,
     headliner: true,
@@ -309,7 +311,7 @@ const MONSTERS = [
     name: "Gnome",
     latin: "Tuckericus buffoonicus carlsonicus",
     description:
-      "A tireless talker with a permanently puzzled brow, who is only asking questions and never waits for answers.",
+      "Its brow has been knotted in confusion for so long that a wren has nested in it. And what is it hiding under its hat?! It is, in many ways, sort of adorable.",
     sprite: "gnome",
     floor: 4,
     headliner: true,
@@ -474,7 +476,7 @@ const MONSTERS = [
     name: "Bugbear",
     latin: "Markwaynicus mullinicus",
     description:
-      "A burly brawler that takes any hard question as an invitation to settle matters outside.",
+      "All fur, fists and grievance. It creeps up in perfect silence, then ruins it by challenging you to a duel.",
     sprite: "bugbear",
     floor: 8,
     headliner: true,
@@ -523,15 +525,32 @@ const MONSTERS = [
     hint: "Old, dry and very well polished wood.",
   },
   {
-    name: "Gibbering Mouther",
-    latin: "Petericus navarricus",
+    name: "Bridge Troll",
+    latin: "Christophus christius",
     description:
-      "Many mouths, one theory. Each mouth cites another as proof, and all of them are very sure.",
-    sprite: "mouther",
+      "It lets no one cross its bridge, lying fully across it in the hot sun. Travelers are advised to swim.",
+    sprite: "bridgetroll",
     floor: 10,
     headliner: true,
     hp: 72,
     attack: 7,
+    intro: "holds out a palm for the toll.",
+    special: "crush",
+    tell: "heaves its toll gate up over its head...",
+    blow: "closes the bridge, with you on it",
+    weak: "steel",
+    hint: "It folds its arms to shout at you. That is the time to swing.",
+  },
+  {
+    name: "Gibbering Mouther",
+    latin: "Petericus navarrocus",
+    description:
+      "It babbles day and night from a hundred mouths, quoting itself at length. Its deadly nonsense will drive you mad.",
+    sprite: "mouther",
+    floor: 10,
+    headliner: true,
+    hp: 78,
+    attack: 8,
     curse: 0.1,
     intro: "babbles from a dozen mouths at once.",
     special: "song",
@@ -542,25 +561,17 @@ const MONSTERS = [
   },
   {
     name: "Gargoyle",
-    latin: "Christophus christius",
+    latin: "Saracus sandericus",
     description:
-      "Perches on high and heckles everyone below, old friends included. It enjoys the view too much to leave.",
-    shared: [
-      {
-        latin: "Saracus sandericus",
-        description:
-          "A stern stone sentry that glowers down from its ledge, unmoved by any question you shout up at it.",
-      },
-    ],
+      "A stern stone sentry that glowers down from its ledge, unmoved by any question you shout up at it. Keep talking and see where that gets you!",
     sprite: "gargoyle",
     floor: 10,
-    headliner: true,
     hp: 78,
     attack: 8,
     intro: "peels itself off the cornice.",
     special: "crush",
     tell: "settles its great stone weight at the very edge of the ledge...",
-    blow: "closes the bridge, with you on it",
+    blow: "drops off the ledge, with you beneath it",
     weak: "steel",
     hint: "Old stone, and full of cracks.",
   },
@@ -585,7 +596,7 @@ const MONSTERS = [
     name: "Doppelganger",
     latin: "Omarosicus manigaulticus",
     description:
-      "A shapeshifter that plays your devoted friend to your face, and remembers every word for later.",
+      "A shapeshifter that plays your devoted friend to your face, remembers every word, and whispers it all to your enemies later.",
     sprite: "doppelganger",
     floor: 11,
     headliner: true,
@@ -692,7 +703,7 @@ const MONSTERS = [
     name: "Basilisk",
     latin: "Stevenicus mnuchinus",
     description:
-      "It fixes you with a flat, unblinking stare. Whatever it is thinking, its face will never tell.",
+      "One look from its dead, unblinking eyes turns flesh to stone. Then, without any expression at all, it eats you—which gives you time to wonder what it could be thinking.",
     sprite: "basilisk",
     floor: 14,
     headliner: true,
@@ -744,7 +755,7 @@ const MONSTERS = [
     name: "Ettin",
     latin: "Nikkicus haleycus",
     description:
-      "Two heads, two opinions, one body. By the time they agree, the battle has moved elsewhere.",
+      "Two heads. Two opinions. One body. By the time they agree, the battle has moved elsewhere.",
     sprite: "ettin",
     floor: 16,
     headliner: true,
@@ -761,7 +772,7 @@ const MONSTERS = [
     name: "Banshee",
     latin: "Laranicus drumpfuccius",
     description:
-      "Her song carries through every hall, whether or not anyone requested it. Cover your ears.",
+      "Just seeing a banshee can freeze you with terror. Hearing her song, you drop dead where you stand—this is widely held to be the merciful part.",
     sprite: "banshee",
     floor: 16,
     headliner: true,
@@ -835,7 +846,7 @@ const MONSTERS = [
     name: "Black Pudding",
     latin: "Mikeus huckabeeus",
     description:
-      "A slow, genial ooze with a sermon for every occasion. It folds you in warmly and will not let go.",
+      "It will dissolve your sword, your armor and then you, and it will never once raise its voice. It hasn't got one.",
     sprite: "blackpudding",
     floor: 18,
     headliner: true,
@@ -843,8 +854,8 @@ const MONSTERS = [
     attack: 11,
     intro: "oozes forward, dissolving the carpet.",
     special: "grab",
-    tell: "folds its hands for a heartfelt sermon...",
-    blow: "folds you in, sermon and all",
+    tell: "rises up, slow and glistening, and spreads itself wide...",
+    blow: "folds you in, armor and all",
     weak: "fire",
     hint: "It bubbles and shrinks from a flame.",
   },
@@ -975,7 +986,7 @@ const MONSTERS = [
     name: "Chimera",
     latin: "Howardicus lutnicktacus",
     description:
-      "Lion, goat and serpent sharing one body. Each head makes a confident promise, and no two promises match.",
+      "Lion, goat and serpent sharing one body. Each head makes a confident promise not to bite you—just before each savage attack.",
     sprite: "chimera",
     floor: 22,
     headliner: true,
@@ -992,7 +1003,7 @@ const MONSTERS = [
     name: "Drider",
     latin: "Tulsicus gabbardicus",
     description:
-      "Born to one house and remade to serve another. It is never quite clear which half is speaking.",
+      "Born to one house and remade to serve another. It is now quite clear which half is speaking.",
     sprite: "drider",
     floor: 23,
     headliner: true,
@@ -1046,7 +1057,7 @@ const MONSTERS = [
     name: "Dinosaur",
     latin: "Rexicus tillersonicus",
     description:
-      "A mighty relic from a deep and oily age, bewildered to find itself in a throne room.",
+      "Rex, T. A mighty relic from a deep and oily age. Bewildered to find itself in a throne room.",
     sprite: "dinosaur",
     floor: 24,
     headliner: true,
@@ -1080,7 +1091,7 @@ const MONSTERS = [
     name: "Genie",
     latin: "Pamelicus bondicus",
     description:
-      "Promises your heart's desire with a flourish. Read the fine print: the wish is always still on its way.",
+      "It serves whomever holds the lamp. Drumpf wished for his enemies in chains, and got only smoke. He has since wished for another genie.",
     sprite: "genie",
     floor: 25,
     headliner: true,
@@ -1168,7 +1179,7 @@ const MONSTERS = [
     name: "Dragon Turtle",
     latin: "Sidneyicus powellicus",
     description:
-      "An armored sea-beast sure of dark plots in the depths. It vents great clouds of steam, proof or none.",
+      "An armored sea-beast that rises with terrible slowness, venting great clouds of steam. It sinks a good deal faster.",
     sprite: "dragonturtle",
     floor: 28,
     headliner: true,
@@ -1185,7 +1196,7 @@ const MONSTERS = [
     name: "Death Knight",
     latin: "Seanicus spicericus",
     description:
-      "A fallen knight sworn to defend its master’s every boast, charging furiously at all who doubt him.",
+      "A fallen knight sworn to defend its master’s every boast! Charges furiously at all who speak otherwise.",
     sprite: "deathknight",
     floor: 28,
     headliner: true,
@@ -1200,22 +1211,22 @@ const MONSTERS = [
     hint: "It charges so furiously that it always overshoots.",
   },
   {
-    name: "Demilich",
+    name: "Homunculus",
     latin: "Donaldicus junioricus drumpfuccius",
     description:
-      "A lesser skull convinced that greatness runs in the family. It collects trophies and grudges alike.",
-    sprite: "demilich",
+      "Brewed in a jar from a drop of the lich Drumpf's own blood. It mistakes its master's power for its own.",
+    sprite: "homunculus",
     floor: 29,
     headliner: true,
     hp: 116,
     attack: 23,
     curse: 0.25,
-    intro: "floats up, a skull full of grudges.",
+    intro: "climbs out of its jar and asks if you know who its father is.",
     special: "curse",
     tell: "waves its hunting trophies and shouts about its father...",
-    blow: "screams until something in you withers, being all mouth",
+    blow: "howls for its father until something in you withers",
     weak: "steel",
-    hint: "It is only a skull, after all. Skulls crack.",
+    hint: "Under all that noise it is only clay. Clay cracks.",
   },
   {
     name: "Demon",
@@ -1244,7 +1255,7 @@ const MONSTERS = [
     personalName: "Drumpf the Lich",
     latin: "Donaldicus bastardlicus drumpfuccius",
     description:
-      "So consumed by his own narcissism that his body shrivelled and bloated, he rules the tower from a golden throne while sycophants applaud his every wheeze.",
+      "He has been dead for years, and refuses to concede it. Nobody in the tower is willing to be the one to tell him.",
     sprite: "lich",
     floor: 30,
     boss: true,

@@ -293,8 +293,8 @@ const UI = {
       (m.latin ? `<p class="monster-type monster-latin">${this.escape(m.latin)}</p>` : `<p class="monster-type">${m.name}</p>`) +
       `<p class="monster-about">${this.escape(m.description)}</p>` +
       '<div class="monster-stats">' +
-      this.rows([['Level', m.level], ['HP', `${m.hp}/${m.maxHp}`], ['Attack', `1d${m.attack}`]]) +
-      this.bar(m.hp, m.maxHp, 'hp') +
+      this.rows([['Level', m.level], ['Attack', `1d${m.attack}`]]) +
+      `<div class="monster-hp"><span>HP</span>${this.bar(m.hp, m.maxHp, 'hp')}<span class="num" style="min-width:${`${m.maxHp}/${m.maxHp}`.length / 2}em">${m.hp}/${m.maxHp}</span></div>` +
       this.rows([
         ...(m.boss ? [['Stage', `${m.stage} of 3: ${Penthouse.stageName(m)}`]] : []),
         ...(Combat.known(m) ? [['Weakness', WEAKNESSES[m.weak]]] : [])

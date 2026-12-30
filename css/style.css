@@ -115,12 +115,11 @@ h3 { color: var(--accent); font-size: var(--font); margin: 2px 0 8px; }
 #btn-sound .waves, #btn-sound.on .cross, #btn-music-corner .waves, #btn-music-corner.on .cross { display: none; }
 #btn-sound.on .waves, #btn-music-corner.on .waves { display: inline; }
 
-/* The title page's way in to the guide: an i in a circle, at the foot of the page. */
-.info-foot { margin-top: auto; padding: 32px 0 8px; margin-bottom: 4rem; }
-.info-link { display: block; border-radius: 50%; color: #b9bcc8; opacity: .7; transition: color .2s, opacity .2s, transform .2s; }
-.info-link svg { display: block; }
-.info-link:hover, .info-link:focus-visible { color: var(--accent); opacity: 1; transform: scale(1.15); outline: none; }
-.info-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* The title page's way in to the guide: a journal by the door. */
+.journal { margin: 34px 0 4rem; padding: 0 28px; font: italic 21px/1.4 var(--gothic); letter-spacing: 1px; text-align: center; color: #b9bcc8; }   /* the link to the guide */
+.journal a { color: var(--accent); white-space: nowrap; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; transition: color .2s; }
+.journal a:hover, .journal a:focus-visible { color: var(--text); }
+.journal a:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 
 /* Creator credit (on the guide pages): round portrait. On the title page, the title screen
    fills the window, so the auto margins centre the rest and push this to the bottom;
@@ -315,8 +314,11 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 /* Monster's own name, then its type, a short description, and a gap before the numbers. */
 .monster-type { color: var(--text); }
 .monster-latin { opacity: .6; font-style: italic; }   /* the mock scientific name */
-.monster-about { margin-top: 8px; color: var(--dim); line-height: 1.35; }
+.monster-about { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--dim); line-height: 1.35; }   /* the rule under the genus */
 .monster-stats { margin-top: 18px; }
+.monster-hp { display: flex; align-items: center; gap: 14px; margin: 12px 0; padding: 0 4px; }   /* HP, its bar and the number on one row */
+.monster-hp .bar { flex: 1; }
+.monster-hp .num { text-align: right; color: var(--accent); }
 /* What the monster is up to (casting, winding up...): a lighter box, well clear of its HP. */
 .monster-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 18px; padding: 10px 14px; background: rgba(255, 255, 255, .08); border-radius: 6px; }
 .monster-status strong { font-weight: 400; color: var(--accent); }
@@ -447,7 +449,7 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
   .title { font-size: 88px; }
   #screen-intro { --art-room: 493px; }
   .subtitle { margin: 14px 0; }          /* tighter, so the title page still nearly fits */
-  .info-foot { padding-top: 20px; }
+  .journal { margin-top: 24px; }
   .panel .portrait { width: 96px; }
   #create-portrait { width: 80px; }
   .rule { margin: 12px 0; }

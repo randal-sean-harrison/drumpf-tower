@@ -9,20 +9,26 @@ body.guide {
   font: 22px/1.45 var(--gothic); letter-spacing: 1.2px; word-spacing: 2px;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
-.guide main, .guide-head, .guide .credit { max-width: 960px; margin-left: auto; margin-right: auto; }
+.guide main, .guide-head, .shut, .guide .credit { max-width: 960px; margin-left: auto; margin-right: auto; }
 .guide main { padding-bottom: 40px; }
 
 /* Header: the game's name, then the menu. */
 .guide-head { padding: 28px 0 14px; border-bottom: 3px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 28px; }
-.guide-title { color: var(--accent); font-size: 44px; line-height: 1.1; letter-spacing: 2px; text-decoration: none; }
+.guide-title { color: var(--accent); font-size: 44px; line-height: 1.1; letter-spacing: 2px; text-decoration: none; white-space: nowrap; }
+.guide-title canvas { display: inline-block; width: 48px; height: 48px; margin-right: 12px; vertical-align: -6px; }   /* Drumpf himself, from sprites.js */
 .guide-nav { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .guide-nav a { color: var(--text); text-decoration: none; padding: 4px 0; border-bottom: 3px solid transparent; }
 .guide-nav a:hover { color: var(--accent); }
 .guide-nav a[aria-current] { color: var(--accent); border-color: var(--accent); }
-.guide-nav .play { color: var(--accent); }
 .guide a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-.guide h1 { color: var(--accent); font-weight: 400; font-size: 52px; line-height: 1.15; letter-spacing: 2px; margin: 40px 0 14px; }
+/* The way back to the title page, just under the header's rule. */
+.shut { margin-top: 18px; margin-bottom: 0; font-style: italic; }
+.shut a { display: inline-flex; align-items: center; gap: 10px; color: #cfcbd6; text-decoration: none; transition: color .2s; }
+.shut svg { flex: none; color: var(--accent); transition: transform .2s; }
+.shut a:hover { color: var(--accent); }
+.shut a:hover svg { transform: translateX(-5px); }
+.guide h1 { color: var(--accent); font-weight: 400; font-size: 52px; line-height: 1.15; letter-spacing: 2px; margin: 56px 0 14px; }
 .guide h2 { font-weight: 400; font-size: 32px; line-height: 1.2; letter-spacing: 1.5px; }
 .lead { margin-bottom: 16px; color: #cfcbd6; }
 
@@ -76,7 +82,7 @@ body.guide {
 @media (max-width: 600px) {
   body.guide { font-size: 20px; padding: 0 14px; letter-spacing: .8px; }
   .guide-title { font-size: 36px; }
-  .guide h1 { font-size: 40px; margin-top: 28px; }
+  .guide h1 { font-size: 40px; margin-top: 40px; }
   .guide h2 { font-size: 28px; }
   .card { gap: 14px; padding: 14px; }
   .sprite { width: 72px; height: 72px; border-width: 2px; }

@@ -241,7 +241,7 @@ const Game = {
 
   onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Enter' && $(e.target).is('.info-link')) return;   // let the link work
+    if (e.key === 'Enter' && $(e.target).is('.journal a')) return;   // let the link work
     if ($(e.target).is('#hero-name')) {        // typing a name: letters aren't shortcuts
       if (e.key === 'Enter' && !e.repeat && !(e.originalEvent || e).isComposing) { e.preventDefault(); this.accept(); }
       if (e.key === 'Escape') e.target.blur();
