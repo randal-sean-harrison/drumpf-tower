@@ -175,22 +175,10 @@ const SPRITES = {
     '................'
   ],
   imp: [
-    '.......y........',
-    '......yoy.......',
-    '......yoy.......',
-    '.......w........',
-    '...R.wwwww.R....',
-    '...RRrrrrrRR....',
-    '....rryrryrr....',
-    '....rrrrrrrr....',
-    '.....rkwwkr.....',
-    '..RR..rrrr..RR..',
-    '.R.RRrrrrrrRR.R.',
-    '.....rroorr...R.',
-    '.....rrrrrr..R..',
-    '......r..rRRR...',
-    '.....rr..rr.....',
-    '....RR....RR....'
+    '................', '...R......R.....', '...RR....RR..y..', '....wwwwww..yyR.',
+    '...rwwwwwwr...R.', '..rrrrrrrrrr..R.', '..r.ryrryr.r..R.', '....rrrrrr....R.',
+    '....rkwwkr...R..', '.RR..rrrr..R.R..', 'RRRRrrrrrrRRRR..', 'RR.RrroorrR.RR..',
+    '....rrrrrr.RR...', '.....r..rRRR....', '....rr..rr......', '...RR....RR.....'
   ],
   monk: [
     '................',
@@ -223,11 +211,23 @@ const SPRITES = {
     '..ggwggggggggg..', '..gggkkgggkkgg..', '.ggggkkgggkkggg.', '.gggggggggggggg.',
     '.gggggkkkkggggg.', 'ggggggggggggggGG', 'GGGGGGGGGGGGGGGG', '................'
   ],
+  kenku: [
+    '................', '.....eeeee......', '....eeeeeee.....', '...eeewkeee.....',
+    '.yyyeeeeeee.....', 'yyyyyeeeeee.....', '....BeeeeeBB....', '...BBBeeeBBBB...',
+    '..bBBBBBBBBBBb..', '..bbBBBBBBBBbb..', '.ebbbBBBBBBbbbyy', '.e.bbbBBBBbbbyyy',
+    '...bbbbBBbbbb.y.', '...bb.bbbb.bb...', '.....y....y.....', '....yyy..yyy....'
+  ],
   goblin: [
     '................', '................', 'G.....gggg.....G', 'GG...gggggg...GG',
     '.GGggggggggggGG.', '...ggyggggygg...', '...gggggggggg...', '....ggkwwkgg....',
     '.....gggggg.....', '...bbbbbbbbbb.s.', '..g.bbbbbbbb.gs.', '..g.bbyybbbb.gs.',
     '....bbbbbbbb..b.', '.....gg..gg.....', '.....gg..gg.....', '....ggg..ggg....'
+  ],
+  animatedarmor: [   // a gap where the neck should be: nobody is in there
+    '..s.............', '.sss..ssssss....', '.sss.ssssssss...', '.ss..skkkkkks...',
+    '..b..ssssssss...', '..b..sdsdsdss...', '..b.............', '..bsssssssssss..',
+    '..sssdssssdsss..', '..b.sdssssds.ss.', '..b..ssddss..ss.', '..b..dddddd.....',
+    '..b..ss..ss.....', '..b..ss..ss.....', '..b..dd..dd.....', '..b.sss..sss....'
   ],
   skeleton: [
     '................', '.....wwwwww.....', '....wwwwwwww....', '....wkkwwkkw....',
@@ -267,8 +267,8 @@ const SPRITES = {
     '.....gg..gg.....', '.....gg..gg.....', '....ggg..ggg....', '................'
   ],
   grimlock: [
-    '................', '.....dddddd.....', '....dssssssd....', '....ssssssss....',
-    '....ssssssss....', '....sskkkkss....', '....sswwwwss....', '.....ssssss.....',
+    '................', '....dddddddd....', '...skskssksks...', '...ssksssskss...',
+    '...skskssksks...', '...ssssssssss...', '....sskkkkss....', '....sswwwwss....',
     '..ssdddddddds...', '.ss.dddddddd.ss.', '.s..dddddddd..BB', '.s..eeeeeeee.BB.',
     '....dddddddd....', '....ss....ss....', '....ss....ss....', '...sss....sss...'
   ],
@@ -363,10 +363,10 @@ const SPRITES = {
     '....bbbbbbbb..d.', '....bbb..bbb....', '....bbb..bbb....', '...BBBB..BBBB...'
   ],
   lizardshaman: [
-    '..ww............', '.wkkw...........', '..ww....gggg....', '..b....gggggg...',
-    '..b...ggyggyggg.', '..b...gggggggggg', '..b....ggkkkkk..', '..b.....gggg....',
-    '..bg.rrrrrrrr...', '..bgggrrrrrrgg..', '..b...rryyrr.g..', '..b...rrrrrr....',
-    '..b...gg..gg....', '..b...gg..gg.GG.', '..b..ggg..gggGG.', '................'
+    '..ww..w......w..', '.wkkw.ww....ww..', '..ww..wbBBBBbw..', '..b...bBBBBBBb..',
+    '..b..bBrrwwuuBb.', '..b..bBrywwyuBb.', '..b...bgkkkkgb..', '..b.....gggg....',
+    '..bg.ggllllgg...', '..bggggllllgggg.', '..b...gllllg.g..', '..b...BBBBBBG...',
+    '..b...gg..ggGG..', '..b...gg..gg.GG.', '..b..ggg..gggGG.', '................'
   ],
   wardrobe: [
     '...BBBBBBBBBB...', '...BbbbBBbbbB...', '...BbrbBBbrbB...', '...BbbbBBbbbB...',
@@ -392,7 +392,13 @@ const SPRITES = {
     '.dddssssssssddd.', '..d.ssssssss.d..', '....ssddddss....', '...ssssssssss...',
     '...ss.ssss.ss...', '..sss.s..s.sss..', '..dddddddddddd..', '..eeeeeeeeeeee..'
   ],
-  ogrebrute: [
+  berserker: [
+    '................', '.....BBBBBB..ss.', '....BBBBBBBB.sss', '....BffffffB.sss',
+    '....fwkffkwf.sb.', '....ffffffff..b.', '....ffkwwkff..b.', '.....ffkkff...b.',
+    '..ffffffffff..b.', '.ffffffkkffffff.', '.ff.ffkkkkff.ff.', '.fe.fffkkfff..b.',
+    '....RRRRRRRR..b.', '....bbbbbbbb....', '....bbb..bbb....', '...BBBB..BBBB...'
+  ],
+  ogrebrute: [   // not used at the moment
     '................', '....llllllll....', '...llllllllll...', '...llkllllkll...',
     '...llllllllll...', '...llwllllwll...', '...lllkkkklll...', '..BBBBBBBBBBBB..',
     '.lBBBBBBBBBBBBl.', 'llBBBBBBBBBBBBll', 'll.BBBBBBBBBB.ll', 'l..bbbbbbbbbb.BB',

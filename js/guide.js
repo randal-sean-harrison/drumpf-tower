@@ -25,13 +25,21 @@ const Guide = {
     [9, 17, 25].forEach(r => { for (let i = 1; i < threads; i++) line(at(i - 1, r), at(i, r)); });
   },
 
-  // Everything you can meet, as { name, sprite, kinds: [{ latin, description }] }. A monster that
-  // stands for more than one person has more than one kind.
+  // Where you meet a monster. A headliner has a lair on its own floor; the rest only wander,
+  // on the five floors above theirs (WANDER_FLOORS in state.js, which isn't loaded here).
+  whereabouts(m) {
+    if (m.boss) return 'Penthouse';
+    if (m.trapOnly) return 'Trap';               // (it only springs out of a trapped chest)
+    return m.headliner ? `Floor ${m.floor}` : `Floors ${m.floor + 1}–${m.floor + 5}`;
+  },
+
+  // Everything you can meet, as { name, sprite, where, kinds: [{ latin, description }] }. A
+  // monster that stands for more than one person has more than one kind.
   creatures() {
     const list = MONSTERS.map(m => ({
-      name: m.personalName || m.name, sprite: m.sprite, kinds: [m, ...(m.shared || [])]
+      name: m.personalName || m.name, sprite: m.sprite, where: this.whereabouts(m), kinds: [m, ...(m.shared || [])]
     }));
-    list.push({ name: 'Turncoat Soldier', sprite: 'knight', kinds: TURNCOATS });   // prisoners.js
+    list.push({ name: 'Turncoat Soldier', sprite: 'knight', where: 'Any floor', kinds: TURNCOATS });   // prisoners.js
     return list.sort((a, b) => a.name.localeCompare(b.name));
   },
 
@@ -44,12 +52,14 @@ const Guide = {
       if (text) el.textContent = text;
       return parent.appendChild(el);
     };
-    this.creatures().forEach(({ name, sprite, kinds }) => {
+    this.creatures().forEach(({ name, sprite, where, kinds }) => {
       const card = add(box, 'article', 'card');
-      const canvas = add(card, 'canvas', 'sprite');
+      const picture = add(card, 'div', 'card-picture');
+      const canvas = add(picture, 'canvas', 'sprite');
       canvas.width = canvas.height = 128;
       canvas.dataset.sprite = sprite;
       canvas.setAttribute('aria-hidden', 'true');
+      add(picture, 'div', 'card-floor', where);
       const words = add(card, 'div', 'card-text');
       add(words, 'h2', '', name);
       kinds.forEach(({ latin, description }) => {

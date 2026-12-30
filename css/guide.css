@@ -39,6 +39,8 @@ body.guide {
 .card-text p { max-width: 680px; }
 .card-text p + p { margin-top: 8px; }
 .sprite { flex: none; width: 128px; height: 128px; background: #000; border: 3px solid var(--line); }
+.card-picture { flex: none; }
+.card-floor { width: min-content; min-width: 100%; margin-top: 8px; font-size: 18px; line-height: 1.2; text-align: center; color: #aaa5b5; }   /* where you meet it, under its picture */
 .genus { color: #aaa5b5; font-style: italic; }
 .card-text p:not(.genus) + .genus { margin-top: 18px; }     /* a second person behind the same monster */
 .tip strong { color: var(--green); font-weight: 400; }

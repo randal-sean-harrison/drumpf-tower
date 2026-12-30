@@ -207,7 +207,7 @@ const KINDS = [
 
 // Who turns on you: one is picked at random. Latin name and description, as in monsters.js.
 const TURNCOATS = [
-  { latin: "Michaelus cohenius",
+  { latin: "Michaelicus cohenicus",
     description: "A sellsword once loyal enough to swear to anything. Now it swears against its old master just as loudly." },
   { latin: "Mikeus pencius",
     description: "The most loyal blade in the company, until the one order it would not follow. Now they call it traitor." }

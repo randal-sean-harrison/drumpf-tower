@@ -15,7 +15,7 @@ const Lairs = {
   // Floors saved before lairs had roles: the first one was by the stairs.
   role(lair) { return lair.role || (this.all().indexOf(lair) === 0 ? 'guard' : 'hoard'); },
 
-  // The monster in a lair, from monsters.js. Names can repeat (two Goblins, two Ogres), so
+  // The monster in a lair, from monsters.js. Names can repeat, so
   // it's the headliner of this floor that counts. Nothing if it has been removed since a save.
   monster(lair) {
     const named = MONSTERS.filter(m => m.name === lair.name && (m.headliner || m.boss));

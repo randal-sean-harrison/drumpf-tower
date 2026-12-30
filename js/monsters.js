@@ -19,7 +19,7 @@
 
 /* ---- EDIT YOUR MONSTERS HERE ----
    name          the type of monster, e.g. 'Sewer Rat': the heading in a fight. Two
-                 can share a name (there are two Goblins and two Ogres), but not
+                 can share a name, but not
                  two headliners on the same floor
    latin         its mock scientific name, shown faintly under the heading
    description   a sentence or two, shown under that
@@ -119,54 +119,54 @@ const MONSTERS = [
     name: "Imp",
     latin: "Jefficus sessionicus",
     description:
-      "A small, mannerly flame that stays politely lit, however often its master tries to snuff it out.",
+      "A tiny red devil bound to serve its master. Drumpf kicks it down the stairs each morning, and it is back at his side by noon, footprints on its back.",
     sprite: "imp",
     floor: 1,
     level: 2,
     hp: 11,
     attack: 6,
     curse: 0.1,
-    intro: "would love to set you alight.",
-    special: "breath",
-    tell: "puffs itself up until its flame turns blue...",
-    blow: "spits a faceful of hot wax",
+    intro: "bows, and hopes you are keeping well.",
+    special: "venom",
+    tell: "begs your pardon, and curls its tail up behind it...",
+    blow: "stings you, with sincere regrets",
     weak: "patience",
-    hint: "Let it huff and puff: it always burns low afterward.",
+    hint: "It always apologizes first. Brace while it does.",
   },
   {
-    name: "Goblin",
+    name: "Kenku",
     latin: "Marcus meadowsicus",
     description:
-      "Eager to please whomever is at the door. It promises everyone passage, then collects the toll twice.",
-    sprite: "goblin",
+      "A crow in a cloak, with no voice of its own. It tells whomever is at the door exactly what they just said.",
+    sprite: "kenku",
     floor: 1,
     level: 2,
     hp: 12,
     attack: 6,
-    intro: "demands a toll.",
+    intro: "demands a toll, in your own voice.",
     special: "steal",
     tell: "promises you safe passage and hides something behind its back...",
     blow: "collects the toll twice, out of your own purse",
     weak: "wits",
-    hint: "Ask which promise it meant and watch it squirm.",
+    hint: "Say something it has never heard before, and it has no answer.",
   },
   {
-    name: "Sulking Skeleton",
+    name: "Animated Armor",
     latin: "Billicus barricus",
     description:
-      "It served its dark master for an age, then quit its crypt abruptly. It made no bones about it.",
-    sprite: "skeleton",
+      "An empty suit of armor, sworn to guard the throne whoever sits on it. One day it looked up to see who.",
+    sprite: "animatedarmor",
     floor: 2,
     level: 3,
     hp: 16,
     attack: 8,
     curse: 0.12,
-    intro: "rattles with resentment.",
+    intro: "creaks to attention, with nobody inside.",
     special: "song",
     tell: "clears its throat to summarize a very long scroll...",
     blow: "summarizes it so misleadingly that you lose your place",
     weak: "steel",
-    hint: "Old bones, brittle joints.",
+    hint: "It is hollow all the way through. Hit it and hear for yourself.",
   },
   {
     name: "Cult Fanatic",
@@ -278,7 +278,7 @@ const MONSTERS = [
     name: "Rust Monster",
     latin: "Russellicus voughticus",
     description:
-      "Eats the iron that holds a kingdom together: hinges, gears, locks and all. It considers this housekeeping.",
+      "It eats the iron that holds a kingdom together: hinges, gears, locks and all. It has brought down more castles than any dragon, and nobody saw it happen.",
     sprite: "rustmonster",
     floor: 3,
     headliner: true,
@@ -313,7 +313,7 @@ const MONSTERS = [
     name: "Gnome",
     latin: "Tuckericus buffoonicus carlsonicus",
     description:
-      "And just what is hiding under its hat? Ah... its brow has been knotted in confusion for so long that a wren has nested in it! It is, in many ways, sort of adorable.",
+      "And just what is hiding under its hat? Ah... its brow has been knotted in confusion for so long that a wren has nested in it. It is, in many ways, sort of adorable.",
     sprite: "gnome",
     floor: 4,
     headliner: true,
@@ -330,7 +330,7 @@ const MONSTERS = [
     name: "Satyr",
     latin: "Matticus gaetzicus",
     description:
-      "A grinning mischief-maker that pipes everyone into a quarrel, then strolls off while the chairs are flying.",
+      "It comes piping through the wood with a wink, a wineskin and a full purse. The dryads have locked their trees.",
     sprite: "satyr",
     floor: 4,
     headliner: true,
@@ -364,7 +364,7 @@ const MONSTERS = [
     name: "Hobgoblin",
     latin: "Tedlicus moronicus cruzilicus",
     description:
-      "A drilled debater that once raised its blade against the throne, and now salutes it very smartly.",
+      "Hobgoblins follow orders to the death. The orders of whomever wins. It will try to talk you to death. If that fails, it has a sword.",
     sprite: "hobgoblin",
     floor: 5,
     headliner: true,
@@ -401,13 +401,13 @@ const MONSTERS = [
     name: "Wererat",
     latin: "Ronnacus mcdanielicus",
     description:
-      "Changes its shape, and even its name, to please its master. The cellar door is shut on it all the same.",
+      "It changes its shape, and even its name, to please its master. The cellar door is shut on it all the same.",
     sprite: "wererat",
     floor: 6,
     headliner: true,
     hp: 40,
     attack: 8,
-    intro: "scurries in, half man and all rat.",
+    intro: "scurries in, half human and all rat.",
     special: "venom",
     tell: "sniffs the air to learn which shape its master wants today...",
     blow: "settles on the one with the filthiest teeth",
@@ -418,7 +418,7 @@ const MONSTERS = [
     name: "Ringwraith",
     latin: "Rudicus giulianicus",
     description:
-      "Once great kings of men. Now neither living nor dead. Drumpf the deceiver offered them rings of power and one-by-one they fell into darkness.",
+      "Once a great king, now neither living nor dead. Drumpf the deceiver offered him a ring of power, and he fell into darkness.",
     sprite: "fallenking",
     floor: 7,
     headliner: true,
@@ -495,7 +495,7 @@ const MONSTERS = [
     name: "Lizardfolk Shaman",
     latin: "Jacobicus chanselicus",
     description:
-      "Painted, horned and howling prophecies only it understands. It insists the spirits have chosen it.",
+      "It once stormed the great hall in horns and war paint, sat in the high seat, and waited for the prophecy. It is still waiting.",
     sprite: "lizardshaman",
     floor: 9,
     headliner: true,
@@ -578,21 +578,21 @@ const MONSTERS = [
     hint: "Old stone, and full of cracks.",
   },
   {
-    name: "Ogre",
+    name: "Berserker",
     latin: "Peteicus hegsethicus",
     description:
-      "Brutish, loud and fond of the biggest club. An ogre charges first and thinks later, if at all.",
-    sprite: "ogrebrute",
+      "It howls its battle plan across the field, beats its chest, and charges. It feels no pain, and, well, not really much of anything.",
+    sprite: "berserker",
     floor: 11,
     headliner: true,
-    hp: 78,
-    attack: 8,
+    hp: 70,
+    attack: 9,
     intro: "wants to know what you are looking at.",
-    special: "crush",
-    tell: "announces its battle plan to the whole room, including you...",
-    blow: "does exactly what it said it would",
-    weak: "patience",
-    hint: "After a big swing it always stops to admire itself.",
+    special: "rage",
+    tell: "beats its chest and announces its battle plan to the whole room, including you...",
+    blow: "talks itself into a frenzy",
+    weak: "steel",
+    hint: "It never guards itself while it is shouting.",
   },
   {
     name: "Doppelganger",
@@ -640,7 +640,7 @@ const MONSTERS = [
     name: "Owlbear",
     latin: "Betsycus stupidicus devosicuss",
     description:
-      "Half owl, half bear and wholly certain. It fiercely guards its own den and shuns the village school.",
+      "Some mad wizard put an owl's head on a bear. The owl asks, \"Who goes there?\" The bear does not wait for an answer.",
     sprite: "owlbear",
     floor: 12,
     headliner: true,
@@ -674,7 +674,7 @@ const MONSTERS = [
     name: "Mummy",
     latin: "Benicus carsonicus",
     description:
-      "Roused from long slumber, it moves slowly, speaks softly, and seems not entirely convinced that its nap is over.",
+      "Roused from long slumber, it moves slowly, moans indistinctly, and seems not entirely convinced that its nap is over.",
     sprite: "mummy",
     floor: 13,
     headliner: true,
@@ -692,7 +692,7 @@ const MONSTERS = [
     name: "Wight",
     latin: "Hopeicus hicksicus",
     description:
-      "Pale, quiet and ever composed. It stays close to the throne and says as little as it possibly can.",
+      "Pale, quiet and ever composed. It stays close to the throne and says as little as it possibly can. One touch will take years off your life.",
     sprite: "wight",
     floor: 14,
     headliner: true,
@@ -728,7 +728,7 @@ const MONSTERS = [
     name: "Hell Hound",
     latin: "Kashicus patelicus",
     description:
-      "Once it has your scent it never forgets it, and it has been collecting scents for a very long time. Thankfully, not terribly smart.",
+      "Once it has your scent it never forgets it, and it has been collecting scents for a very long time. Talk about a dog with a bone!",
     sprite: "hellhound",
     floor: 15,
     headliner: true,
@@ -745,7 +745,7 @@ const MONSTERS = [
     name: "Manticore",
     latin: "Scotticus bessenticus",
     description:
-      "A calm, courteous face on a lion's body. Do not let the manners distract you from the tail.",
+      "A calm, courteous face on a lion's body. Do not let the manners distract you from the tail. It is always willing to negotiate. That is what the tail is for.",
     sprite: "manticore",
     floor: 15,
     headliner: true,
@@ -815,7 +815,7 @@ const MONSTERS = [
     name: "Succubus",
     latin: "Megynicus falacicus kellyacus",
     description:
-      "A silver-tongued charmer that can flatter or flay in the same breath, and may do both before you finish.",
+      "A silver-tongued charmer that can flatter or flay in the same breath, and will do both before it's finished.",
     sprite: "succubus",
     floor: 17,
     headliner: true,
@@ -833,7 +833,7 @@ const MONSTERS = [
     name: "Lamia",
     latin: "Melanicus drumpfuccius",
     description:
-      "Elegant, cool and half hidden in shadow. It beckons no one, and seems faintly bored that you came.",
+      "Half lady, half lion. Its lair is often a golden palace in ruin. It has servants to hunt for it. One touch, and you'll be fetching its supper.",
     sprite: "lamia",
     floor: 18,
     headliner: true,
@@ -870,7 +870,7 @@ const MONSTERS = [
     name: "Shambling Mound",
     latin: "Mitchicus mcconnellicus",
     description:
-      "Ancient, slow and patient beyond measure. It buries what it dislikes and simply waits for you to give up.",
+      "Ancient, slow and patient beyond measure. A heap of rotting leaves that does not chase you, does not fight. It settles down in front of the door and drowns you in a sea of green.",
     sprite: "shamblingmound",
     floor: 19,
     headliner: true,
@@ -905,7 +905,7 @@ const MONSTERS = [
     name: "Revenant",
     latin: "Emilicus bovecus",
     description:
-      "It remembers every slight and has a very long list of calls to pay. Neither rest nor reason will turn it back.",
+      "A revenant rises from the grave to settle a single score. This one brought a list. Destroy its body, and it will be back by morning in another.",
     sprite: "revenant",
     floor: 20,
     headliner: true,
@@ -975,7 +975,7 @@ const MONSTERS = [
     name: "Spirit Naga",
     latin: "Ivankicus drumpfuccius",
     description:
-      "It coils around secrets it was never meant to have, but will show them to anyone who admires them.",
+      "A great serpent with a soft, reasonable voice. It is very sorry about the venom.",
     sprite: "spiritnaga",
     floor: 22,
     headliner: true,
@@ -1047,7 +1047,7 @@ const MONSTERS = [
     name: "Hydra",
     latin: "Kellyannicus conwayica",
     description:
-      "Sever one head and two more sprout, each insisting the other heads were never there.",
+      "So many jaws, and to hear them tell it, not one has ever bitten anybody. Count your fingers.",
     sprite: "hydra",
     floor: 24,
     headliner: true,
@@ -1133,7 +1133,7 @@ const MONSTERS = [
     name: "Vampire",
     latin: "Stephenicus millericus",
     description:
-      "Cold, patient and without pity. It casts no reflection, and spares mortals nary a second thought.",
+      "Cold, patient and without pity. It casts no reflection, and spares humans nary a second thought.",
     sprite: "vampire",
     floor: 26,
     headliner: true,
