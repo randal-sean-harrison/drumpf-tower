@@ -407,7 +407,7 @@ const GameMap = {
         if (x < 0 || y < 0 || !state.level.seen[y][x]) continue;
         const sx = x * T - camX, sy = y * T - camY;
         this.drawTile(state.level.tiles[y][x], x, y, sx, sy);
-        const lair = this.lairAt(x, y), base = lair && MONSTERS.find(m => m.name === lair.name);
+        const lair = this.lairAt(x, y), base = lair && Lairs.monster(lair);
         if (base) drawSprite(ctx, base.sprite, sx, sy, T);   // a headliner in its lair
 
         // Remembered tiles are dim; lit tiles fade with distance and flicker.

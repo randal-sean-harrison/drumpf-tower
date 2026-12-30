@@ -122,7 +122,7 @@ const KINDS = [
     ],
     keeps({ He, he }) {
       // The guard's weakness, else the hoard keeper's, else Drumpf's: the first you don't know.
-      const base = (lair) => lair && MONSTERS.find(m => m.name === lair.name);
+      const base = (lair) => lair && Lairs.monster(lair);
       const guard = base(Lairs.guard()), keeper = base(Lairs.keeper()), boss = MONSTERS.find(m => m.boss);
       const about = [guard, keeper, boss].find(m => m && m.hint && !Combat.known(m));
       if (!about) {

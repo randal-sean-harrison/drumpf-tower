@@ -18,7 +18,9 @@
      - Each monster's picture is in sprites.js, under its sprite name. */
 
 /* ---- EDIT YOUR MONSTERS HERE ----
-   name          the type of monster, e.g. 'Sewer Rat': the heading in a fight
+   name          the type of monster, e.g. 'Sewer Rat': the heading in a fight. Two
+                 can share a name (there are two Goblins and two Ogres), but not
+                 two headliners on the same floor
    latin         its mock scientific name, shown faintly under the heading
    description   a sentence or two, shown under that
    personalName  the boss only: used in place of his type
@@ -114,7 +116,7 @@ const MONSTERS = [
     hint: "Its web is as dry as old parchment.",
   },
   {
-    name: "Candle Imp",
+    name: "Imp",
     latin: "Jefficus sessionicus",
     description:
       "A small, mannerly flame that stays politely lit, however often its master tries to snuff it out.",
@@ -132,10 +134,10 @@ const MONSTERS = [
     hint: "Let it huff and puff: it always burns low afterward.",
   },
   {
-    name: "Mildew Goblin",
+    name: "Goblin",
     latin: "Marcus meadowsicus",
     description:
-      "Eager to please whoever is at the door. It promises everyone passage, then collects the toll twice.",
+      "Eager to please whomever is at the door. It promises everyone passage, then collects the toll twice.",
     sprite: "goblin",
     floor: 1,
     level: 2,
@@ -167,22 +169,22 @@ const MONSTERS = [
     hint: "Old bones, brittle joints.",
   },
   {
-    name: "Rent Wraith",
+    name: "Cult Fanatic",
     latin: "Paulicus whiteicus",
     description:
-      "A spirit that insists you owe it, and that your fortune will surely turn once you pay.",
-    sprite: "wraith",
+      "It speaks with the gods every day. They have asked it to mention that your tithe was a bit light.",
+    sprite: "cultfanatic",
     floor: 4,
     level: 5,
     hp: 30,
     attack: 12,
     curse: 0.2,
-    intro: "says you owe back-rent.",
-    special: "drain",
-    tell: "unrolls an invoice that reaches the floor...",
+    intro: "has a message for you from above.",
+    special: "steal",
+    tell: "passes around a collection plate the size of a shield...",
     blow: "collects, with interest",
     weak: "wits",
-    hint: "Nobody has ever asked it to explain the bill.",
+    hint: "Nobody has ever asked it where the money goes.",
   },
   {
     name: "Coffer Mimic",
@@ -290,10 +292,10 @@ const MONSTERS = [
     hint: "It eats iron. It does not eat embers.",
   },
   {
-    name: "Gravel Ogre",
+    name: "Ogre",
     latin: "Tomicus homanicus",
     description:
-      "Gruff, heavy and hard to move. It growls like a rockslide and throws out whatever wanders into its cave.",
+      "Gruff, heavy and hard to move. It growls like a rockslide and throws out whatever wanders into the cave.",
     sprite: "ogre",
     floor: 3,
     level: 4,
@@ -311,7 +313,7 @@ const MONSTERS = [
     name: "Gnome",
     latin: "Tuckericus buffoonicus carlsonicus",
     description:
-      "Its brow has been knotted in confusion for so long that a wren has nested in it. And what is it hiding under its hat?! It is, in many ways, sort of adorable.",
+      "And just what is hiding under its hat? Ah... its brow has been knotted in confusion for so long that a wren has nested in it! It is, in many ways, sort of adorable.",
     sprite: "gnome",
     floor: 4,
     headliner: true,
@@ -476,7 +478,7 @@ const MONSTERS = [
     name: "Bugbear",
     latin: "Markwaynicus mullinicus",
     description:
-      "All fur, fists and grievance. It creeps up in perfect silence, then ruins it by challenging you to a duel.",
+      "All fur, fists and grievance. It creeps up in perfect silence, then suddenly challenges you to a duel. You brought this on yourself!",
     sprite: "bugbear",
     floor: 8,
     headliner: true,
@@ -526,7 +528,7 @@ const MONSTERS = [
   },
   {
     name: "Bridge Troll",
-    latin: "Christophus christius",
+    latin: "Christophicus christius",
     description:
       "It lets no one cross its bridge, lying fully across it in the hot sun. Travelers are advised to swim.",
     sprite: "bridgetroll",
@@ -609,23 +611,28 @@ const MONSTERS = [
     weak: "wits",
     hint: "Describe something impossible and it will try to become it.",
   },
+  /* The Plague Doctor is our own invention, not a D&D monster. If it were one:
+     medium humanoid, neutral evil, challenge 3 (the same as D&D's green hag).
+     Immune to disease, having sold most of them. Vulnerable to fire: the coat is
+     waxed and the bottles are mostly spirits. Its Full Dose is the "plague"
+     special in specials.js. */
   {
-    name: "Hag",
+    name: "Plague Doctor",
     latin: "Mehmeticus ozicus",
     description:
-      "A kindly healer with a basket of apples and miracle roots. Results are not guaranteed. By which, they are not likely.",
-    sprite: "hag",
+      "It arrives before the plague, sells you the cure, and is gone before either one takes hold. Suddenly, you don't feel so good...",
+    sprite: "plaguedoctor",
     floor: 12,
     headliner: true,
     hp: 65,
     attack: 10,
     curse: 0.15,
-    intro: "cackles and offers you an apple.",
-    special: "curse",
+    intro: "bows, beak first, and asks how you have been feeling.",
+    special: "plague",
     tell: "stirs something that cures everything and smokes...",
-    blow: "gives you the full dose, and part of you goes missing",
+    blow: "gives you the full dose, and now you have what it came to cure",
     weak: "fire",
-    hint: "Everything in its basket is labeled KEEP AWAY FROM FLAME.",
+    hint: "Everything in its bag is labeled KEEP AWAY FROM FLAME.",
   },
 
   /* ---- ACT 3: THE CASINO FLOORS (floors 12-18) ---- */
@@ -755,7 +762,7 @@ const MONSTERS = [
     name: "Ettin",
     latin: "Nikkicus haleycus",
     description:
-      "Two heads. Two opinions. One body. By the time they agree, the battle has moved elsewhere.",
+      "Two heads. Two opinions. By the time they agree, the battle has moved elsewhere.",
     sprite: "ettin",
     floor: 16,
     headliner: true,
@@ -1003,7 +1010,7 @@ const MONSTERS = [
     name: "Drider",
     latin: "Tulsicus gabbardicus",
     description:
-      "Born to one house and remade to serve another. It is now quite clear which half is speaking.",
+      "Born to one house and remade to serve another. It is quite clear which half is speaking.",
     sprite: "drider",
     floor: 23,
     headliner: true,
@@ -1074,7 +1081,7 @@ const MONSTERS = [
     name: "Golem",
     latin: "Toddicus blanchicus",
     description:
-      "A tireless servant built to obey. It guards its master and carries out each command without knowing why.",
+      "A tireless servant built to obey. It guards its master and carries out each command unblinkingly. Literally, no blinking.",
     sprite: "golem",
     floor: 25,
     headliner: true,
@@ -1108,7 +1115,7 @@ const MONSTERS = [
     name: "Rakshasa",
     latin: "Rogericus stoneicus",
     description:
-      "A dandy of a fiend, immaculately tailored. Every courtesy is a trick, and every trick is a dirty, deadly deed.",
+      "A dandy of a fiend, immaculately tailored. Every courtesy is a trick, and every trick is a dirty deed, done dirt cheap.",
     sprite: "rakshasa",
     floor: 26,
     headliner: true,
@@ -1179,7 +1186,7 @@ const MONSTERS = [
     name: "Dragon Turtle",
     latin: "Sidneyicus powellicus",
     description:
-      "An armored sea-beast that rises with terrible slowness, venting great clouds of steam. It sinks a good deal faster.",
+      "An armored sea-beast that rises with terrible slowness, venting great clouds of hot air. It sinks a good deal faster.",
     sprite: "dragonturtle",
     floor: 28,
     headliner: true,
@@ -1196,7 +1203,7 @@ const MONSTERS = [
     name: "Death Knight",
     latin: "Seanicus spicericus",
     description:
-      "A fallen knight sworn to defend its master’s every boast! Charges furiously at all who speak otherwise.",
+      "A fallen knight sworn to defend Drumpf's every command. Charges furiously at all who speak ill of its master.",
     sprite: "deathknight",
     floor: 28,
     headliner: true,
@@ -1232,7 +1239,7 @@ const MONSTERS = [
     name: "Demon",
     latin: "Jaydickus drumpfuccius vanceicus",
     description:
-      "It once cursed the lich, now stands at his right hand, but cannot stop glancing at the seat.",
+      "It once cursed the lich, now stands at his right hand. Occasionally glances longingly at the throne.",
     sprite: "demon",
     floor: 29,
     headliner: true,
@@ -1255,7 +1262,7 @@ const MONSTERS = [
     personalName: "Drumpf the Lich",
     latin: "Donaldicus bastardlicus drumpfuccius",
     description:
-      "He has been dead for years, and refuses to concede it. Nobody in the tower is willing to be the one to tell him.",
+      "He has been dead for years, and refuses to concede it. Nobody in the tower is willing to tell him...",
     sprite: "lich",
     floor: 30,
     boss: true,

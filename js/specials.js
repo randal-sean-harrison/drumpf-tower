@@ -64,6 +64,11 @@ const SPECIALS = {
     return healed ? `Your life flows into it: it recovers ${healed} HP!` : '';
   } },
   curse:  { type: 'magic', hits: 0.4, effect: () => '', after: (m) => Combat.curse(m) },
+  plague: { type: 'magic', hits: 0.6, effect() {
+    const steps = poisonSteps();
+    state.player.poison = Math.max(state.player.poison || 0, steps);
+    return `You have caught the plague! You will be sick for ${steps} steps.`;
+  } },
 
   /* ---- tricks ---- */
   steal:  { type: 'trick', can: () => state.player.gold > 0, effect(m) {

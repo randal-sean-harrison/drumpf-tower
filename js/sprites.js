@@ -241,7 +241,13 @@ const SPRITES = {
     'bb.bbBBBBBBbb.bb', 'bb.bBBBBBBBBb.bb', 'bb.bBBBBBBBBb.bb', 'yy.BBByyyyBBB.yy',
     '....BBBBBBBB....', '....bbb..bbb....', '....bbb..bbb....', '...BBBB..BBBB...'
   ],
-  wraith: [
+  cultfanatic: [
+    '................', '.....yyyyyy.....', '....yyyyyyyy..f.', '....yffffffy..f.',
+    '....yfkffkfy.PP.', '....yffffffy.PP.', '....yyfkkfyy.PP.', '....yyffffyy.PP.',
+    '...PPPPPPPPPPPP.', '..PPPPPyyPPPPP..', '.yyyPPPyyPPP....', 'sssssPPyyPPP....',
+    '.sss.PPyyPPP....', '....PPPyyPPPP...', '....PPPyyPPPP...', '...PPPPPPPPPPP..'
+  ],
+  wraith: [   // not used at the moment
     '................', '......PPPP......', '....PPPPPPPP....', '...PPPkkkkPPP...',
     '...PPkkkkkkPP...', '...PPkykkykPP...', '...PPkkkkkkPP...', '..pPPPkkkkPPPp..',
     '.ppPPPPPPPPPPpp.', 'pp.PPPPyyPPPP.pp', 'w..PPPPPPPPPP..w', '...PPPPPPPPPP...',
@@ -398,7 +404,13 @@ const SPRITES = {
     '..ss.sssuuu.uu..', '..s..sssuuu..f..', '..s..sssuuu..f..', '.....sssuuu.....',
     '.....ss..uu.....', '.....ss..uu.....', '....sss..BBB....', '................'
   ],
-  hag: [
+  plaguedoctor: [
+    '................', '.....eeeeee.....', '.....eeeeee.....', '.....dddddd.....',
+    '..eeeeeeeeeeee..', '....ewwwwwwe....', '....wwrrwwwe....', '.wwwwwwwwwwe....',
+    'wwwwwwwwwwe.....', 'wsss.eeeeee.....', 's..eeeeeeeeee.g.', '..eeeeddeeeeesgg',
+    '..se.eddeee..ggg', '....eeddeee.....', '...eeeddeeee....', '...eeeeeeeee....'
+  ],
+  hag: [   // not used at the moment
     '................', '....dddddddd....', '...ddddddddddd..', '..dddggggggddd..',
     '..ddgygggyggd...', '...dggggGgggd...', '....ggkkkkgg....', '.....gggggg.....',
     '...PPPPPPPPPP...', '..PPPPPPPPPPPP..', '..gPPPPPPPPPPrr.', '...PPPPPPPPPPrr.',

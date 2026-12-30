@@ -15,14 +15,20 @@ const Lairs = {
   // Floors saved before lairs had roles: the first one was by the stairs.
   role(lair) { return lair.role || (this.all().indexOf(lair) === 0 ? 'guard' : 'hoard'); },
 
-  // (a saved floor may still name a monster that has since been removed)
-  guard() { return this.all().find(l => this.role(l) === 'guard' && MONSTERS.some(m => m.name === l.name)); },
+  // The monster in a lair, from monsters.js. Names can repeat (two Goblins, two Ogres), so
+  // it's the headliner of this floor that counts. Nothing if it has been removed since a save.
+  monster(lair) {
+    const named = MONSTERS.filter(m => m.name === lair.name && (m.headliner || m.boss));
+    return named.find(m => m.floor === state.depth) || named[0];
+  },
+
+  guard() { return this.all().find(l => this.role(l) === 'guard' && this.monster(l)); },
   keeper() { return this.all().find(l => this.role(l) === 'hoard'); },
 
   // Walk into a headliner (or it catches you): fight it. Beat it and the lair
   // is empty; flee and it waits, still wounded, for next time.
   fight(lair) {
-    const base = MONSTERS.find(m => m.name === lair.name);
+    const base = this.monster(lair);
     const lairs = this.all();
     if (!base) return lairs.splice(lairs.indexOf(lair), 1);   // renamed since this floor was saved
     const monster = Combat.make(base, true);
