@@ -148,7 +148,7 @@ const Player = {
   tannable() { return Classes.keyStats(this.heroClass()).filter(key => state.player.stats[key] > 3); },
   tanStat() { return state.player.tanStat || 'cha'; },     // older saves only tanned Charisma
   statName(key) { return STATS.find(([k]) => k === key)[1]; },
-  washOff() {
+  washOff(quiet) {                     // quiet: whoever washed it off says so (the monk, shop.js)
     const p = state.player;
     if (!p.tan) return;
     const key = this.tanStat();
@@ -156,7 +156,7 @@ const Player = {
     p.tan = 0;
     delete p.tanStat;
     this.recalcMaximums();
-    UI.log(`The orange powder finally flakes off. Your ${this.statName(key)} returns.`, 'good');
+    if (!quiet) UI.log(`The orange powder finally flakes off. Your ${this.statName(key)} returns.`, 'good');
   },
 
   // A Deva's gift to an ability (deva.js) lasts until the next floor.

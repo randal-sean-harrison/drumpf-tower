@@ -131,7 +131,7 @@ const Deva = {
   /* ---- the summons ---- */
   summon() {
     if (!Combat.active()) return;
-    if (this.spent()) return UI.combatLog('You close your hand around the pendant. It is cold.');   // costs no turn
+    if (this.spent()) return UI.combatLog('You close your hand around the pendant. It is spent until you climb the stairs.');   // costs no turn
     const combat = state.combat, m = combat.monster, deva = pick(DEVAS);
     const he = deva.who === 'he', her = he ? 'his' : 'her', Her = he ? 'His' : 'Her';
     state.level.deva = true;

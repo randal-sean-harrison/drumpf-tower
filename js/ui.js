@@ -24,6 +24,7 @@ const UI = {
     $('.screen').addClass('hidden');
     $(`#screen-${name}`).removeClass('hidden');
     if (name === 'intro' || name === 'dead') this.refreshLoadButtons();
+    if (name === 'explore') this.fitHud();
     Sound.update();
     Music.update();
     if (document.activeElement) document.activeElement.blur();  // so Enter can't re-click a hidden button
@@ -82,25 +83,36 @@ const UI = {
       this.rows([['Mana', `${p.mp}/${p.maxMp}`]]) + this.bar(p.mp, p.maxMp, 'mp');
     const top = [['XP', `${p.xp}/${Player.xpToLevel()}`], ['Gold', p.gold], ...extra];
     const stats = STATS.map(([key, name]) => {
-      // Every bonus and penalty added into one (+n) or (-n), left of the score:
-      // green or red, or orange while it includes a spray tan (until next floor).
+      // Every lasting bonus and penalty added into one green (+n) or red (-n), left of the score.
+      // Orange powder has a tag of its own, or it could cancel out points you've gained and not show.
       const tan = p.tan && key === Player.tanStat() ? p.tan : 0;
       const gift = p.gift && p.gift.key === key ? p.gift.n : 0;      // a Deva's, until the next floor
-      const net = Player.netChange(key) - tan + gift;
-      const kind = tan ? 'tanned' : net > 0 ? 'gained' : 'lost';
-      const hint = tan ? ` title="Includes -${tan} orange powder on this floor"` : '';
-      const tag = net ? `<span class="${kind}"${hint}>(${net > 0 ? '+' : ''}${net})</span> ` : '';
-      return [name, tag + p.stats[key]];
+      const net = Player.netChange(key) + gift;
+      const tag = net ? `<span class="${net > 0 ? 'gained' : 'lost'}">(${net > 0 ? '+' : ''}${net})</span> ` : '';
+      const powder = tan ? `<span class="tanned" title="Orange powder, on this floor">(-${tan})</span> ` : '';
+      return [name, tag + powder + p.stats[key]];
     });
     return `<div class="vitals">${vitals}</div>` + this.rows(top) + '<hr class="stat-rule">' + this.rows(stats);
   },
 
   updateHud() {
-    $('#hud-stats').html(this.rows([['Floor', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ['Pendant', Deva.spent() ? 'Cold' : 'Warm'], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : []), ...(state.player.confused ? [['Confused', `${state.player.confused} steps`]] : []), ...(state.player.snuffed ? [['Torch', 'Sputtering']] : []), ...(Shrines.current() ? [[Shrines.current().good ? 'Blessed' : 'Cursed', Shrines.current().name]] : [])]) + this.heroRows());   // floor of the tower
+    $('#hud-stats').html(this.rows([['Floor', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ['Pendant', Deva.spent() ? 'Spent' : 'Charged'], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : []), ...(state.player.confused ? [['Confused', `${state.player.confused} steps`]] : []), ...(state.player.snuffed ? [['Torch', 'Sputtering']] : []), ...(state.player.tan ? [['Powdered', `${Player.tanStat().toUpperCase()} -${state.player.tan}`]] : []), ...(Shrines.current() ? [[Shrines.current().good ? 'Blessed' : 'Cursed', Shrines.current().name]] : [])]) + this.heroRows());   // floor of the tower
     $('#hud-name').html(this.heroTitle());
     const heal = Magic.find('heal');
     $('#btn-heal').text(`${heal.name} · ${Magic.cost(heal)} Mana [H]`).toggleClass('unaffordable', state.player.mp < Magic.cost(heal));
     Player.sayRescued(this.log);
+    this.fitHud();
+  },
+
+  // The hero panel should never need scrolling: if everything doesn't fit (a short window, or
+  // several blessings and ailments at once), its lines close up, and then a little more.
+  fitHud() {
+    const panel = $('#hud-stats').parent()[0];
+    panel.classList.remove('snug', 'snugger');
+    for (const size of ['snug', 'snugger']) {
+      if (panel.scrollHeight <= panel.clientHeight) return;
+      panel.classList.add(size);
+    }
   },
 
   /* ---- yes / no prompt ---- */
@@ -287,7 +299,7 @@ const UI = {
 
   openCombat() {
     $('#combat-log').empty();
-    $('#death-mark').removeClass('show');       // no leftovers from the last kill
+    $('#death-mark, #deva-visit').removeClass('show');   // no leftovers from the last fight
     drawPortrait($('#monster-portrait')[0], state.combat.monster.sprite);
     drawPortrait($('#hero-portrait')[0], Player.heroClass().sprite, true);   // face the monster
     this.updateCombat();
@@ -348,7 +360,8 @@ const UI = {
     $visit.find('.deva-latin').text(deva.latin || '');
     $visit.removeClass('show');
     void $visit[0].offsetWidth;                    // start the animation again
-    $visit.addClass('show');
+    // Take the class off once she's gone, or she'd fly down again whenever the fight screen reopens.
+    $visit.off('animationend').addClass('show').one('animationend', () => $visit.removeClass('show'));
   },
 
   // The monster is dead: a bell tolls, and flash the skull and crossbones, then let it fade.

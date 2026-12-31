@@ -37,6 +37,7 @@ const Shop = {
     });
     $wares.on('click', '.buy', (e) => this.buy($(e.target).closest('.shop-ware')));
     $('#shop-curses').on('click', '[data-restore]', (e) => this.restore($(e.currentTarget).data('restore')));
+    $('#shop-curses').on('click', '[data-lift]', (e) => this.lift($(e.currentTarget).data('lift')));
     $('#shop-leave').on('click', () => this.close());
   },
 
@@ -105,14 +106,42 @@ const Shop = {
     this.renderCurses();
   },
 
-  // One button per cursed ability; each click wins back a single point.
+  // What's on you only until the next floor: orange powder, and a curse from a shrine or a ring.
+  // Each has a name, what it costs you, and a lift() that ends it and returns the monk's words.
+  passing() {
+    const p = state.player, curse = Shrines.current(), list = [];
+    if (p.tan) {
+      const key = Player.tanStat();
+      list.push({ id: 'powder', name: 'Orange powder', cost: `${Player.statName(key)} -${p.tan}`,
+        lift() { Player.washOff(true); return `The monk scrubs off the orange powder. ${Player.statName(key)} is back to ${p.stats[key]}.`; } });
+    }
+    if (curse && !curse.good) list.push({ id: 'curse', name: curse.name, cost: 'cursed',
+      lift() { delete p.blessing; return `The monk lifts the curse of ${curse.name}.`; } });
+    return list;
+  },
+
+  // One button for each of those, then one per cursed ability: each click on an ability wins
+  // back a single point.
   renderCurses() {
-    const price = CONFIG.RESTORE_PRICE;
-    const cursed = STATS.filter(([key]) => Player.lostPoints(key));
-    const buttons = cursed.map(([key, name]) =>
-      `<button class="btn" data-restore="${key}" ${state.player.gold < price ? 'disabled' : ''}>${name} <span class="lost">(-${Player.lostPoints(key)})</span></button>`);
-    $('#shop-curses').html(`<strong>Lift curses</strong><small>${price} gold restores 1 point</small>
+    const price = CONFIG.RESTORE_PRICE, poor = state.player.gold < price ? 'disabled' : '';
+    const button = (attr, name, cost) => `<button class="btn" ${attr} ${poor}>${name} <span class="lost">(${cost})</span></button>`;
+    const buttons = [
+      ...this.passing().map(c => button(`data-lift="${c.id}"`, c.name, c.cost)),
+      ...STATS.filter(([key]) => Player.lostPoints(key)).map(([key, name]) => button(`data-restore="${key}"`, name, `-${Player.lostPoints(key)}`))
+    ];
+    $('#shop-curses').html(`<strong>Lift curses</strong><small>${price} gold each. A lost ability comes back 1 point at a time.</small>
       <div class="buttons">${buttons.join('') || '<small>You carry no curses.</small>'}</div>`);
+  },
+
+  lift(id) {
+    const p = state.player, price = CONFIG.RESTORE_PRICE, curse = this.passing().find(c => c.id === id);
+    if (!curse || p.gold < price) return;
+    p.gold -= price;
+    const receipt = `${curse.lift()} (${price} gold)`;
+    UI.log(receipt, 'good');
+    UI.updateHud();
+    this.render();
+    this.say(receipt, 'good');
   },
 
   restore(key) {

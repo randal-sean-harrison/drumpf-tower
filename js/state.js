@@ -8,7 +8,9 @@ const CONFIG = {
   TILE: 40,              // on-screen tile size in px
   DRAW_SCALE: 2,         // the map is drawn this much larger, then shown smaller, to keep pixels even
   VIEW_COLS: 13,         // camera width in tiles
-  VIEW_ROWS: 15,         // camera height in tiles (tall enough to match the side panels)
+  VIEW_ROWS: 15,         // camera height in tiles when the panels sit under the map (narrow windows)
+  VIEW_ROWS_MIN: 13,     // beside the panels, the map (and so the panels) is as tall as the window allows, from this...
+  VIEW_ROWS_MAX: 17,     // ...up to this
   VIEW_ROWS_SMALL: 11,   // ...and on phones, where the arrow keys sit underneath
   TORCH_RADIUS: 4.5,     // how far the hero can see, in tiles
   SNUFFED_RADIUS: 1.6,   // ...and how far with a sputtering torch (snuffed-torch trap), until the next floor
@@ -100,7 +102,7 @@ const CONFIG = {
   HEAL_PRICE: 2,         // monk: gold per hit point
   MANA_PRICE: 2,         // monk: gold per mana point
   TRAIN_PRICE: 3,        // monk: gold per experience point
-  RESTORE_PRICE: 25,     // monk: gold to win back 1 lost ability point
+  RESTORE_PRICE: 25,     // monk: gold to win back 1 lost ability point, or to lift the orange powder or a curse
   MOVE_DELAY: 110,       // ms between steps when a key is held
   MANA_REGEN_STEPS: 15,  // walk this many steps to recover 1 mana
   ABILITY_EVERY: 4,      // class ability is usable every Nth combat turn (use on turn 1, ready again on turn 5)

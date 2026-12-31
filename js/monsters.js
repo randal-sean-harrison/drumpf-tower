@@ -242,7 +242,7 @@ const MONSTERS = [
   },
   {
     name: "Grimlock",
-    latin: "Danius bonginicus",
+    latin: "Danicus bonginicus",
     description:
       "Blind, restless and certain something is lurking. It hunts by noise, and makes most of the noise itself.",
     sprite: "grimlock",

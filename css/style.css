@@ -199,6 +199,18 @@ tr.key td { color: var(--accent); }
 .hud-layout > .sidebar { height: 0; min-height: 100%; overflow-y: auto; }
 #hud-stats table { width: 100%; }
 #screen-explore #btn-heal { margin-top: 8px; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }   /* stays on one line in a narrow panel */
+/* Not enough height for the whole hero panel: close up its lines (UI.fitHud). */
+.sidebar.snug { gap: 4px; padding: 8px 12px; }
+.snug #hud-stats td { line-height: 1.16; }
+.snug .vitals { margin: 5px 0; }
+.snug .stat-rule { margin: 4px 0; }
+#screen-explore .snug .btn, #screen-explore .snug .panel-actions .btn { padding-top: 2px; padding-bottom: 2px; }
+#screen-explore .snug #btn-heal { margin-top: 4px; }
+.sidebar.snugger { gap: 2px; padding: 4px 12px; }
+.snugger #hud-stats td { font-size: 17px; line-height: 1.02; }
+.snugger .vitals { margin: 3px 0; }
+#screen-explore .snugger h3 { font-size: 23px; line-height: 1.05; margin: 0 0 2px; }
+#screen-explore .snugger .btn, #screen-explore .snugger .panel-actions .btn { padding-top: 0; padding-bottom: 0; font-size: 20px; }
 /* Save and Quit share a row pinned to the bottom of the hero panel. */
 .panel-actions { margin-top: auto; display: flex; gap: 8px; }
 #screen-explore .panel-actions .btn { flex: 1; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }
@@ -324,22 +336,20 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 .panel.winding { border-color: var(--accent); box-shadow: 0 0 26px rgba(221, 109, 60, .7); }
 .btn.urge { color: var(--accent); border-color: var(--accent); }
 
-/* The Deva (deva.js): down between the panels, a blow to the monster on the left, and away.
+/* The Deva (deva.js): straight down between the panels, until the foot of her card (her name and
+   genus) is halfway down them. She hangs there while the monster takes the blow, then goes straight up.
    Keep it in step with DEVA_STRIKE, DEVA_BLESS and DEVA_GONE in state.js. */
 .split { position: relative; }
-#deva-visit { position: absolute; left: 50%; top: 0; width: 200px; max-width: 46%; opacity: 0; visibility: hidden; pointer-events: none; text-align: center; transform: translate(-50%, 0); z-index: 2; }
-#deva-visit canvas { display: block; width: 100%; image-rendering: pixelated; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 34px #bcd6ff); }
-#deva-visit p { margin: 4px 0 0; color: #fff; text-shadow: 0 0 6px #000, 0 0 6px #000, 0 0 14px #000; }
+#deva-visit { position: absolute; left: 50%; bottom: 50%; width: 220px; max-width: 46%; opacity: 0; visibility: hidden; pointer-events: none; text-align: center; transform: translate(-50%, 0); z-index: 2; }
+#deva-visit canvas { display: block; width: 200px; max-width: 100%; margin: 0 auto; image-rendering: pixelated; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 34px #bcd6ff); }
+#deva-visit p { margin: 4px 0 0; padding: 6px 8px 8px; color: #fff; background: rgba(13, 13, 18, .92); border: 2px solid #8fa9d6; border-radius: 6px; }
 .deva-latin { display: block; font-size: var(--font-sm); font-style: italic; }
 #deva-visit.show { animation: deva 3.7s ease-in-out; }
 @keyframes deva {
-  0%   { opacity: 0; visibility: visible; left: 50%; transform: translate(-50%, -70%); }
-  22%  { opacity: 1; visibility: visible; left: 50%; transform: translate(-50%, 10%); }
-  30%  { opacity: 1; visibility: visible; left: 46%; transform: translate(-50%, 0) rotate(6deg); }
-  35%  { opacity: 1; visibility: visible; left: 29%; transform: translate(-50%, 18%) rotate(-14deg); }
-  50%  { opacity: 1; visibility: visible; left: 34%; transform: translate(-50%, 8%) rotate(0); }
-  64%  { opacity: 1; visibility: visible; left: 36%; transform: translate(-50%, 4%); }
-  100% { opacity: 0; visibility: visible; left: 42%; transform: translate(-50%, -130%); }
+  0%   { opacity: 0; visibility: visible; transform: translate(-50%, -90%); }
+  25%  { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  78%  { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  100% { opacity: 0; visibility: visible; transform: translate(-50%, -110%); }
 }
 @media (prefers-reduced-motion: reduce) {      /* she only fades in and out */
   #deva-visit.show { animation-name: deva-still; }

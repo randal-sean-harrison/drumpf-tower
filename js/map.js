@@ -21,12 +21,20 @@ const GameMap = {
   canvas: null,
   ctx: null,
 
-  viewRows() { return this.small.matches ? CONFIG.VIEW_ROWS_SMALL : CONFIG.VIEW_ROWS; },
+  // Height of the view in tiles. With a panel on each side, it follows the height of the window,
+  // in half tiles (40px: the page's margins and the map's border). The panels match it (style.css).
+  viewRows() {
+    if (this.small.matches) return CONFIG.VIEW_ROWS_SMALL;
+    if (this.stacked.matches) return CONFIG.VIEW_ROWS;
+    const room = Math.floor((window.innerHeight - 40) / CONFIG.TILE * 2) / 2;
+    return Math.max(CONFIG.VIEW_ROWS_MIN, Math.min(room, CONFIG.VIEW_ROWS_MAX));
+  },
 
   init(canvas) {
     this.canvas = canvas;
     // The same screens that get the arrow keys (style.css) get a shorter view.
     this.small = window.matchMedia('(pointer: coarse)');
+    this.stacked = window.matchMedia('(max-width: 1024px)');   // panels under the map (style.css)
     canvas.width = CONFIG.VIEW_COLS * this.tilePx();
     canvas.height = this.viewRows() * this.tilePx();
     canvas.style.width = `${CONFIG.VIEW_COLS * CONFIG.TILE}px`;
@@ -405,11 +413,12 @@ const GameMap = {
 
   render(time) {
     if (!state.level || !state.player) return;
-    // Checked every frame: a browser switching to phone view doesn't always announce it.
+    // Checked every frame: the window may have been resized, or switched to phone view.
     const height = this.viewRows() * this.tilePx();
     if (this.canvas.height !== height) {
       this.canvas.height = height;
       this.snapCamera();
+      UI.fitHud();
     }
     const ctx = this.ctx, T = this.tilePx(), cam = state.camera;
 
