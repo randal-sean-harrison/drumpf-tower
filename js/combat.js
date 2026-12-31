@@ -62,6 +62,8 @@ const Combat = {
     $('#combat-title').text(`Attacked by ${this.called(state.combat.monster)}`);
     UI.openCombat();
     UI.combatLog(`${this.called(state.combat.monster, true)} ${state.combat.monster.intro}`);
+    const weak = WEAKNESSES[state.combat.monster.weak];
+    if (weak && Relics.has('raven')) UI.combatLog(`Ivar’s raven mutters from your satchel: “${weak}.”`, 'good');
   },
 
   // "a Troll", or the boss by his own name. start: capitalised for a sentence start.
@@ -104,7 +106,7 @@ const Combat = {
   },
 
   /* ---- weaknesses ---- */
-  known(m) { return !!(state.player.known || {})[m.name]; },
+  known(m) { return Relics.has('raven') || !!(state.player.known || {})[m.name]; },     // Ivar's raven knows them all (relics.js)
 
   // You've found this monster's weakness: remember it, and say so after the blow.
   learn(m) {
@@ -144,6 +146,12 @@ const Combat = {
 
   flee() {
     if (!this.active()) return;
+    if (Relics.whistles()) {                       // nothing can keep you, and it costs you nothing (relics.js)
+      state.level.whistled = true;
+      state.combat.menu = false;
+      UI.combatLog('You blow Britta’s whistle, and somewhere in the dark another whistle answers. By the time anybody has turned round to look, you are gone.', 'good');
+      return this.finish();
+    }
     if (Shrines.has('noFlee')) return UI.combatLog('You have never run from anything, and everybody has heard you say so.');   // costs no turn
     if (state.combat.held) return UI.combatLog(`${this.it(state.combat.monster)} has hold of you! Hurt it to get free.`);   // nor this
     state.combat.menu = false;
@@ -271,10 +279,12 @@ const Combat = {
     for (let i = 0; i < CONFIG.WINDUP_DICE; i++) dmg += die(m.attack);
     dmg = Math.ceil(dmg * scale * (braced ? CONFIG.BRACE_BIG : 1));
     if (Shrines.has('thick')) dmg = Math.ceil(dmg * Shrines.has('thick'));
+    const stopped = braced && Relics.has('shield');   // Hale's shield (relics.js)
+    if (stopped) dmg = 0;
     m.justSwung = true;                            // never two in a row
-    Player.hurt(dmg);
-    UI.combatLog(`${windup.blow}. ${braced ? `You were ready: only ${dmg} damage.` : `You take ${dmg} damage!`}${effect ? ` ${effect(m, dmg)}`.trimEnd() : ''}`, 'bad');
-    UI.flash('#panel-hero', 'bad');
+    if (dmg) Player.hurt(dmg);
+    UI.combatLog(`${windup.blow}. ${stopped ? 'Hale’s shield takes all of it.' : braced ? `You were ready: only ${dmg} damage.` : `You take ${dmg} damage!`}${effect ? ` ${effect(m, dmg)}`.trimEnd() : ''}`, 'bad');
+    if (!stopped) UI.flash('#panel-hero', 'bad');
     if (!braced || state.player.hp <= 0) return;
     state.combat.opening = true;
     if (m.weak === 'patience') this.learn(m);
@@ -284,7 +294,7 @@ const Combat = {
 
   // Drain 1 point from a random ability that still has some to lose.
   curse(m) {
-    const targets = STATS.filter(([key]) => state.player.stats[key] > 3);
+    const targets = STATS.filter(([key]) => state.player.stats[key] > Player.lowest(key));
     if (!targets.length) return;
     const [key, name] = pick(targets);
     Player.adjustStat(key, -1);
@@ -328,7 +338,7 @@ const Combat = {
     state.safeSteps = CONFIG.SAFE_STEPS;
     if (state.player.hp <= 0) return Game.die(cause);
     UI.showScreen('explore');
-    UI.updateHud();
+    UI.updateHud(true);                  // you've seen how the fight went: nothing to wait for
     if (state.pendingLevels > 0) UI.levelUp();
     if (after) after();
   }

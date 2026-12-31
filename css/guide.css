@@ -36,13 +36,13 @@ body.guide {
 .cards { display: flex; flex-direction: column; gap: 18px; margin-top: 30px; }
 .card { display: flex; gap: 24px; align-items: flex-start; padding: 22px; background: var(--card); border: 1px solid var(--card-line); border-radius: 8px; }
 .card-text { flex: 1; min-width: 0; }
-.card-text p { max-width: 680px; }
 .card-text p + p { margin-top: 8px; }
 .sprite { flex: none; width: 128px; height: 128px; background: #000; border: 3px solid var(--line); }
 .card-picture { flex: none; }
 .card-floor { width: min-content; min-width: 100%; margin-top: 8px; font-size: 18px; line-height: 1.2; text-align: center; color: #aaa5b5; }   /* where you meet it, under its picture */
 .genus { color: #aaa5b5; font-style: italic; }
 .card-text p:not(.genus) + .genus { margin-top: 18px; }     /* a second person behind the same monster */
+.features .card-text .tip { margin-top: 16px; padding-top: 14px; border-top: 1px solid #625d6e; }     /* Features only: the advice, under a rule of its own */
 .tip strong { color: var(--green); font-weight: 400; }
 
 /* Bestiary: the search box. */
@@ -64,22 +64,32 @@ body.guide {
 .contents a, .guide section a { color: var(--accent); text-underline-offset: 4px; }
 .guide section { margin-top: 48px; scroll-margin-top: 20px; }
 .guide section > h2 { margin-bottom: 14px; }
-.guide section > p, .guide section li { max-width: 760px; }
 .guide section > p + p, .guide ul, .guide ol, .guide section > p { margin-top: 14px; }
 .guide ul, .guide ol { padding-left: 32px; }
 .guide li + li { margin-top: 10px; }
 .guide li::marker { color: var(--accent); }
 .guide section strong { font-weight: 400; color: #f2c14e; }
-.table-wrap { overflow-x: auto; margin-top: 18px; background: var(--card); border: 1px solid var(--card-line); border-radius: 8px; }
+.table-wrap { overflow-x: auto; margin: 2rem 0; background: var(--card); border: 1px solid var(--card-line); border-radius: 8px; }
 .guide table { width: 100%; min-width: 620px; }
 .guide th, .guide td { padding: 12px 18px; text-align: left; vertical-align: top; }
 .guide th { font-weight: 400; color: #aaa5b5; }
 .guide tbody tr { border-top: 1px solid var(--card-line); }
 .guide td:first-child { color: var(--accent); white-space: nowrap; }
+.heroes td:nth-child(2) { color: #f2c14e; }     /* each class's key abilities, in the same yellow as the bold words */
 .last-word { padding: 24px; background: var(--card); border: 1px solid var(--accent); border-radius: 8px; }
 .guide .last-word { margin-top: 56px; }
 
 .guide .credit { justify-content: flex-start; margin-top: 0; padding: 28px 0 8px; border-top: 3px solid var(--line); opacity: .8; }
+
+/* Back to top: a square on the right edge, 40% of the way up. guide.js adds it to every guide
+   page, and shows it once you've scrolled down a little. */
+.to-top { position: fixed; right: 0; bottom: 40%; z-index: 5; box-sizing: border-box; width: 56px; height: 56px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--accent); background: var(--card); border: 3px solid var(--line); border-right: 0; border-radius: 0; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s, color .2s, background .2s; }
+.to-top.show { opacity: 1; visibility: visible; }
+.to-top:hover { color: #140a06; background: var(--accent); }
+.to-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* Narrower windows: a smaller button, and enough margin that it never covers the words. */
+@media (max-width: 1100px) { .to-top { width: 44px; height: 44px; } }
+@media (min-width: 601px) and (max-width: 1100px) { body.guide { padding: 0 52px; } }
 
 @media (max-width: 600px) {
   body.guide { font-size: 20px; padding: 0 14px; letter-spacing: .8px; }
@@ -89,6 +99,7 @@ body.guide {
   .card { gap: 14px; padding: 14px; }
   .sprite { width: 72px; height: 72px; border-width: 2px; }
   .door .sprite { width: 112px; height: 112px; }
+  .to-top.show { opacity: .85; }      /* it sits over the words here, so let them through */
   .guide ul, .guide ol { padding-left: 26px; }
   /* Tables become a stack: each row is a block, with its first cell as the heading. */
   .guide table, .guide tbody, .guide tr, .guide td { display: block; min-width: 0; }

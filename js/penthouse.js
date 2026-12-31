@@ -30,15 +30,15 @@ const Penthouse = {
   },
 
   /* ---- Drumpf's fight: three stages, each with its own trick ----
-     1 The Rally      the crowd roars. Brace (don't clap) or his attack grows.
-     2 The Courtroom  his lawyers file an appeal and he heals, unless you hurt
-                      him first. Bracing won't stop parchment.
-     3 The Tantrum    he hits harder, and "YOU'RE FIRED!" also drains an ability
-                      unless you brace. Befuddle spoils any of them. */
+     1 The Chant      the dead chant his name. Brace (don't join in) or his attack grows.
+     2 The Feeding    he drinks a servant's soul and heals, unless you hurt him
+                      first. Bracing won't stop him.
+     3 The Tantrum    he hits harder, and lights an orange flame in your chest that also
+                      drains an ability unless you brace. Befuddle spoils any of them. */
   stages: [
-    { name: 'The Rally', until: 0.67 },
-    { name: 'The Courtroom', until: 0.34,
-      enter: 'The curtain drops and the throne room is a courtroom. "Rigged!" says Drumpf, before anyone has spoken. His lawyers file in, looking tired.' },
+    { name: 'The Chant', until: 0.67 },
+    { name: 'The Feeding', until: 0.34,
+      enter: 'The torches gutter and burn green. His most loyal servants step out from the walls, smiling. "They\'d give me anything," says Drumpf. He means it.' },
     { name: 'The Tantrum', until: 0,
       enter: 'Drumpf\'s combover rises like a crown of fire. "Nobody has ever been treated so unfairly! Many people are saying it!" He hits harder now.' }
   ],
@@ -69,51 +69,51 @@ const Penthouse = {
     }
     if (m.trickIn-- > 0) return false;
     m.trickIn = 1 + rand(2);
-    if (m.stage === 2 && (m.appeals = (m.appeals || 0) + 1) > CONFIG.APPEALS_MAX) {
-      if (m.appeals > CONFIG.APPEALS_MAX + 1) return false;      // no more of those: he just attacks
-      UI.combatLog('The highest court in the tower declines to hear any more appeals. Drumpf calls it a disgrace.', 'good');
+    if (m.stage === 2 && (m.feedings = (m.feedings || 0) + 1) > CONFIG.FEEDINGS_MAX) {
+      if (m.feedings > CONFIG.FEEDINGS_MAX + 1) return false;    // no more of those: he just attacks
+      UI.combatLog('Drumpf beckons for another. Nobody is left. He calls it disloyal.', 'good');
       return true;
     }
-    [this.rally, this.appeal, this.fired][m.stage - 1]();
+    [this.chant, this.feed, this.flame][m.stage - 1]();
     return true;
   },
 
-  rally() {
+  chant() {
     Combat.windUp({
       type: 'blow',
-      tell: 'Drumpf steps out onto the balcony, and the crowd below leans in...',
+      tell: 'Drumpf steps out onto the balcony and raises his arms. Far below, the dead lift their faces...',
       blow: 'Drumpf weaves until the candles burn out, without once reaching the point',
       resolve(m, braced) {
         Combat.unleash(m, this, braced);
         if (state.player.hp <= 0) return;
-        if (braced) return UI.combatLog('You do not clap. The crowd shuffles its feet.');
-        m.cheers = (m.cheers || 0) + 1;
-        if (m.cheers > 4) return;
+        if (braced) return UI.combatLog('You do not chant. The dead shuffle their feet.');
+        m.chants = (m.chants || 0) + 1;
+        if (m.chants > 4) return;
         m.attack += 2;
-        UI.combatLog('The crowd goes wild, and Drumpf swells visibly. His attack grows!', 'bad');
+        UI.combatLog('The dead take up his name, and Drumpf swells visibly. His attack grows!', 'bad');
       }
     });
   },
 
-  appeal() {
+  feed() {
     state.combat.windup = {
       type: 'trick',
-      status: 'Filing an appeal!',
+      status: 'Feeding!',
       resolve(m, braced, struck) {
-        if (struck) return UI.combatLog('Your blow scatters the parchments. The appeal is thrown out!', 'good');
-        const healed = Math.min(m.maxHp - m.hp, Math.round(m.maxHp * CONFIG.APPEAL_HEAL));
+        if (struck) return UI.combatLog('Your blow breaks the spell. The servant blinks, looks around, and runs.', 'good');
+        const healed = Math.min(m.maxHp - m.hp, Math.round(m.maxHp * CONFIG.FEEDING_HEAL));
         m.hp += healed;
-        UI.combatLog(`The appeal is filed, then appealed, then delayed until spring. Drumpf recovers ${healed} HP.`, 'bad');
+        UI.combatLog(`The servant crumbles to dust, still smiling. Drumpf recovers ${healed} HP. He never asked its name.`, 'bad');
       }
     };
-    UI.combatLog('His lawyers unroll their longest parchment. An appeal is coming: hurt him before they can file it!', 'warn');
+    UI.combatLog('A servant kneels, and Drumpf opens his jaws to drink its soul. Hurt him before he can finish!', 'warn');
   },
 
-  fired() {
+  flame() {
     Combat.windUp({
       type: 'blow',
-      tell: 'Drumpf jabs a withered finger at you and draws a very deep breath...',
-      blow: '"YOU\'RE FIRED!" howls Drumpf, and the windows shatter',
+      tell: 'Drumpf points one withered finger at you, and its tip begins to glow...',
+      blow: 'Drumpf speaks a single word, and an orange flame kindles inside your chest',
       resolve(m, braced) {
         Combat.unleash(m, this, braced);
         if (!braced && state.player.hp > 0) Combat.curse(m);

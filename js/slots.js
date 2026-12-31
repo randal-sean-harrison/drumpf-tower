@@ -2,7 +2,7 @@
    The save-slot picker, used both to save and to load. Each slot shows who is
    in it (name and class), their level and their floor. Storage is in save.js.
    Saving over a slot that's in use always asks first.
-   Keys: 1-3 pick a slot, Esc cancels. */
+   Keys: 1-4 pick a slot, Esc cancels. */
 
 const Slots = {
   init() {

@@ -7,6 +7,7 @@
      - a quarter of the time, nothing (WEB_EMPTY_CHANCE);
      - otherwise trouble: usually a spider, straight into a fight, and sometimes
        something sharp or foul that just hurts you (WEB_SPIDER_SHARE).
+   And very rarely, a relic: the ring of Sister Annabel, or Nim's lens (relics.js).
    Every search gets a popup and a line in the Chronicle. The odds are in state.js.
    Floor traps are never in a cobweb. */
 
@@ -43,10 +44,10 @@ const Cobwebs = {
       return `You find a tome of adventuring tactics. You skim the good parts, but, well, no good parts... +${xp} XP.`;
     },
     Object.assign(() => {
-      const [key, name] = pick(STATS.filter(([k]) => state.player.stats[k] < 18));
+      const [key, name] = pick(STATS.filter(([k]) => state.player.stats[k] < Player.highest(k)));
       Player.adjustStat(key, 1);
       return `An enchanted charm dangles from a single thread. It melts into your palm as you reach for it: ${name} +1!`;
-    }, { chance: CONFIG.CHARM_CHANCE, pointless: () => STATS.every(([k]) => state.player.stats[k] >= 18) })   // rare
+    }, { chance: CONFIG.CHARM_CHANCE, pointless: () => STATS.every(([k]) => state.player.stats[k] >= Player.highest(k)) })   // rare
   ],
 
   // Harm without a spider.
@@ -92,6 +93,13 @@ const Cobwebs = {
 
     if (level.rings[key]) {                      // back for the ring you left
       this.ring(key, 'The ring is still there in the web, waiting. Put it on?');
+      return true;
+    }
+
+    const relic = Relics.turnsUp('web');         // very rarely (relics.js)
+    if (relic) {
+      level.searched[key] = true;
+      Relics.found(relic);
       return true;
     }
 

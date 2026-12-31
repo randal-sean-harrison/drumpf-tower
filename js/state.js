@@ -21,7 +21,7 @@ const CONFIG = {
   STAT_TOTAL: 62,        // a new hero's six scores always add up to exactly this (six average people's worth is 60)
   STAT_ROLL_MAX: 15,     // no score starts above this...
   STAT_ROLL_MIN: 6,      // ...or below this
-  PURSE_START: 10,       // a gold purse in a chest, or a thief's loot: this, plus twice a d20 roll (2-40)...
+  PURSE_START: 10,       // a gold purse in a chest: this, plus twice a d20 roll (2-40)...
   PURSE_STEP: 5,         // ...plus this much more for each floor above the first
   CLEAR_BONUS_START: 25, // gold for opening every chest on floor 1...
   CLEAR_BONUS_STEP: 5,   // ...plus this much more for each floor above it
@@ -30,6 +30,7 @@ const CONFIG = {
   MONK_EVERY: 4,         // the monk rests on every Nth floor (4 = floors 4, 8, 12...)
   REST_SHARE: 1,         // you rest on the stairs between floors: this share of your full HP and mana comes back (0 = none)
   TRUMP_SCORE: 8,        // the Trump Card saves your life, but every ability becomes this
+  THIEF_LOOT: 10,        // a thief who dodges a trapped chest pockets 1 to this many gold, on every floor
   THIEF_EVADE_ROLL: 3,   // thief dodges a trap if the wheel stops on this or higher (3 = 67%)
   EVADE_ROLL: 5,         // every other class needs this or higher (5 = 33%)
   ENCOUNTER_CHANCE: 0.05,// chance of a monster per step
@@ -39,8 +40,8 @@ const CONFIG = {
   WANDER_FLOORS: 5,      // wandering monsters come from this many floors below you (monsters.js)
   LAIR_HP: 1.5,          // a headliner in its lair has this many times its usual HP...
   LAIR_REWARD: 2,        // ...and gives this many times the usual XP and gold
-  CHASE_EVERY: 2,        // an awake headliner takes 1 step for every this many of yours (lairs.js)
-  THIEF_WAKE_CHANCE: 0.25,// a thief in view wakes a headliner only this often per step (others: always)
+  KEEPER_EVERY: 1,       // an awake hoard keeper takes 1 step for every this many of yours (lairs.js)...
+  GUARD_EVERY: 2,        // ...and the guard on the stairs, for every this many
   FLEE_DROP_MIN: 0.1,    // fleeing, you toss a pouch to distract: this share of your gold...
   FLEE_DROP_MAX: 0.3,    // ...up to this much, picked at random (at least 5 gold, if you have it)
   SAFE_STEPS: 4,         // guaranteed quiet steps after a fight or new level
@@ -89,8 +90,8 @@ const CONFIG = {
   TOUGH_HP: 0.045,       // ...this much more HP (0.045 = 4.5%)
   TOUGH_ATTACK: 0.05,    // ...and this much more attack
   TANTRUM_ATTACK: 1.35,  // Drumpf's last stage: his attack grows this many times
-  APPEALS_MAX: 3,        // Drumpf's lawyers can appeal this many times...
-  APPEAL_HEAL: 0.12,     // ...and each one that succeeds gives back this share of his HP
+  FEEDINGS_MAX: 3,       // Drumpf can drink a servant's soul this many times...
+  FEEDING_HEAL: 0.12,    // ...and each one that succeeds gives back this share of his HP
   FLEE_BUSY: 6,          // added to your roll to flee while a monster is getting its special ready
   SONG_TURNS: 4,         // specials: a song keeps you from your special skill this many extra turns
   STEAL_SHARE: 0.15,     // ...a thief takes this share of your gold (at least 5)
@@ -137,6 +138,7 @@ function resetState() {
     lastMonster: null,   // name of the previous foe, so it isn't picked twice running
     log: [],
     lastMove: 0,
+    whisk: null,         // where a trap is about to throw you, until its alert is closed (Player.whisk)
     camera: { x: 0, y: 0 }
   });
 }

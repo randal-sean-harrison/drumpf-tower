@@ -94,6 +94,16 @@ const ABILITIES = {
 const Abilities = {
   current() { return ABILITIES[state.player.classId]; },
 
+  // The ring of Sister Annabel (relics.js): when your skill hits, you heal as much as a
+  // Cleric's Sacred Flame would heal them, whatever your class.
+  mend() {
+    const p = state.player;
+    if (!Relics.has('annabel') || !state.combat.struck || p.hp <= 0) return '';
+    const best = Math.max(...Classes.keyStats(Player.heroClass()).map(bonusFor));
+    const healed = Player.heal(Math.max(1, Math.ceil((die(8) + best + p.level) / 2)));
+    return healed ? ` Sister Annabel’s ring glows, and you recover ${healed} HP.` : '';
+  },
+
   use() {
     if (!Combat.active()) return;
     const ability = this.current();
@@ -104,7 +114,7 @@ const Abilities = {
     state.combat.abilityCooldown = Shrines.has('recharge') || CONFIG.ABILITY_EVERY;  // this turn counts as one
     state.combat.menu = false;
     const result = ability.effect();
-    UI.combatLog(result.text, result.kind);
+    UI.combatLog(result.text + this.mend(), result.kind);
     Player.sayRescued(UI.combatLog);          // (a surge can backfire)
 
     if (state.combat.monster.hp <= 0) return Combat.win();

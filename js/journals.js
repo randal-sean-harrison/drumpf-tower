@@ -5,6 +5,8 @@
    Read from the bottom of the tower to the top, they are one tale: how Drumpf the king
    became a wizard, and then a lich. Each is an allegory of something that really happened,
    in the year at its head. The comment above it says what.
+   Every page you read is kept with your hero (player.pages), and you can leaf through them
+   all again from the button under the Chronicle, or with J.
      name    who wrote it, as the Chronicle gives it
      sight   what you see as you step up
      look    four palette letters (sprites.js): cloak, its folds, hair, skin
@@ -66,10 +68,10 @@ const JOURNALS = [
     page: [
       'I am Pella Goodbarrel, halfling and widow. I had a mill once.',
       'The heralds came to our valley to say that King Drumpf had founded an academy, where common folk might learn the spell by which he turned all things to gold. The masters, they said, were chosen by his own hand. On the third day of lessons we were told that the true secret was kept for the inner circle, and that the inner circle cost five-and-thirty purses more.',
-      'I had not so much. “Then borrow it,” said the masters kindly. “Do you not wish to be rich?” I sold the mill.',
+      'I had not so much. “Then borrow it,” said the masters kindly. “Do you not wish to be rich?” So I sold the mill.',
       'There was no secret. The masters had never met the king. We were promised his likeness beside our own, and they stood each of us next to a painted board. I have the portrait still. He is smiling.',
-      'There were six thousand of us. Years after, the magistrates made him give back five-and-twenty chests of gold. He owned to no wrong.',
-      'I have since studied true magic, at some cost. A spell was cast in that hall after all. It is called Charm Person, and I believe he was practicing.'
+      'There were six thousand of us. Years after, the magistrates declared he must return five-and-twenty chests of gold. He owned to no wrong.',
+      'I have since studied true magic—at some cost—and I know now that a spell was cast that first day. It is called Charm Person, and it is the only spell he ever mastered.'
     ] },
 
   // 6: the birther lie
@@ -195,10 +197,10 @@ const JOURNALS = [
     ] },
 
   // 16: Covid
-  { title: 'The Plague', year: 'the twentieth year of the new age', name: 'Sister Amabel, a healer', look: 'swyf',
+  { title: 'The Plague', year: 'the twentieth year of the new age', name: 'Sister Annabel, a healer', look: 'swyf',
     sight: 'A healer sits in the corner in a robe made of old sacks, a round glass cupped in her hands. Her journal has been set a careful six feet off.',
     page: [
-      'Stand back from me a little. I am Sister Amabel, a healer, and I have not been well.',
+      'Stand back from me a little. I am Sister Annabel, a healer, and I have not been well.',
       'In the deep of winter the High King told a chronicler, in private, that a plague was coming, that it rode upon the air, and that it was deadly. He told the folk it would vanish by spring, like a miracle. When the chronicler asked him why, he said he liked to play it down.',
       'By spring the dying lay upon the chapel floor. We had no robes left, so we wore sacks. The wizard wondered aloud, before his court, whether something like lye might be put inside the sick. I have been a healer for thirty years. I had to sit down.',
       'No kin could come near. So I held a scrying glass before each face, while daughters and husbands said farewell through it. I have held that glass two hundred and six times.',
@@ -361,7 +363,7 @@ const JOURNALS = [
     page: [
       'I am the last. That was my journal you found beside the door, and my pendant about your neck. I left them for whoever came after, thinking you would need her more than I should. I may have been wrong in that.',
       'You have read the others as you climbed, so you know of the golden box. Do you know what fills it? His soul was a small thing. The rest is ours: every cheer, every curse, every head that turned when he spoke. He cannot die while we are listening.',
-      'This, then, is how it is done. When he steps out upon the balcony he will wait for you to clap. Keep your hands still. When his lawyers unroll their parchment, strike before they can file it. And when he points at you and howls, stand fast.',
+      'This, then, is how it is done. When he steps out upon the balcony, the dead will chant his name, and he will wait for you to join them. Hold your tongue. When a servant kneels before him, strike before he can drink its soul. And when he points at you, stand fast, for there is fire in that finger.',
       'There is a window here. This autumn the folk took up their pebbles and turned his lords out of both the councils, and they have not gone home. There are lanterns on the road from here to the river, thousands upon thousands.',
       'No one paid them to come. They have not come to cheer.',
       'Go up.'
@@ -392,8 +394,36 @@ const Fallen = {
   visit() {
     const journal = this.journal(), fallen = state.level.fallen;
     if (!journal || !fallen) return;
-    if (!fallen.read) UI.log(`You read the journal of ${journal.name}.`);
+    if (!fallen.read) UI.log(`You read the journal of ${journal.name}, and copy out the page.`);
     fallen.read = true;
+    const pages = this.pages();
+    if (!pages.includes(state.depth)) {
+      pages.push(state.depth);
+      pages.sort((a, b) => a - b);
+      UI.updateHud();
+    }
     UI.journal(journal, this.sprite(journal.look));
+  },
+
+  /* ---- the pages you've collected ---- */
+  // Their floors, from the bottom up. (A hero saved before pages were kept starts with this floor's, if read.)
+  pages() {
+    const p = state.player;
+    if (!p.pages) p.pages = state.level.fallen && state.level.fallen.read ? [state.depth] : [];
+    return p.pages;
+  },
+
+  // Read them: from the first page, or wherever you left off.
+  open() {
+    const pages = this.pages();
+    if (state.screen !== 'explore' || state.modal || !pages.length) return;
+    this.show(Math.max(0, pages.indexOf(state.player.bookmark)));
+  },
+
+  show(i) {
+    const pages = this.pages(), floor = pages[i], journal = JOURNALS[floor - 1];
+    if (!journal) return;
+    state.player.bookmark = floor;
+    UI.journal(journal, this.sprite(journal.look), { floor, at: i + 1, of: pages.length, turn: (step) => this.show(i + step) });
   }
 };

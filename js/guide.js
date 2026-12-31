@@ -1,6 +1,7 @@
 /* DRUMPF TOWER — guide.js
    The guide pages (about, bestiary, features, strategies): draws their pictures,
-   builds the bestiary and sets the copyright year. The game itself doesn't use this.
+   builds the bestiary, adds the button back to the top and sets the copyright year.
+   The game itself doesn't use this.
    The pictures come from sprites.js and the monsters from monsters.js, so the
    guide always matches the game. */
 
@@ -99,9 +100,29 @@ const Guide = {
     input.addEventListener('input', update);
     document.getElementById('filter').hidden = false;
     update();                              // (the browser may bring back an earlier search)
+  },
+
+  // The button back to the top of the page. It appears once you're TO_TOP pixels down.
+  TO_TOP: 180,
+  toTop() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'to-top';
+    button.title = 'Back to top';
+    button.setAttribute('aria-label', 'Back to top');
+    button.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 15.5l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>';
+    button.addEventListener('click', () => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;     // some people ask for no moving pages
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    });
+    document.body.append(button);
+    const update = () => button.classList.toggle('show', window.scrollY > this.TO_TOP);
+    window.addEventListener('scroll', update, { passive: true });
+    update();                              // (the browser may bring you back halfway down)
   }
 };
 
+Guide.toTop();
 Guide.bestiary();
 Guide.drawAll();
 document.getElementById('copyright-year').textContent = new Date().getFullYear();

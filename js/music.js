@@ -8,8 +8,9 @@
    instruments (BATTLE, below).
    When the fight is won (or you flee) that dies away, and the dance returns on
    the map. Everywhere else is quiet.
-   On the map you can swap the dance for the lurking lute (LUTE, below) with the
-   two note buttons in the map's corner; the choice is remembered.
+   On the map you can swap the dance for the lurking lute (LUTE), the drowned choir
+   (CHOIR) or the goblin kitchen (KITCHEN), all below, with the buttons in the map's
+   corner; the choice is remembered.
    M, or the speaker beside them, turns both on or off. */
 
 const MUSIC = {
@@ -94,10 +95,68 @@ const BATTLE = {
   ]
 };
 
+// The third tune for the map: voices without words, somewhere under the floor. No beat: each
+// phrase of chant is sung in its own time, with a second part moving a fourth below (as monks
+// did a thousand years ago) and a low hum under both. Then a long quiet, and at times a far
+// bell or a drip of water. Phrases are [note, length] pairs, like the tunes above. The last is
+// the opening of the "Dies irae", the 13th-century chant of the day of judgment.
+const CHOIR = {
+  volume: 0.19, fadeIn: 0.5, fadeOut: 2,
+  wait: 0.05,           // they start singing almost at once
+  hall: 4.5, wet: 0.9,  // a much longer echo than the others
+  beat: 0.74,           // seconds for a note of length 1, give or take
+  quiet: 0.5,           // seconds between phrases: this, up to twice this
+  bell: 0.3, drip: 0.5, high: 0.35,   // chances, after or during each phrase
+  vowels: { oo: [320, 640, 2300], oh: [420, 780, 2400], ah: [640, 1080, 2600] },   // what makes a buzz sound sung
+  phrases: [
+    [[0, 2], [3, 1], [2, 1], [0, 1], [-2, 1], [0, 3]],
+    [[0, 1], [5, 1], [7, 2], [8, 1], [7, 1], [5, 1], [3, 1], [5, 1], [7, 3]],
+    [[7, 1], [10, 2], [8, 1], [7, 1], [5, 1], [3, 1], [5, 1], [2, 3]],
+    [[3, 1], [5, 1], [3, 1], [2, 1], [0, 1], [-2, 1], [2, 1], [0, 4]],
+    [[7, 1], [12, 2], [10, 1], [8, 1], [10, 1], [7, 2], [5, 1], [7, 3]],
+    [[3, 1.5], [2, 1.5], [3, 1.5], [0, 1.5], [2, 1.5], [-2, 1.5], [0, 1.5], [0, 4]]
+  ]
+};
+
+// The fourth: something large and cheerful, sneaking through the kitchens, badly. A low buzzing
+// reed goes on tiptoe over a rhythm of pots and spoons, a goblin whistles along, and now and then
+// somebody drops something. Each bar: the reed's tune, the whistler's if there is one, and how
+// busy the `pots` are (0 to 1). `crash` is the chance of the pan rack coming down (never twice
+// running); if it doesn't, the `safe` bar is played instead. Eighths are swung: long, short.
+const KITCHEN = {
+  volume: 0.2, fadeIn: 0.6, fadeOut: 1,
+  wait: 0.1,
+  hall: 1.1, wet: 0.25,                 // a small stone room
+  eighth: 0.235, beats: 8, swing: 1.26, // the first of each pair of eighths is this many long
+  bars: [
+    { reed: [[0, 1], [null, 1], [7, 1], [null, 1], [3, 1], [5, 1], [3, 1], [null, 1]], pots: 1 },
+    { reed: [[0, 1], [null, 1], [7, 1], [null, 1], [6, 1], [5, 1], [3, 1], [2, 1]], pots: 1 },
+    { reed: [[0, 1], [null, 1], [3, 1], [null, 1], [5, 1], [6, 1], [7, 1], [10, 1]], pots: 1 },
+    { reed: [[7, 1], [5, 1], [3, 1], [2, 1], [0, 2], [-5, 1], [null, 1]], pots: 1 },
+    { reed: [[0, 1], [null, 1], [7, 1], [null, 1], [3, 1], [5, 1], [3, 1], [null, 1]], pots: 1 },
+    { reed: [[5, 1], [null, 1], [12, 1], [null, 1], [8, 1], [10, 1], [8, 1], [null, 1]], pots: 1 },
+    { reed: [[7, 1], [6, 1], [5, 1], [3, 1], [2, 1], [3, 1], [2, 1], [-1, 1]], pots: 1 },
+    { reed: [[0, 1], [null, 1], [7, 1], [null, 1], [0, 2], [null, 2]], pots: 1 },
+    // the whistler
+    { reed: [[5, 1], [null, 1], [0, 1], [null, 1], [5, 1], [null, 1], [0, 1], [null, 1]], whistle: [[null, 2], [12, 1], [15, 1], [17, 2], [15, 2]], pots: 0.8 },
+    { reed: [[3, 1], [null, 1], [-2, 1], [null, 1], [3, 1], [null, 1], [-2, 1], [null, 1]], whistle: [[14, 1], [12, 1], [14, 1], [15, 1], [12, 2], [null, 2]], pots: 0.8 },
+    { reed: [[7, 1], [null, 1], [2, 1], [null, 1], [7, 1], [null, 1], [2, 1], [null, 1]], whistle: [[null, 2], [19, 1], [17, 1], [15, 1], [14, 1], [12, 1], [11, 1]], pots: 0.8 },
+    { reed: [[0, 1], [null, 1], [7, 1], [null, 1], [0, 1], [7, 1], [0, 1], [null, 1]], whistle: [[12, 1], [null, 1], [12, 1], [null, 1], [19, 2], [null, 2]], pots: 1 },
+    // on tiptoe past the cook, up and up... and then, sometimes, the pan rack
+    { reed: [[0, 1], [null, 1], [1, 1], [null, 1], [2, 1], [null, 1], [3, 1], [null, 1]], pots: 0.45, soft: 0.8 },
+    { reed: [[4, 1], [null, 1], [5, 1], [null, 1], [6, 1], [null, 1], [7, 1], [null, 1]], pots: 0.25, soft: 0.65 },
+    { reed: [[8, 1], [null, 1], [9, 1], [null, 1], [10, 1], [null, 1], [11, 1], [null, 1]], pots: 0, soft: 0.5 },
+    { reed: [[null, 4], [12, 0.5], [10, 0.5], [8, 0.5], [7, 0.5], [5, 0.5], [3, 0.5], [2, 0.5], [-1, 0.5]], pots: 0, crash: 0.3,
+      safe: { reed: [[12, 1], [null, 1], [7, 1], [null, 1], [0, 1], [null, 1], [0, 1], [null, 1]], pots: 0.5, soft: 0.75 } }
+  ]
+};
+
+const THEMES = { dungeon: MUSIC, lute: LUTE, choir: CHOIR, kitchen: KITCHEN, battle: BATTLE };
+
 const Music = {
   ctx: null,
-  mood: null,           // 'dungeon', 'lute' or 'battle': which theme the engine is playing
-  tune: 'dungeon',      // the one chosen for the map: 'dungeon' (the dance) or 'lute'
+  mood: null,           // which of THEMES the engine is playing
+  tune: 'dungeon',      // the one chosen for the map: any of them but 'battle'
   master: null,
   timers: [],           // pending scheduler wake-ups
   closer: null,         // pending shut-down after a fade-out
@@ -106,7 +165,8 @@ const Music = {
   init() {
     try {
       this.off = localStorage.getItem('drumpfTower.music') === 'off';
-      this.tune = localStorage.getItem('drumpfTower.tune') === 'lute' ? 'lute' : 'dungeon';
+      const saved = localStorage.getItem('drumpfTower.tune');
+      this.tune = ['lute', 'choir', 'kitchen'].includes(saved) ? saved : 'dungeon';
     } catch (e) { /* storage blocked */ }
     document.addEventListener('pointerdown', () => this.update());   // browsers need a click or key first
     document.addEventListener('keydown', () => this.update());
@@ -121,7 +181,7 @@ const Music = {
     return state.screen === 'combat' && state.combat && !state.combat.over ? 'battle' : null;
   },
 
-  theme() { return { dungeon: MUSIC, lute: LUTE, battle: BATTLE }[this.mood]; },
+  theme() { return THEMES[this.mood]; },
 
   // Start the theme this moment calls for; with none, fade out and throw the audio engine away.
   update() {
@@ -223,7 +283,7 @@ const Music = {
     this.master.connect(ctx.destination);
 
     // Echo: a burst of fading noise used as the sound of a stone hall.
-    const length = Math.ceil(ctx.sampleRate * MUSIC.hall);
+    const length = Math.ceil(ctx.sampleRate * (this.theme().hall || MUSIC.hall));
     const echo = ctx.createBuffer(2, length, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const data = echo.getChannelData(ch);
@@ -232,11 +292,29 @@ const Music = {
     this.hall = ctx.createConvolver();
     this.hall.buffer = echo;
     const wet = ctx.createGain();
-    wet.gain.value = 0.35;
+    wet.gain.value = this.theme().wet || 0.35;
     this.hall.connect(wet).connect(this.master);
 
-    if (this.mood !== 'lute') this.bagpipe();       // the lute plays without a drone
+    if (this.mood === 'dungeon' || this.mood === 'battle') this.bagpipe();   // the others play without a drone
+    if (this.mood === 'choir') this.deep = this.muffle(1500, 350);            // through a floor or two, and water
     return true;
+  },
+
+  // Something to play into that dulls the sound, as if it came from another floor. `sway` makes
+  // it come and go a little.
+  muffle(hz, sway) {
+    const ctx = this.ctx, dull = ctx.createBiquadFilter();
+    dull.type = 'lowpass';
+    dull.frequency.value = hz;
+    dull.Q.value = 0.3;
+    const tide = ctx.createOscillator(), amount = ctx.createGain();
+    tide.frequency.value = 0.07;
+    amount.gain.value = sway;
+    tide.connect(amount).connect(dull.frequency);
+    tide.start();
+    dull.connect(this.master);
+    dull.connect(this.hall);
+    return dull;
   },
 
   bagpipe() {
@@ -264,9 +342,9 @@ const Music = {
   // Keep about a second of music queued ahead, a bar at a time.
   schedule() {
     while (this.nextBar < this.ctx.currentTime + 1.2) {
-      if (this.mood === 'dungeon') this.playBar(this.nextBar);
-      else this.writtenBar(this.nextBar);
-      this.nextBar += this.mood === 'dungeon' ? MUSIC.eighth * 6 : this.theme().eighth * this.theme().beats;
+      const play = { dungeon: 'playBar', choir: 'chant', kitchen: 'kitchenBar' }[this.mood] || 'writtenBar';
+      const length = this[play](this.nextBar);           // only the chant says how long it took
+      this.nextBar += length || this.theme().eighth * (this.theme().beats || 6);
     }
     this.later(0.3, () => this.schedule());
   },
@@ -326,6 +404,216 @@ const Music = {
       if (note !== null) this.note(voice, this.hz(note) * s.octave[voice], at, length * e);   // null: a rest
       at += length * e;
     });
+  },
+
+  /* ---- the drowned choir ---- */
+  // One phrase and the quiet after it. Returns how long both last, in seconds.
+  chant(t) {
+    const s = CHOIR, line = s.phrases[this.bar++ % s.phrases.length];
+    let at = t;
+    const sung = line.map(([note, length]) => {              // nobody is counting
+      const from = at;
+      at += length * s.beat * (0.92 + Math.random() * 0.16);
+      return { note, from };
+    });
+    const last = sung[sung.length - 1];
+    this.singers(sung, at, 3, 1);
+    this.singers(sung.map((n, i) => (i && n !== last ? { ...n, note: n.note - 5 } : n)), at, 2, 0.5);   // together at both ends
+    this.singers([{ note: -12, from: t }], at, 2, 0.5);
+    if (Math.random() < s.high) this.singers([{ note: last.note + 12, from: last.from }], at + 1.2, 1, 0.28);
+    const quiet = s.quiet * (1 + Math.random());
+    if (Math.random() < s.bell) this.farBell(at + 0.5);
+    if (Math.random() < s.drip) this.drip(at + Math.random() * quiet);
+    return at - t + quiet;
+  },
+
+  // A few voices on one line, sliding from note to note, their vowel opening and closing again.
+  singers(sung, end, count, strength) {
+    const ctx = this.ctx, start = sung[0].from, middle = (start + end) / 2;
+    const [shut, open] = pick([['oo', 'ah'], ['oo', 'oh'], ['oh', 'ah']]).map(v => CHOIR.vowels[v]);
+    const breath = ctx.createGain(), out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, start);
+    out.gain.linearRampToValueAtTime(0.5 * strength / Math.sqrt(count), start + 0.9);
+    out.gain.setValueAtTime(0.5 * strength / Math.sqrt(count), Math.max(start + 0.9, end - 0.3));
+    out.gain.setTargetAtTime(0.0001, Math.max(start + 0.9, end - 0.3), 0.4);
+    breath.connect(out).connect(this.deep);
+    sung.slice(1).forEach(({ from }) => {                      // a slight dip as each new note begins
+      breath.gain.setTargetAtTime(0.68, from - 0.09, 0.03);
+      breath.gain.setTargetAtTime(1, from + 0.03, 0.11);
+    });
+    const mouth = shut.map((hz, i) => {
+      const f = ctx.createBiquadFilter(), g = ctx.createGain();
+      f.type = 'bandpass';
+      f.Q.value = [5, 7, 9][i];
+      f.frequency.setValueAtTime(hz, start);
+      f.frequency.linearRampToValueAtTime(open[i], middle);
+      f.frequency.linearRampToValueAtTime(hz, end);
+      g.gain.value = [1, 0.6, 0.18][i];
+      f.connect(g).connect(breath);
+      return f;
+    });
+    for (let i = 0; i < count; i++) {
+      const voice = ctx.createOscillator(), late = Math.random() * 0.05;
+      voice.type = 'sawtooth';
+      voice.detune.value = (i - (count - 1) / 2) * 11 + Math.random() * 6 - 3;
+      voice.frequency.setValueAtTime(this.hz(sung[0].note), start);
+      sung.slice(1).forEach(({ note, from }) => voice.frequency.setTargetAtTime(this.hz(note), from + late, 0.05));
+      const vib = ctx.createOscillator(), amount = ctx.createGain();
+      vib.frequency.value = 4.5 + Math.random();
+      amount.gain.value = 9;                                   // hundredths of a semitone
+      vib.connect(amount).connect(voice.detune);
+      mouth.forEach(f => voice.connect(f));
+      [voice, vib].forEach(o => { o.start(start); o.stop(end + 2.5); });
+    }
+  },
+
+  // One stroke of a big bell a long way down: deeper than the one for a slain monster (sound.js), and
+  // than the monk's, which rings twice.
+  farBell(at) {
+    const ctx = this.ctx;
+    [[0.5, 0.5, 6], [1, 1, 5], [1.19, 0.55, 3.5], [1.5, 0.3, 2.5], [2, 0.4, 2.2], [2.67, 0.2, 1.2]].forEach(([ratio, level, ring]) => {
+      const tone = ctx.createOscillator(), g = ctx.createGain();
+      tone.frequency.value = 73.4 * ratio;                     // a low D, in tune with the singers
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.16 * level, at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + ring);
+      tone.connect(g).connect(this.deep);
+      tone.start(at);
+      tone.stop(at + ring + 0.05);
+    });
+  },
+
+  drip(at) {
+    const ctx = this.ctx, drop = ctx.createOscillator(), g = ctx.createGain(), hz = 700 + Math.random() * 500;
+    drop.frequency.setValueAtTime(hz, at);
+    drop.frequency.exponentialRampToValueAtTime(hz * 1.9, at + 0.07);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.09, at + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
+    drop.connect(g);
+    g.connect(this.hall);
+    drop.start(at);
+    drop.stop(at + 0.15);
+  },
+
+  /* ---- the goblin kitchen ---- */
+  kitchenBar(t) {
+    const s = KITCHEN;
+    let bar = s.bars[this.bar++ % s.bars.length];
+    if (bar.crash) {
+      this.dropped = !this.dropped && Math.random() < bar.crash;
+      if (!this.dropped) bar = bar.safe;
+    }
+    // When a point in the bar falls, in eighths, once it's swung.
+    const when = (beat) => {
+      const pair = Math.floor(beat / 2) * 2, into = beat - pair;
+      return t + (pair + (into <= 1 ? into * s.swing : s.swing + (into - 1) * (2 - s.swing))) * s.eighth;
+    };
+    const sing = (tune, play) => {
+      let beat = 0;
+      tune.forEach(([note, length]) => {
+        if (note !== null) play(note, when(beat), when(beat + length) - when(beat));
+        beat += length;
+      });
+    };
+    sing(bar.reed, (note, at, length) => this.reed(this.hz(note) / 2, at, length, bar.soft || 1));
+    if (bar.whistle) sing(bar.whistle, (note, at, length) => this.note('recorder', this.hz(note) * 2, at, length * 0.85, 0.55));
+
+    if (bar.pots) {                                            // the cauldron, then whatever is nearest
+      [0, 4].forEach(beat => {
+        this.note('drum', 0, when(beat), 0.2, 0.75 * bar.pots);
+        this.pot(150, when(beat), 0.5 * bar.pots, 1.2);
+      });
+      [2, 6].forEach(beat => this.pot(pick([430, 520, 640]), when(beat), 0.55 * bar.pots, 1));
+      [1, 3, 5, 7].forEach(beat => { if (Math.random() < 0.5 * bar.pots) this.spoon(when(beat), 0.5); });
+      if (Math.random() < 0.25 * bar.pots) [7, 7.5].forEach(beat => this.pot(780, when(beat), 0.35, 0.7));
+    }
+    if (Math.random() < 0.6) this.bubble(t + Math.random() * s.beats * s.eighth);
+    if (bar.crash) this.crash(when(0), 4 * s.eighth);
+  },
+
+  // A fat, buzzing, low reed, a little under the note until it gets there. Short and bouncy.
+  reed(freq, at, length, strength) {
+    const ctx = this.ctx, tone = ctx.createOscillator(), nose = ctx.createBiquadFilter(), dull = ctx.createBiquadFilter(), g = ctx.createGain();
+    const held = Math.min(length * 0.72, 0.5);
+    tone.type = 'sawtooth';
+    tone.frequency.setValueAtTime(freq * 0.94, at);
+    tone.frequency.exponentialRampToValueAtTime(freq, at + 0.045);
+    nose.type = 'peaking';
+    nose.frequency.value = 520;
+    nose.Q.value = 2;
+    nose.gain.value = 11;
+    dull.type = 'lowpass';
+    dull.frequency.value = 1300;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.17 * strength, at + 0.012);
+    g.gain.setValueAtTime(0.13 * strength, at + held);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + held + 0.05);
+    tone.connect(nose).connect(dull).connect(g);
+    g.connect(this.master);
+    g.connect(this.hall);
+    tone.start(at);
+    tone.stop(at + held + 0.08);
+  },
+
+  // Metal, struck: a few clashing tones that die at different speeds. size: how long it rings.
+  pot(hz, at, strength, size) {
+    const ctx = this.ctx, tuned = hz * (0.98 + Math.random() * 0.04);
+    [[1, 1, 0.3], [2.32, 0.6, 0.2], [3.87, 0.4, 0.13], [5.43, 0.25, 0.08]].forEach(([ratio, level, ring]) => {
+      const tone = ctx.createOscillator(), g = ctx.createGain();
+      tone.frequency.value = tuned * ratio;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.36 * strength * level, at + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + ring * size);
+      tone.connect(g);
+      g.connect(this.master);
+      g.connect(this.hall);
+      tone.start(at);
+      tone.stop(at + ring * size + 0.02);
+    });
+  },
+
+  // A wooden spoon on the edge of a table.
+  spoon(at, strength) {
+    const ctx = this.ctx, tock = ctx.createOscillator(), g = ctx.createGain();
+    tock.type = 'triangle';
+    tock.frequency.setValueAtTime(1150, at);
+    tock.frequency.exponentialRampToValueAtTime(820, at + 0.03);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.5 * strength, at + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+    tock.connect(g);
+    g.connect(this.master);
+    g.connect(this.hall);
+    tock.start(at);
+    tock.stop(at + 0.07);
+  },
+
+  // Whatever is in the stew.
+  bubble(at) {
+    const ctx = this.ctx, blub = ctx.createOscillator(), g = ctx.createGain(), hz = 130 + Math.random() * 90;
+    blub.frequency.setValueAtTime(hz, at);
+    blub.frequency.exponentialRampToValueAtTime(hz * 2.2, at + 0.09);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.1, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
+    blub.connect(g).connect(this.master);
+    blub.start(at);
+    blub.stop(at + 0.14);
+  },
+
+  // Down comes the pan rack; then one lid spins on the floor, faster and faster, and stops.
+  crash(at, seconds) {
+    let when = at;
+    [380, 610, 270, 820, 490, 700].forEach((hz, i) => {
+      this.pot(hz, when, 1 - i * 0.09, 1.5);
+      when += 0.035 + Math.random() * 0.05;
+    });
+    const end = at + seconds;
+    for (let gap = 0.15, side = 0; when < end; gap = Math.max(0.028, gap * 0.86), side = 1 - side) {
+      this.pot(side ? 930 : 870, when, 0.3 * (0.35 + 0.65 * (end - when) / seconds), 0.6);
+      when += gap;
+    }
   },
 
   // Harp: the bass note on beat one, the fifth on beat two, an octave flourish sometimes.

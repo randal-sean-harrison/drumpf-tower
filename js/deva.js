@@ -20,7 +20,7 @@
                  'devahe' (short hair), 'devagrey' (short and grey) or 'devabald'
    boon          what they leave you with: one of the names in BOONS, or an ability
                  ('str', 'int', 'wis', 'con', 'dex', 'cha'), which is raised by
-                 DEVA_GIFT until you climb the stairs
+                 DEVA_GIFT until you climb the stairs, even past 18
    gift          optional: how many points, if not DEVA_GIFT
    arrives       optional: a line of their own for the fight log, instead of the usual one */
 const DEVAS = [
@@ -110,7 +110,8 @@ const BOON_ABILITIES = { str: 'Strength', int: 'Intelligence', wis: 'Wisdom', co
 
 const Deva = {
   // Used on this floor already? (Kept with the floor, so it is saved too.)
-  spent() { return !!(state.level && state.level.deva); },
+  // (Or bargained away for good: the king's comb, relics.js.)
+  spent() { return Relics.has('comb') || !!(state.level && state.level.deva); },
 
   // What a Deva's boon does, in words (also used by the Bestiary, so nothing here needs a game).
   blessing(deva) {
@@ -120,17 +121,17 @@ const Deva = {
   // Leave it with the hero, and return a line about it.
   bless(deva) {
     if (BOONS[deva.boon]) return BOONS[deva.boon].give();
-    const p = state.player, key = deva.boon, name = BOON_ABILITIES[key], before = p.stats[key];
-    Player.adjustStat(key, deva.gift || DEVA_GIFT, true);
-    const n = p.stats[key] - before;
-    if (!n) return `Your ${name} is already the stuff of legend.`;
+    const p = state.player, key = deva.boon, n = deva.gift || DEVA_GIFT;
     p.gift = { key, n };                           // taken back on the next floor (Player.giftEnds)
-    return `You feel it at once. ${name} +${n} on this floor.`;
+    p.stats[key] += n;                             // 18 is no limit to an angel (Player.highest)
+    Player.recalcMaximums();
+    return `You feel it at once. ${BOON_ABILITIES[key]} +${n} on this floor.`;
   },
 
   /* ---- the summons ---- */
   summon() {
     if (!Combat.active()) return;
+    if (Relics.has('comb')) return UI.combatLog('You close your hand around the pendant. Nobody comes. Nobody will.');
     if (this.spent()) return UI.combatLog('You close your hand around the pendant. It is spent until you climb the stairs.');   // costs no turn
     const combat = state.combat, m = combat.monster, deva = pick(DEVAS);
     const he = deva.who === 'he', her = he ? 'his' : 'her', Her = he ? 'His' : 'Her';

@@ -152,8 +152,7 @@ const KINDS = [
         (stairs ? ` "The stairs are to the ${stairs}," ${he} adds. "Do not let anybody correct it."` : '');
     },
     breaks({ He }) {                              // the improved map
-      Player.place(GameMap.randomFloor(state.level, state.player));
-      GameMap.revealAroundPlayer();
+      Player.whisk(GameMap.randomFloor(state.level, state.player));
       return `${He} hands you a map, and you follow it with confidence. It is the one with the charcoal on it. You step through a door that was never there, and land somewhere else entirely.`;
     } },
 
@@ -260,6 +259,8 @@ const Prisoners = {
     this.who = (kind.women || []).includes(state.level.prisoner.look) ? PRONOUNS.she : PRONOUNS.he;
     const luck = (state.player.classId === 'thief' && kind.thiefLuck) || kind.luck;   // honour among thieves
     const good = Math.random() < luck;
+    const relic = good && Relics.turnsUp('prisoner');            // rarely (relics.js)
+    if (relic) return Relics.found(relic, { who: this.who });
     const message = good ? kind.keeps(this.who) : kind.breaks(this.who);
     UI.log(message, good ? 'good' : 'bad');
     UI.updateHud();

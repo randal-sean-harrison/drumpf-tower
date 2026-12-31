@@ -295,7 +295,7 @@ const MONSTERS = [
     name: "Ogre",
     latin: "Tomicus homanicus",
     description:
-      "Gruff, heavy and hard to move. It growls like a rockslide and throws out whatever wanders into the cave.",
+      "Gruff, heavy and hard to move. It growls like a rockslide and throws out whoever wanders into the cave.",
     sprite: "ogre",
     floor: 3,
     level: 4,
@@ -313,7 +313,7 @@ const MONSTERS = [
     name: "Gnome",
     latin: "Tuckericus buffoonicus carlsonicus",
     description:
-      "And just what is hiding under its hat? Ah... its brow has been knotted in confusion for so long that a wren has nested in it. It is, in many ways, sort of adorable.",
+      "And just what is it hiding under its hat? Ah... its brow has been knotted in confusion for so long that a wren has nested in it. It is, in many ways, sort of adorable.",
     sprite: "gnome",
     floor: 4,
     headliner: true,

@@ -808,6 +808,61 @@ const SPRITES = {
     '......ssss......', '.....swwwws.....', '....swwuuwws....', '....swuuuuws....',
     '....swwuuwws....', '.....swwwws.....', '......ssss......', '................'
   ],
+  /* the relics (relics.js) */
+  relic_ring: [
+    '................', '................', '.....ssssss.....', '....sswwwwss....',
+    '...ssw....wss...', '...sw......ws...', '..ssw......dss..', '..sw........ds..',
+    '..sw........ds..', '..ss........ds..', '...sd......ds...', '...ssd....dds...',
+    '....ssddddss....', '.....dddddd.....', '................', '................'
+  ],
+  relic_lens: [
+    '................', '................', '.....yyyyyy.....', '....yuuuuuuy....',
+    '...yuwwuuuuuy...', '..yuwwuuuuuuuy..', '..yuwuuuuuuuuy..', '..yuuuuuuuuuuyll',
+    '..yuuuuuuuuuuy.l', '..yuuuuuuuuuUy.l', '..yuuuuuuuuUUy..', '...yuuuuuuUUy...',
+    '....yuuUUUUy....', '.....yyyyyy.....', '................', '................'
+  ],
+  relic_raven: [
+    '................', '................', '....eeee........', '...eewwee.......',
+    '.yyeewkee.......', 'yyyeeeeeee......', '....eeeeeee.....', '....eeddeeee....',
+    '....eeedddeee...', '....eeeeddddee..', '.....eeeedddeee.', '......eeeeeeeeee',
+    '.......y..y..eee', '.......y..y.....', '......yy.yy.....', '................'
+  ],
+  relic_arrow: [
+    '................', '...........ssss.', '............sss.', '............sss.',
+    '...........l..s.', '..........l.....', '.........l......', '........l.......',
+    '.......l........', '......l.........', '..uu.l..........', '.uuul...........',
+    '..uluyy.........', '..lyyyy.........', '.l..yy..........', '................'
+  ],
+  relic_shield: [
+    '................', '..sssss..sssss..', '..suuuu.kuuuus..', '..suuuuk.uuuus..',
+    '..suuuu.kuuuus..', '..syyyyk.yyyys..', '..syyyy.kyyyys..', '..suuuuk.uuuus..',
+    '..suuuu.kuuuus..', '...suuuk.uuus...', '...suuu.kuuus...', '....suuk.uus....',
+    '.....su.kus.....', '......sk.s......', '.......s........', '................'
+  ],
+  relic_whistle: [
+    '................', '....bb....bb....', '...b........b...', '...b........b...',
+    '....b......b....', '.....bb..bb.....', '.......bb.......', '.......bb.......',
+    '..gllllllllllg..', '.glllkkklllllbg.', '.glllkkklllllbg.', '..gbbbbbbbbbbg..',
+    '................', '................', '................', '................'
+  ],
+  relic_bread: [
+    '................', '................', '................', '.....llllll.....',
+    '...llllllllll...', '..llwllwllwlll..', '..lwllwllwllll..', '.llwllwllwllllb.',
+    '.lwllwllwlllllb.', '.llllllllllllbb.', '.bllllllllllbbb.', '..bbbbbbbbbbbb..',
+    '...BBBBBBBBBB...', '................', '................', '................'
+  ],
+  relic_clapper: [
+    '................', '......dddd......', '.....dd..dd.....', '.....dd..dd.....',
+    '......dddd......', '.......sd.......', '.......sd.......', '.......sd.......',
+    '.......sd.......', '......ssdd......', '.....sssddd.....', '.....swsddd.....',
+    '.....sssddd.....', '......sddd......', '.......dd.......', '................'
+  ],
+  relic_comb: [
+    '................', '................', '................', '..yyyyyyyyyyyy..',
+    '.yywwwyyyyyyyyy.', '.ywyyyyyyyyyyyl.', '.yyyyyyyyyyylll.', '.yy.y.y.y.y.yyl.',
+    '.yy.y.y.y.y.yyl.', '.yy.y.y.y.y.yyl.', '.yy.y.y.y.y.yyl.', '.yl.l.l.l.l.lll.',
+    '.l..l.l.l.l..ll.', '................', '................', '................'
+  ],
   statue: [  // a golden statue, mid-sentence (statues.js)
     '................', '.......yyy..y...', '......yyyyy.y...', '......ykyky.y...',
     '......ykkky.y...', '.....yyyyyyyy...', '.....yyyyyyy....', '.....yyllyyy....',

@@ -80,7 +80,10 @@ const Statues = {
   // In the middle of a sentence, it gives you something (once only).
   give() {
     state.level.statue.rewarded = true;
-    const message = 'Suddenly, mid-sentence, the statue goes quiet. Something shifts inside it. ' +
+    const before = 'Suddenly, mid-sentence, the statue goes quiet. Something shifts inside it. ';
+    const relic = Relics.turnsUp('statue');          // rarely (relics.js)
+    if (relic) return Relics.found(relic, { before });
+    const message = before +
       pick(this.rewards.filter(r => !(r.pointless && r.pointless())))();
     UI.log(message, 'good');
     UI.updateHud();

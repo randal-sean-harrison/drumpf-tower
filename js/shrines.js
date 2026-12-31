@@ -152,7 +152,7 @@ const Shrines = {
       () => {
         const steps = poisonSteps();
         state.player.poison = Math.max(state.player.poison || 0, steps);
-        return `It tastes like what maybe hot shame and arrogance tastes like? Poisoned for ${steps} steps.`;
+        return `It tastes like arrogance, maybe, with just a splash of insecurity? Poisoned for ${steps} steps.`;
       },
       () => {
         const dmg = trapDamage(4);
@@ -178,7 +178,7 @@ const Shrines = {
   hitBonus() { return (this.current() || {}).hit || 0; },
   guardBonus() { return (this.current() || {}).guard || 0; },
   has(what) { return (this.current() || {})[what]; },
-  gold(amount) { return Math.round(amount * (this.has('gold') || 1)); },   // Fortune and Taxes
+  gold(amount) { return Math.round(amount * (this.has('gold') || 1) * (Relics.has('comb') ? 2 : 1)); },   // Fortune, Taxes, and the king's comb (relics.js)
   sees() { return state.player.blessing === 'sight'; },
 
   // The next floor: it wears off.
@@ -231,6 +231,7 @@ const Shrines = {
     const p = state.player, cost = this.cost(offer);
     this.use(p.x, p.y);
     p.gold -= cost;
+    if (cost && Relics.turnsUp('altar')) return Relics.tempt();      // rarely, somebody else answers (relics.js)
     if (Math.random() < offer.chance) {
       if (offer.choice) return this.favor(offer);
       return this.result(this.blessings, true, '', { before: `${offer.thanks} ` });
@@ -259,6 +260,8 @@ const Shrines = {
     const p = state.player;
     this.use(p.x, p.y);
     const good = Math.random() < CONFIG.FOUNTAIN_GOOD_CHANCE;
+    const relic = good && Relics.turnsUp('fountain');               // rarely (relics.js)
+    if (relic) return Relics.found(relic);
     this.result(good ? this.drinks.good : this.drinks.bad, good, 'a bad drink of water');
   },
 

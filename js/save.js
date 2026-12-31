@@ -1,17 +1,18 @@
 /* DRUMPF TOWER — save.js
-   Three save slots, kept in this browser's localStorage. Saving is manual, and
+   Four save slots, kept in this browser's localStorage. Saving is manual, and
    only possible while exploring (not in a fight or at a yes/no prompt).
    The picker you see on screen is in slots.js.
    Slot 1 uses the original single-save name, so an older save shows up there.
+   For another slot, add its name to SAVE_KEYS: the picker and its keys follow.
    If you add something to `state` that should survive a reload, add its name
    to SAVED_FIELDS. */
 
-const SAVE_KEYS = ['drumpfTower.save', 'drumpfTower.save2', 'drumpfTower.save3'];
+const SAVE_KEYS = ['drumpfTower.save', 'drumpfTower.save2', 'drumpfTower.save3', 'drumpfTower.save4'];
 const SAVE_VERSION = 1;
 const SAVED_FIELDS = ['player', 'level', 'depth', 'log', 'steps', 'safeSteps'];
 
 const Save = {
-  // The game stored in a slot (0-2), or null if it's empty or no longer fits the code.
+  // The game stored in a slot (counting from 0), or null if it's empty or no longer fits the code.
   read(slot) {
     try {
       const data = JSON.parse(localStorage.getItem(SAVE_KEYS[slot]));

@@ -10,10 +10,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Winning strategies — Drumpf Tower</title>
+  <title>Strategy — Drumpf Tower</title>
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=47">
-  <link rel="stylesheet" href="css/guide.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=54">
+  <link rel="stylesheet" href="css/guide.css?v=18">
 </head>
 <body class="guide">
   <header class="guide-head">
@@ -22,7 +22,7 @@
       <a href="about.html">About</a>
       <a href="bestiary.html">Bestiary</a>
       <a href="features.html">Features</a>
-      <a href="strategies.html" aria-current="page">Strategies</a>
+      <a href="strategies.html" aria-current="page">Strategy</a>
     </nav>
   </header>
   <p class="shut">
@@ -30,9 +30,10 @@
   </p>
 
   <main>
-    <h1>Winning strategies</h1>
+    <h1>Strategy</h1>
     <p class="lead">You can win this game with patience, a little arithmetic and a willingness to run away. You
-      cannot win it by pressing Fight. People have tried.</p>
+      cannot win it by mashing “Fight.” Here are some strategies for
+      winning.</p>
 
     <nav class="contents" aria-label="On this page">
       <a href="#hero">Choosing a hero</a>
@@ -46,23 +47,23 @@
 
     <section id="hero">
       <h2>Choosing a hero</h2>
-      <p>If this is your first climb, play a <strong>Cleric</strong>. If you want to suffer, play a
-        <strong>Sorcerer</strong>.</p>
+      <p>If this is your first climb, play a <strong>Cleric</strong>. If you want a real challenge, play a
+        <strong>Sorcerer</strong>. There is only one difficulty setting, but hey, this isn’t a Souls game.</p>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Class</th><th>Key abilities</th><th>What they are good for</th></tr></thead>
+        <table class="heroes">
+          <thead><tr><th>Class</th><th>Key&nbsp;abilities</th><th>What they are good for</th></tr></thead>
           <tbody>
-            <tr><td>Cleric</td><td>Wisdom, Constitution</td><td>Sacred Flame never misses and heals you as it burns. The most forgiving class.</td></tr>
-            <tr><td>Ranger</td><td>Dexterity, Wisdom</td><td>Hits often, dodges well, and can heal. A good second choice.</td></tr>
-            <tr><td>Thief</td><td>Dexterity, Intelligence</td><td>More coffers, sees every trap, dodges most of them, and often slips past sleeping guards.</td></tr>
-            <tr><td>Fighter</td><td>Strength, Constitution</td><td>The most health and a heavy blow, but little mana for healing.</td></tr>
-            <tr><td>Paladin</td><td>Strength, Charisma</td><td>Holy Smite never misses, and Charisma powers the healing.</td></tr>
-            <tr><td>Wizard</td><td>Intelligence, Wisdom</td><td>Plenty of mana and the strongest spells. Do not get hit.</td></tr>
-            <tr><td>Sorcerer</td><td>Charisma, Constitution</td><td>Wild Surge hits hardest of all, and sometimes hits you. The hardest class.</td></tr>
+            <tr><td>Cleric</td><td>Wisdom<br>Constitution</td><td>Sacred Flame never misses and heals you even as it burns enemies. The most forgiving class.</td></tr>
+            <tr><td>Ranger</td><td>Dexterity<br>Wisdom</td><td>Hits often, dodges well, and can heal. A good second choice.</td></tr>
+            <tr><td>Thief</td><td>Dexterity<br>Intelligence</td><td>More coffers, sees every trap, and dodges most of them.</td></tr>
+            <tr><td>Fighter</td><td>Strength<br>Constitution</td><td>The most health and a heavy blow, but little mana for healing.</td></tr>
+            <tr><td>Paladin</td><td>Strength<br>Charisma</td><td>Holy Smite never misses, and Charisma powers the healing.</td></tr>
+            <tr><td>Wizard</td><td>Intelligence<br>Wisdom</td><td>Plenty of mana and the strongest spells. Do not get hit.</td></tr>
+            <tr><td>Sorcerer</td><td>Charisma<br>Constitution</td><td>Wild Surge hits hardest of all, but sometimes hits you. The hardest class.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Every hero starts with the same 62 points. Re-rolling moves them around but never adds to them, so do not
+      <p>Every hero starts with the same 62 points. Re-rolling moves them around but never adds to them, so don’t
         wait for a miracle. Look for good scores in your two key abilities, then in these:</p>
       <ul>
         <li><strong>Dexterity</strong> helps every class. It decides whether you hit, whether you are hit, and whether you get away.</li>
@@ -74,8 +75,9 @@
 
     <section id="combat" class="signals">
       <h2>Combat</h2>
-      <p>Watch the monster. Before a special attack it always spends a turn getting ready. The
-        box under its health tells you what is coming, and the right buttons light up.</p>
+      <p>Watch the monster and the fight “chronicle” box at the bottom. Before a special attack a monster always
+        spends a turn getting ready. The box will tell you what is coming, and the appropriate buttons to react will
+        light up.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>When it says</th><th>Do this</th><th>Or else</th></tr></thead>
@@ -103,12 +105,13 @@
         <li><strong>Save</strong> as soon as you arrive.</li>
         <li><strong>Open the coffers and search the cobwebs</strong> while you are healthy. Traps hurt less when you can afford them.</li>
         <li><strong>Note the fountain</strong>, but do not drink until you need to.</li>
-        <li><strong>Pray before the big fights</strong>, not after. A blessing only lasts until the next floor.</li>
+        <li><strong>Pray at the altar before the big fights</strong>, not after. Blessings only last until the next floor. So do curses.</li>
         <li><strong>Heal, then fight the keeper</strong> of the hoard, if you feel strong enough.</li>
         <li><strong>Fight the guard last.</strong> You rest on the stairs, so there is no reason to save your health or mana for the next floor.</li>
       </ol>
       <p>A sleeping guard wakes when it sees you and then follows you. It moves at half your speed, so you can lead
-        it away, finish what you were doing and fight it when it suits you.</p>
+        it away, finish what you were doing and fight it when it suits you. The keeper of the hoard is quicker. Once
+        awake, it takes a step for every one of yours, and it does not lose your scent.</p>
       <p>If you are poisoned, you lose a point of health with each step until it wears off. It cannot kill you, but
         the next thing you meet can.</p>
     </section>
@@ -118,21 +121,22 @@
       <p>You cannot take it with you, and you do not win by having the most. That is somebody else's game. Spend it
         in this order:</p>
       <ol>
-        <li><strong>Lift curses from your two key abilities</strong>, at 25 gold a point. Nothing else the monk sells lasts as long.</li>
-        <li><strong>Offerings.</strong> They cost a share of what you carry, so pray generously just after you have been to the monk, when your purse is light, and carefully just before.</li>
-        <li><strong>Training</strong>, when a little experience would take you to the next level.</li>
-        <li><strong>Healing</strong>, only if you must. A fountain, a spell or the stairs will do it for nothing.</li>
+        <li><strong>Buy back lost ability points from the monk.</strong> At 25 gold each, starting with your two key abilities. A curse from
+          an altar ends with the floor, but a point drained by a monster or a trapped coffer stays gone until you buy it back.</li>
+        <li><strong>Pay for training with the monk.</strong> Best when a little experience would take you to the next level.</li>
+        <li><strong>Pay for healing</strong> from the monk only if you must. A fountain, a spell or the stairs will do it for nothing.</li>
+        <li><strong>Make offerings at the altar.</strong> They cost a percentage of what you carry, so pray generously just after you have been to the monk, when your purse is light. Pray carefully just before.</li>
       </ol>
-      <p>The monk is on floors 4, 8, 12, 16, 20, 24 and 28. Floor 28 is your last chance to spend anything.</p>
+      <p>The monk can be found on floors 4, 8, 12, 16, 20, 24 and 28. Floor 28 is your last chance to spend anything.</p>
     </section>
 
     <section id="levels">
       <h2>Growing stronger</h2>
       <ul>
-        <li><strong>Raise your two key abilities first.</strong> They are marked in orange. Even numbers count: a bonus goes up at 12, 14, 16 and 18.</li>
-        <li><strong>Then raise Dexterity and Constitution.</strong></li>
+        <li><strong>Raise your two key abilities first.</strong> They are marked in orange. Even numbers count: bonuses rise at 12, 14, 16, and 18.</li>
+        <li><strong>Next, raise Dexterity and Constitution.</strong> Hitting and being hit, and what happens when you are hit, are tied to these abilities.</li>
         <li><strong>A new level heals you completely.</strong> If you are badly hurt and close to one, a small fight may be the best medicine.</li>
-        <li><strong>Do not rush the stairs.</strong> The monsters grow with every floor, and faster above floor 10. Aim to be about one level for each floor you climb.</li>
+        <li><strong>Do not rush the stairs.</strong> The monsters grow tougher with every floor, especially above floor 10. Aim to gain at least one level for each floor you climb.</li>
         <li><strong>Beat the keepers when you can.</strong> Guards and keepers are worth double experience.</li>
         <li><strong>Trade wisely.</strong> The Art of the Deal pendant moves a point from one ability to another. Take it from Charisma, unless you are a Paladin or a Sorcerer.</li>
       </ul>
@@ -140,12 +144,12 @@
 
     <section id="saving">
       <h2>Saving</h2>
-      <p>Nothing is saved for you. There are three slots, and you can save whenever you are walking about, but not
+      <p>Nothing is saved for you. There are four slots, and you can save whenever you are walking about, but not
         during a fight.</p>
       <ul>
         <li><strong>Save on every new floor</strong>, and again before you face the guard or the keeper.</li>
         <li><strong>Use two slots, not one.</strong> Keep one save from an earlier floor, in case you save yourself into a corner.</li>
-        <li><strong>Saved games live in your browser.</strong> They do not follow you to another computer, and clearing your browser's data erases them.</li>
+        <li><strong>Saved games live in your browser.</strong> They do not follow you to another computer or device, and clearing your browser's data erases them.</li>
       </ul>
       <p>If you die, you may play the <strong>Trump Card</strong>, once. The rules no longer apply to you and you
         live, but every ability becomes 8. If you have a recent save, load that instead. Keep the card for when you
@@ -157,9 +161,9 @@
       <p>He waits on floor 30. You will want to be about level 33, with both key abilities near 18. He fights in
         three stages, and each has its own trick.</p>
       <ol>
-        <li><strong>The Rally.</strong> When he steps onto the balcony, Brace. Do not clap. If the crowd roars, his attack grows.</li>
-        <li><strong>The Courtroom.</strong> When his lawyers unroll a parchment, hit him before they can file it, or he heals. Bracing does not stop lawyers. Use something that never misses, such as Ember Bolt.</li>
-        <li><strong>The Tantrum.</strong> He hits much harder. When he points at you, Brace, or you will be fired, and an ability with you.</li>
+        <li><strong>The Chant.</strong> When he steps onto the balcony, Brace. Do not join in. If the dead take up his name, his attack grows.</li>
+        <li><strong>The Feeding.</strong> When a servant kneels before him, hit him before he can drink its soul, or he heals. Bracing does not stop him. Use something that never misses, such as Ember Bolt.</li>
+        <li><strong>The Tantrum.</strong> He hits much harder. When he points at you, Brace, or he will light an orange flame inside you, and it will burn away a point of one ability.</li>
       </ol>
       <p>Befuddle, when it works, spoils any of these. And remember that nothing wounds him so deeply as being ignored.</p>
     </section>
@@ -178,7 +182,7 @@
     <span>Copyright <span id="copyright-year">2026</span></span>
   </footer>
 
-  <script src="js/sprites.js?v=33"></script>
-  <script src="js/guide.js?v=7"></script>
+  <script src="js/sprites.js?v=34"></script>
+  <script src="js/guide.js?v=8"></script>
 </body>
 </html>

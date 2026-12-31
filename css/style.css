@@ -211,6 +211,7 @@ tr.key td { color: var(--accent); }
 .snugger .vitals { margin: 3px 0; }
 #screen-explore .snugger h3 { font-size: 23px; line-height: 1.05; margin: 0 0 2px; }
 #screen-explore .snugger .btn, #screen-explore .snugger .panel-actions .btn { padding-top: 0; padding-bottom: 0; font-size: 20px; }
+#screen-explore #btn-pages, #screen-explore #btn-relics { flex: none; margin-top: 4px; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }   /* your collected journals and relics, under the Chronicle */
 /* Save and Quit share a row pinned to the bottom of the hero panel. */
 .panel-actions { margin-top: auto; display: flex; gap: 8px; }
 #screen-explore .panel-actions .btn { flex: 1; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }
@@ -246,7 +247,7 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 /* Death screen: let each part breathe. */
 #screen-dead h2 { margin-bottom: 20px; }
 /* Your own skull and crossbones: pops in above the bad news and stays. */
-#dead-mark { width: 130px; animation: dead-mark .6s ease-out; }
+#dead-mark { --accent: var(--red); width: 130px; animation: dead-mark .6s ease-out; }     /* red, like the words under it */
 @keyframes dead-mark {
   0%   { opacity: 0; transform: scale(.4); }
   70%  { opacity: 1; transform: scale(1.12); }
@@ -258,23 +259,16 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 #screen-victory .buttons { margin-top: 36px; }
 #victory-portrait { width: 128px; height: 128px; margin-bottom: 16px; transform: rotate(90deg); filter: grayscale(.6); }   /* toppled */
 #screen-dead .buttons { margin-top: 36px; }
-/* The Trump card: a playing card that is also the button. */
+/* The Trump card: a picture of a playing card. The button that plays it is below. */
 #trump-offer { margin-top: 28px; }
 .trump-card {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  width: 250px; height: 350px; padding: 16px 22px 14px; cursor: pointer;
+  width: 250px; height: 364px; padding: 16px 22px 30px;
   background: #f1e6c8; color: #2b1a14;
   border: 3px solid #c9a23a; border-radius: 14px;
   box-shadow: inset 0 0 0 5px #f1e6c8, inset 0 0 0 7px #8f2c24, 0 8px 18px rgba(0, 0, 0, .55);
-  font: inherit; letter-spacing: 1px; word-spacing: 1px; line-height: 1.1; text-align: center;
-  transition: transform .18s, box-shadow .18s;
+  letter-spacing: 1px; word-spacing: 1px; line-height: 1.1; text-align: center;
 }
-.trump-card:hover, .trump-card:focus-visible {
-  transform: translateY(-6px) rotate(4deg);
-  box-shadow: inset 0 0 0 5px #f1e6c8, inset 0 0 0 7px #8f2c24, 0 14px 30px rgba(221, 109, 60, .45);
-}
-.trump-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-.trump-card:active { transform: translateY(-2px) scale(.98); }
 .trump-corner { position: absolute; top: 14px; left: 14px; font-size: 40px; color: #8f2c24; line-height: .9; letter-spacing: 0; }
 .trump-corner.flip { top: auto; left: auto; bottom: 14px; right: 14px; transform: rotate(180deg); }
 .trump-title { font-size: 28px; color: #8f2c24; line-height: 1; margin-top: 18px; }
@@ -282,19 +276,17 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 .trump-rule { font-size: 20px; }
 .trump-price { font-size: 16px; color: #6d5a4a; }
 .trump-use { font-size: 16px; color: #8f2c24; text-transform: uppercase; letter-spacing: 2px; padding: 0 22px; }
-.trump-or { margin-top: 30px; color: var(--dim); }
-#trump-offer + .buttons { margin-top: 18px; }
-/* Shorter windows: a smaller skull and tighter spacing, so the card and New Hero both fit. */
+#trump-offer + .buttons { margin-top: calc(28px + 2rem); }
+/* Shorter windows: a smaller skull and tighter spacing, so the card and its button both fit. */
 @media (max-height: 920px) {
   #screen-dead { gap: 10px; }
   #screen-dead h2 { margin-bottom: 4px; }
   #dead-mark { width: 92px; }
   #dead-summary { line-height: 1.4; }
   #trump-offer { margin-top: 18px; }
-  .trump-or { margin-top: 20px; }
-  .trump-card { height: 346px; }
+  .trump-card { height: 360px; }
   #trump-face { width: 96px; height: 96px; }
-  #trump-offer + .buttons { margin-top: 10px; }
+  #trump-offer + .buttons { margin-top: calc(18px + 2rem); }
 }
 #screen-combat .btn, #screen-dead .btn, #screen-victory .btn { padding: 6px 14px; letter-spacing: inherit; word-spacing: inherit; }
 #screen-combat .panel .card { line-height: 1.15; }
@@ -404,6 +396,19 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 .sheet em { display: block; margin: 2px 0 12px; text-align: center; color: #5f4426; }
 .sheet > span { display: block; }
 .sheet > span + span { margin-top: 8px; }
+/* Relics: the picture when you find one, and the window that lists them (relics.js). */
+.relic-picture { display: block; margin: 0 auto 16px; background: #000; border: 3px solid var(--line); }
+#modal .modal-box.relics { max-width: 860px; max-height: 96vh; overflow: hidden auto; }
+.relic-title { display: block; margin-bottom: 14px; font-size: 34px; line-height: 1.15; color: var(--accent); }
+.relic-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px 22px; text-align: left; letter-spacing: 1.2px; word-spacing: 2px; }
+.relic { display: flex; gap: 14px; align-items: flex-start; line-height: 1.25; }
+.relic canvas { flex: none; background: #000; border: 3px solid var(--line); }
+.relic strong { display: block; font-weight: 400; color: #f2c14e; }
+.relic small { display: block; margin-top: 2px; font-size: var(--font-sm); color: #cfcbd6; }
+.relic .btn { margin-top: 8px; }
+.relic.spent { opacity: .5; }
+#btn-arrow, #btn-bread { color: #f2c14e; }
+#page-count { align-self: center; min-width: 5em; font-size: var(--font-sm); color: #aaa5b5; }     /* 3 of 12 */
 
 /* Merchant: one row per service: what it is, how much, and the buy button. */
 .shop-head { display: flex; align-items: center; justify-content: center; gap: 16px; }

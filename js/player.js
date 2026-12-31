@@ -70,13 +70,23 @@ const Player = {
     p.mp = Math.min(p.mp, p.maxMp);
   },
 
-  // Change a stat (clamped 3..18) and keep the maximums in step.
+  // How high and low a stat can go just now: 3 to 18, give or take what's only on you until the
+  // next floor. A Deva's gift goes on top of your own score, even past 18, and orange powder comes
+  // off it, so when they end you have exactly what you had before.
+  passing(key) {
+    const p = state.player;
+    return (p.gift && p.gift.key === key ? p.gift.n : 0) - (p.tan && this.tanStat() === key ? p.tan : 0);
+  },
+  highest(key) { return 18 + this.passing(key); },
+  lowest(key) { return Math.max(3, 3 + this.passing(key)); },
+
+  // Change a stat (within those limits) and keep the maximums in step.
   // traded: a point moved between abilities (Treasure.trade). It isn't counted as a
   // loss, or the monk would sell the traded point back.
   adjustStat(key, delta, traded) {
     const p = state.player;
     const before = p.stats[key];
-    p.stats[key] = Math.max(3, Math.min(18, before + delta));
+    p.stats[key] = Math.max(this.lowest(key), Math.min(this.highest(key), before + delta));
     if (!traded) this.trackChange(key, p.stats[key] - before);
     this.recalcMaximums();
     return p.stats[key] !== before;
@@ -97,7 +107,7 @@ const Player = {
   netChange(key) { return this.changes()[key] || 0; },
 
   // Points still missing, which the monk can restore.
-  lostPoints(key) { return Math.max(0, Math.min(18 - state.player.stats[key], -this.netChange(key))); },
+  lostPoints(key) { return Math.max(0, Math.min(this.highest(key) - state.player.stats[key], -this.netChange(key))); },
 
   trackChange(key, change) {
     const changes = this.changes(), total = this.netChange(key) + change;
@@ -152,9 +162,10 @@ const Player = {
     const p = state.player;
     if (!p.tan) return;
     const key = this.tanStat();
-    p.stats[key] = Math.min(18, p.stats[key] + p.tan);
+    const score = p.stats[key] + p.tan;
     p.tan = 0;
     delete p.tanStat;
+    p.stats[key] = Math.min(this.highest(key), score);
     this.recalcMaximums();
     if (!quiet) UI.log(`The orange powder finally flakes off. Your ${this.statName(key)} returns.`, 'good');
   },
@@ -203,6 +214,21 @@ const Player = {
   place(pos) {
     state.player.x = pos.x;
     state.player.y = pos.y;
+  },
+
+  // Thrown somewhere else by a trap or a bad map. You stay where you are on the map until you've
+  // read the alert about it and closed it (UI.answer); with no alert, you land there at once.
+  whisk(pos) {
+    state.whisk = pos;
+    queueMicrotask(() => { if (!(state.modal && state.modal.alert)) this.land(); });
+  },
+
+  land() {
+    const pos = state.whisk;
+    state.whisk = null;
+    if (!pos || !state.player) return;
+    this.place(pos);
+    GameMap.revealAroundPlayer();
   },
 
   // Returns true if the hero actually moved.

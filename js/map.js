@@ -399,6 +399,10 @@ const GameMap = {
       WEB_PIXELS.forEach(([px, py]) => art(web & 1 ? 15 - px : px, web >> 1 ? 15 - py : py, 1, 1));
     }
     if (type === TILES.TREASURE) drawSprite(ctx, 'chest', sx, sy, T);
+    if (type === TILES.TREASURE && Relics.has('lens') && Treasure.trapped(x, y)) {      // Nim's lens: a red frame (relics.js)
+      ctx.fillStyle = '#d9534f';
+      art(1, 1, 14, 1); art(1, 14, 14, 1); art(1, 1, 1, 14); art(14, 1, 1, 14);
+    }
     if (type === TILES.STAIRS) drawSprite(ctx, 'stairs', sx, sy, T);
     if (type === TILES.STAIRS && Lairs.guard()) drawSprite(ctx, 'chains', sx, sy, T);   // until the guard is beaten
     if (type === TILES.HOARD) drawSprite(ctx, 'hoard', sx, sy, T);

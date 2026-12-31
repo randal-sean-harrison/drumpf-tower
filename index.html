@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Drumpf Tower</title>
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=47">
+  <link rel="stylesheet" href="css/style.css?v=54">
 </head>
 <body>
 
@@ -38,7 +38,7 @@
     <!-- The way into the guide (about.html), which has the creator credit at its foot, and how
          every hero comes by the silver pendant (deva.js). -->
     <p class="journal">
-      You notice the last adventurer has dropped <a href="about.html" title="The guide: bestiary, features and strategies">a tattered journal</a> beside the door.
+      You notice the last adventurer has dropped <a href="about.html" title="The guide: bestiary, features and strategy">a tattered journal</a> beside the door.
       The journal is held closed by a silver pendant depicting a beautiful winged woman.
       Without quite deciding to, you hang it around your neck. As you do, courage wells in you&hellip;
     </p>
@@ -79,6 +79,8 @@
       <aside class="sidebar">
         <h3>Chronicle</h3>
         <div id="message-log"></div>
+        <button id="btn-pages" class="btn small" title="Read the journals you have collected"></button>   <!-- worded in UI.showHud -->
+        <button id="btn-relics" class="btn small hidden" title="The rare things you have found"></button>   <!-- only once you have one (relics.js) -->
         <p class="note"><span class="key-hint">Move: Arrows / WASD</span><span class="touch-hint">Tap the arrows to move. Hold them to slide them aside.</span></p>
       </aside>
       <div class="map-wrap">
@@ -91,13 +93,19 @@
           <button type="button" class="move-arrow" data-dir="right" aria-label="Move right"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 5l9 13H3z"/></svg></button>
         </div>
         <!-- Same speaker as the title picture, here for the music. -->
-        <!-- Which tune plays on the map: the dance, or the lurking lute. -->
+        <!-- Which tune plays on the map: the dance, the lurking lute, the drowned choir or the goblin kitchen. -->
         <div class="tune-pick" role="group" aria-label="Map music">
           <button data-tune="dungeon" aria-label="Music: dance tune" title="Music: dance tune">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M11 3h2c.4 3 6 4 6 9 0 1.5-.5 2.7-1.2 3.7.3-2.9-2-4.9-4.8-5.6V18a4 3.2 0 1 1-2-2.8z"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="11" rx="8" ry="2.800"/><path d="M4 11v6.500c0 1.600 3.600 2.900 8 2.900s8-1.300 8-2.900V11M7 13.500l2.500 6 2.500-5.700 2.500 5.700 2.500-6M4.500 3.500l6 5M19.500 3.500l-6 5"/></g></svg>
           </button>
           <button data-tune="lute" aria-label="Music: lurking lute" title="Music: lurking lute">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5l12-2v13.500a3 2.5 0 1 1-2-2.350V8l-8 1.350V18.500a3 2.500 0 1 1-2-2.350z"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" transform="rotate(38 12 12)" d="M11 3.500V.5H8.800V-1.200h6.400V.5H13v3L13 8.500c1.400 3 4.800 4.600 4.800 8.200 0 3.500-2.400 6-5.800 6s-5.800-2.500-5.800-6c0-3.600 3.400-5.200 4.800-8.200zM12 14.200a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800z"/></svg>
+          </button>
+          <button data-tune="choir" aria-label="Music: the drowned choir" title="Music: the drowned choir">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 16V10a6 7 0 0 1 12 0v6M12 5v11M6 11h12M3 20c1.500-1.500 3-1.500 4.500 0s3 1.500 4.500 0 3-1.500 4.500 0 3 1.500 4.500 0"/></svg>
+          </button>
+          <button data-tune="kitchen" aria-label="Music: the goblin kitchen" title="Music: the goblin kitchen">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 9.500h18v2.200h-1.300C19.400 16.600 16.800 19 12 19s-7.400-2.400-7.700-7.300H3zM7.200 18.300l1.900.9-1.400 2.800H5.600zM16.800 18.300l-1.900.9 1.400 2.800h2.100z"/><path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" d="M9 7c-1.200-1.500 1.200-2.300 0-4M14.500 7c-1.200-1.500 1.200-2.300 0-4"/></svg>
           </button>
         </div>
         <button id="btn-music-corner" class="corner-sound" aria-label="Mute music (M)" title="Mute music (M)">
@@ -165,6 +173,8 @@
       <button id="btn-ability" class="btn primary"></button>
       <button id="btn-brace" class="btn" title="Soften the next attack. Against a big one, it leaves the monster open.">Brace [B]</button>
       <button id="btn-deva" class="btn hidden">Deva [D]</button>
+      <button id="btn-arrow" class="btn hidden" title="Olena’s last arrow: it never misses. Once only.">Arrow [A]</button>
+      <button id="btn-bread" class="btn hidden" title="The bread of the Mercy: restores you completely. Once only.">Bread [E]</button>
       <button id="btn-flee" class="btn">Flee [R]</button>
       <button id="btn-cast" class="btn">Cast [C]</button>
       <button id="btn-continue" class="btn primary hidden">Continue [Enter]</button>
@@ -179,19 +189,19 @@
     <p id="dead-summary"></p>
     <!-- Once per hero: cheat death, at a price (Game.trumpCard in main.js). -->
     <div id="trump-offer">
-      <button id="btn-trump" class="trump-card">   <!-- the card is the button -->
+      <div class="trump-card">   <!-- only a picture: the button is below -->
         <span class="trump-corner" aria-hidden="true">♛&#xFE0E;</span>
         <span class="trump-corner flip" aria-hidden="true">♛&#xFE0E;</span>
         <span class="trump-title">Play the<br>Trump Card</span>
         <canvas id="trump-face" width="96" height="96" aria-hidden="true"></canvas>   <!-- drawn in main.js -->
         <span class="trump-rule">The rules simply don't apply to you.</span>
         <span class="trump-price">You live, but every ability becomes <span id="trump-score">8</span>.</span>
-        <span class="trump-use">One use only [T]</span>
-      </button>
-      <p class="trump-or">or</p>
+        <span class="trump-use">One use only</span>
+      </div>
     </div>
     <div class="buttons">
-      <button id="btn-restart" class="btn primary">New Hero [Enter]</button>
+      <button id="btn-trump" class="btn primary">Trump Card [Enter]</button>
+      <button id="btn-restart" class="btn primary hidden">New Hero [Enter]</button>   <!-- once the card has been played -->
       <button id="btn-dead-load" class="btn load-game hidden">Load save [L]</button>
     </div>
   </section>
@@ -238,6 +248,10 @@
       <p id="modal-text"></p>
       <div id="modal-choices" class="hidden"></div>
       <div class="buttons">
+        <!-- Turning the pages of your collected journals (UI.journal). -->
+        <button class="btn pager hidden" data-turn="-1">&lsaquo; Back</button>
+        <span id="page-count" class="pager hidden"></span>
+        <button class="btn pager hidden" data-turn="1">Next &rsaquo;</button>
         <button id="modal-yes" class="btn primary"></button>
         <button id="modal-no" class="btn"></button>
       </div>
@@ -245,32 +259,33 @@
   </div>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script src="js/state.js?v=24"></script>
-  <script src="js/sprites.js?v=33"></script>
+  <script src="js/state.js?v=31"></script>
+  <script src="js/sprites.js?v=34"></script>
   <script src="js/classes.js?v=5"></script>
-  <script src="js/map.js?v=18"></script>
-  <script src="js/player.js?v=9"></script>
-  <script src="js/ui.js?v=28"></script>
-  <script src="js/save.js?v=6"></script>
-  <script src="js/slots.js?v=5"></script>
+  <script src="js/map.js?v=19"></script>
+  <script src="js/player.js?v=11"></script>
+  <script src="js/ui.js?v=35"></script>
+  <script src="js/save.js?v=7"></script>
+  <script src="js/slots.js?v=6"></script>
   <script src="js/sound.js?v=9"></script>
-  <script src="js/music.js?v=3"></script>
-  <script src="js/treasure.js?v=20"></script>
-  <script src="js/floortraps.js?v=6"></script>
-  <script src="js/cobwebs.js?v=8"></script>
-  <script src="js/shrines.js?v=23"></script>
-  <script src="js/prisoners.js?v=15"></script>
-  <script src="js/statues.js?v=6"></script>
-  <script src="js/journals.js?v=2"></script>
-  <script src="js/monsters.js?v=130"></script>
+  <script src="js/music.js?v=9"></script>
+  <script src="js/treasure.js?v=26"></script>
+  <script src="js/floortraps.js?v=7"></script>
+  <script src="js/cobwebs.js?v=12"></script>
+  <script src="js/shrines.js?v=26"></script>
+  <script src="js/prisoners.js?v=17"></script>
+  <script src="js/statues.js?v=7"></script>
+  <script src="js/journals.js?v=12"></script>
+  <script src="js/relics.js?v=3"></script>
+  <script src="js/monsters.js?v=132"></script>
   <script src="js/specials.js?v=3"></script>
-  <script src="js/combat.js?v=8"></script>
-  <script src="js/penthouse.js?v=7"></script>
-  <script src="js/deva.js?v=20"></script>
-  <script src="js/lairs.js?v=8"></script>
+  <script src="js/combat.js?v=12"></script>
+  <script src="js/penthouse.js?v=9"></script>
+  <script src="js/deva.js?v=22"></script>
+  <script src="js/lairs.js?v=13"></script>
   <script src="js/spells.js?v=6"></script>
-  <script src="js/abilities.js?v=5"></script>
+  <script src="js/abilities.js?v=8"></script>
   <script src="js/shop.js?v=6"></script>
-  <script src="js/main.js?v=29"></script>
+  <script src="js/main.js?v=37"></script>
 </body>
 </html>

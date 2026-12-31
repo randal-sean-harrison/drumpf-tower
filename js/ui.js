@@ -95,12 +95,28 @@ const UI = {
     return `<div class="vitals">${vitals}</div>` + this.rows(top) + '<hr class="stat-rule">' + this.rows(stats);
   },
 
-  updateHud() {
+  // Something in the side panel has changed. The new numbers go up as soon as whatever changed them
+  // is done. But if it ended in an alert ("A heap of 40 gold coins!"), they wait until you have read
+  // that and closed it. now: don't wait.
+  updateHud(now) {
+    this.hudStale = true;
+    Player.sayRescued(this.log);
+    if (now) this.showHud(true);
+    else queueMicrotask(() => this.showHud());
+  },
+
+  showHud(now) {
+    if (!this.hudStale || !state.player || !state.level) return;
+    if (!now && state.modal && state.modal.alert) return;
+    this.hudStale = false;
     $('#hud-stats').html(this.rows([['Floor', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ['Pendant', Deva.spent() ? 'Spent' : 'Charged'], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : []), ...(state.player.confused ? [['Confused', `${state.player.confused} steps`]] : []), ...(state.player.snuffed ? [['Torch', 'Sputtering']] : []), ...(state.player.tan ? [['Powdered', `${Player.tanStat().toUpperCase()} -${state.player.tan}`]] : []), ...(Shrines.current() ? [[Shrines.current().good ? 'Blessed' : 'Cursed', Shrines.current().name]] : [])]) + this.heroRows());   // floor of the tower
     $('#hud-name').html(this.heroTitle());
     const heal = Magic.find('heal');
     $('#btn-heal').text(`${heal.name} · ${Magic.cost(heal)} Mana [H]`).toggleClass('unaffordable', state.player.mp < Magic.cost(heal));
-    Player.sayRescued(this.log);
+    const pages = Fallen.pages().length;               // the journals you've collected (journals.js)
+    $('#btn-pages').text(pages ? `Journals (${pages}) [J]` : 'Journals [J]').prop('disabled', !pages);
+    const relics = Relics.list().length;                // rare things (relics.js): no button until you have one
+    $('#btn-relics').text(`Relics (${relics}) [R]`).toggleClass('hidden', !relics);
     this.fitHud();
   },
 
@@ -117,9 +133,10 @@ const UI = {
 
   /* ---- yes / no prompt ---- */
   prompt(text, yesLabel, noLabel, onYes, onNo) {
-    state.modal = { onYes, onNo };
-    $('#modal-wheel, #modal-choices').addClass('hidden');
-    $('.modal-box').removeClass('wide reading');
+    state.modal = { onYes, onNo, alert: !!onYes && !onNo };   // an alert only has one way out
+    queueMicrotask(() => this.showHud());
+    $('#modal-wheel, #modal-choices, .pager').addClass('hidden');
+    $('.modal-box').removeClass('wide reading relics');
     $('#modal-text').text(text);
     $('#modal-yes').text(yesLabel).toggleClass('hidden', !onYes);
     $('#modal-no').text(noLabel).toggleClass('hidden', !onNo);
@@ -128,16 +145,43 @@ const UI = {
 
   // A fallen adventurer's journal (journals.js): their picture and what you see, then the page
   // itself. A long one scrolls (arrow keys too). Enter or Escape closes it.
-  journal({ title, year, sight, page }, sprite) {
+  // book: when it's one of your collected pages: { floor, at, of, turn(step) } to leaf through them.
+  journal({ title, year, sight, page }, sprite, book) {
     const close = () => {};
-    this.prompt('', 'Close the journal [Enter]', '', close, null);
+    this.prompt('', book ? 'Close [Enter]' : 'Close the journal [Enter]', '', close, null);
     Object.assign(state.modal, { enter: true, noY: true, onNo: close });
     $('#modal .modal-box').addClass('wide reading');
     $('#modal-text').html('<span class="fallen-sight"><canvas width="64" height="64" aria-hidden="true"></canvas><span></span></span>' +
-      `<span class="sheet"><strong>${title}</strong><em>Set down in ${year}</em>${page.map(p => `<span>${p}</span>`).join('')}</span>`);
+      `<span class="sheet"><strong>${title}</strong><em>Set down in ${year}${book ? ` &middot; Floor ${book.floor}` : ''}</em>${page.map(p => `<span>${p}</span>`).join('')}</span>`);
     $('.fallen-sight > span').text(sight);
     drawPortrait($('.fallen-sight canvas')[0], sprite);
     state.modal.sheet = $('.sheet')[0];
+    if (!book) return;
+    state.modal.turn = book.turn;
+    $('.pager').removeClass('hidden');
+    $('#page-count').text(`${book.at} of ${book.of}`);
+    $('[data-turn="-1"]').prop('disabled', book.at === 1);
+    $('[data-turn="1"]').prop('disabled', book.at === book.of);
+  },
+
+  // A relic turns up (relics.js): its picture, then the words.
+  relic(sprite, text, yesLabel, noLabel, onYes, onNo) {
+    this.prompt('', yesLabel, noLabel, onYes, onNo);
+    $('#modal-text').html('<canvas class="relic-picture" width="96" height="96" aria-hidden="true"></canvas><span></span>');
+    $('#modal-text > span').text(text);
+    drawPortrait($('.relic-picture')[0], sprite);
+  },
+
+  // Everything you've found, with a button for anything you can use from here.
+  relics(list) {
+    const close = () => {};
+    this.prompt('', 'Close [Enter]', '', close, null);
+    Object.assign(state.modal, { enter: true, noY: true, onNo: close, relics: true });
+    $('#modal .modal-box').addClass('wide relics');
+    $('#modal-text').html('<span class="relic-title">Relics</span><span class="relic-list">' + list.map(r =>
+      `<span class="relic${r.spent ? ' spent' : ''}"><canvas width="64" height="64" aria-hidden="true"></canvas><span><strong>${r.name}</strong><small>${r.spent ? r.used : r.note}</small>` +
+      `${r.use ? `<button class="btn small" data-relic="${r.id}">${r.use}</button>` : ''}</span></span>`).join('') + '</span>');
+    $('#modal-text canvas').each((i, canvas) => drawPortrait(canvas, list[i].sprite));
   },
 
   // A popup with one button per option ({ label, note, disabled, key, pick }; key: orange); number keys choose too.
@@ -161,6 +205,8 @@ const UI = {
     state.modal = null;
     $('#modal').addClass('hidden');
     if (document.activeElement) document.activeElement.blur();
+    Player.land();                     // what the alert was about happens now, as far as you can see
+    this.showHud();
     action();
   },
 
@@ -214,11 +260,11 @@ const UI = {
 
   /* ---- level up ---- */
   // One popup per level gained: see what improved, then raise a stat by 1.
-  // It can't be dismissed without choosing (unless every stat is already 18).
+  // It can't be dismissed without choosing (unless every stat is as high as it goes).
   levelUp() {
     const p = state.player;
     const level = p.level - state.pendingLevels + 1;
-    const options = STATS.filter(([key]) => p.stats[key] < 18);
+    const options = STATS.filter(([key]) => p.stats[key] < Player.highest(key));
     this.prompt(`LEVEL UP! You reach level ${level}. +${Player.hpPerLevel(Player.heroClass())} max HP, +${Player.mpPerLevel(Player.heroClass())} max Mana, and you are fully restored.` +
       (options.length ? ' Choose a stat to raise:' : ''),
       options.length ? '' : 'Continue [Y]', '',
@@ -228,7 +274,7 @@ const UI = {
     const keyStats = Classes.keyStats(Player.heroClass());   // orange, as on the roll screen
     $('.modal-box').addClass('wide');
     $('#modal-choices').removeClass('hidden').html(STATS.map(([key, name], i) => {
-      const score = p.stats[key], maxed = score >= 18;
+      const score = p.stats[key], maxed = score >= Player.highest(key);
       const better = key !== 'con' && modifier(score + 1) > modifier(score);
       const effect = better ? `bonus rises to ${modifier(score + 1) >= 0 ? '+' : ''}${modifier(score + 1)}!` : statUse(key);
       return `<button class="btn choice${better ? ' better' : ''}${keyStats.includes(key) ? ' key' : ''}" data-stat="${key}" ${maxed ? 'disabled' : ''}>
@@ -342,7 +388,9 @@ const UI = {
     SPELLS.forEach((s, i) => $(`[data-spell="${s.id}"]`).text(`${s.name} · ${Magic.cost(s)} Mana [${i + 1}]`)
       .toggleClass('unaffordable', state.player.mp < Magic.cost(s)));
     $('#btn-brace').toggleClass('unaffordable', !!Shrines.has('noBrace'));
-    $('#btn-flee').toggleClass('unaffordable', !!Shrines.has('noFlee'));
+    $('#btn-flee').toggleClass('unaffordable', !!Shrines.has('noFlee') && !Relics.whistles());
+    $('#btn-arrow').toggleClass('hidden', over || menu || !Relics.has('arrow')).prop('disabled', busy);      // relics.js
+    $('#btn-bread').toggleClass('hidden', over || menu || !Relics.has('bread')).prop('disabled', busy);
     $('#btn-continue').toggleClass('hidden', !over);
     $('#btn-fight, #btn-ability, #btn-brace, #btn-flee, #btn-cast').prop('disabled', busy);
   },

@@ -16,7 +16,7 @@ const CHEST_SIGHTS = [
   'A dusty strongbox flaps its lid at you, as if making a very important point. You wait. There is no point.',
   'A coffer sits here, surrounded by portraits of the same coffer.',
   'A chest sits here, sulking. It says the last adventurer opened it very unfairly. Very unfairly!',
-  'A coffer sits here. Its lock seems to...grin...at you wanly?',
+  'A coffer sits here. Its lock seems to grin at you...wanly?',
   'An iron-banded trunk sits here. Someone has scratched "THIS IS MOST DEFINITELY NOT A TRAP" into the lid.',
   'A squat little chest with tiny handles. Very small handles. You pretend not to notice.',
   'A chest sits in a puddle of something. You hold your nose and lift the lid.',
@@ -69,7 +69,7 @@ const PURSE_SMELLS = {
 };
 
 const Treasure = {
-  // Gold found in a coffer, for a purse or a thief's loot (sizes: see state.js).
+  // Gold found in a coffer (how much: see state.js).
   purse() { return Shrines.gold(CONFIG.PURSE_START + die(20) * 2 + CONFIG.PURSE_STEP * (state.depth - 1)); },
 
   // "It smells of ...", from PURSE_SMELLS.
@@ -89,10 +89,10 @@ const Treasure = {
       () => `A warm cordial. You recover ${Player.heal(die(8) + 4)} HP.`,
       { pointless: () => state.player.hp >= state.player.maxHp }),   // no healing the healthy
     Object.assign(() => {                     // rare: +1 to an ability
-      const [key, name] = pick(STATS.filter(([k]) => state.player.stats[k] < 18));
+      const [key, name] = pick(STATS.filter(([k]) => state.player.stats[k] < Player.highest(k)));
       Player.adjustStat(key, 1);
       return `A glowing trinket hums. ${name} +1!`;
-    }, { chance: CONFIG.TRINKET_CHANCE, pointless: () => STATS.every(([k]) => state.player.stats[k] >= 18) }),
+    }, { chance: CONFIG.TRINKET_CHANCE, pointless: () => STATS.every(([k]) => state.player.stats[k] >= Player.highest(k)) }),
     Object.assign(() => Treasure.trade(),     // common: move a point from one ability to another
       { chance: CONFIG.TRADE_CHANCE, pointless: () => !STATS.some(([k]) => Treasure.canGive(k)) })
   ],
@@ -109,8 +109,7 @@ const Treasure = {
     },
     () => {
       const spot = GameMap.randomFloor(state.level, state.player);
-      Player.place(spot);
-      GameMap.revealAroundPlayer();
+      Player.whisk(spot);
       return 'The lid yawns, the floor lurches... you find you are somewhere else!';
     },
     () => {                                   // mimic: the chest itself attacks
@@ -139,8 +138,7 @@ const Treasure = {
       const dmg = trapDamage(6);
       Player.hurt(dmg);
       if (state.player.hp > 0) {
-        Player.place(GameMap.randomFloor(state.level, state.player));
-        GameMap.revealAroundPlayer();
+        Player.whisk(GameMap.randomFloor(state.level, state.player));
       }
       return `A trapdoor! You drop through, take ${dmg} damage, and land somewhere else.`;
     },
@@ -170,8 +168,18 @@ const Treasure = {
     }, { pointless: () => state.player.confused > 0 })
   ],
 
+  // Is the coffer here trapped? Settled the first time anybody needs to know: when you open it,
+  // or when you look at it through Nim's lens (relics.js), which marks the trapped ones on the map.
+  trapped(x, y) {
+    const fates = state.level.fates = state.level.fates || {}, key = `${x},${y}`;
+    if (fates[key] === undefined) fates[key] = Math.random() >= CONFIG.BOON_CHANCE;
+    return fates[key];
+  },
+
   offer() {
-    UI.prompt(pick(CHEST_SIGHTS),
+    const p = state.player;
+    const lens = !Relics.has('lens') ? '' : this.trapped(p.x, p.y) ? ' Through Nim’s lens, you can see the trap waiting under the lid.' : ' Through Nim’s lens, the lock is only a lock.';
+    UI.prompt(pick(CHEST_SIGHTS) + lens,
       'Open it [Enter]', 'Leave it [Del]',
       () => this.open(),
       () => UI.log('You leave the coffer alone. It looks disappointed.'));
@@ -182,12 +190,13 @@ const Treasure = {
   open() {
     const p = state.player;
     state.level.tiles[p.y][p.x] = TILES.FLOOR;   // used up (before any teleport)
-    if (Math.random() < CONFIG.BOON_CHANCE) return this.reward();
+    if (!this.trapped(p.x, p.y)) return this.reward();
 
     const thief = p.classId === 'thief';
     const target = thief || Shrines.has('lucky') ? CONFIG.THIEF_EVADE_ROLL : CONFIG.EVADE_ROLL;
-    // A thief who dodges also loots the coffer: decided now, so the wheel's result can say so.
-    const gold = thief ? this.purse() : 0;
+    // A thief who dodges also comes away with a few coins, never a whole purse: decided now, so the
+    // wheel's result can say so.
+    const gold = thief ? Shrines.gold(die(CONFIG.THIEF_LOOT)) : 0;
     const loot = { gold, text: `You slip past the trap and pocket ${gold} gold. ${this.smell()}` };
     // The words only ever talk about the trap: the wheel speaks for itself.
     UI.wheelCheck(`A trap! Something clicks inside the lid. ${thief ? 'Your nimble fingers go to work on it...' : 'You snatch your hand back...'}`,
@@ -217,6 +226,8 @@ const Treasure = {
   // No trap: apply a random boon, log it and show it in a popup.
   // The floor is checked once you close it.
   reward() {
+    const relic = Relics.turnsUp('coffer');   // very rarely (relics.js)
+    if (relic) return Relics.found(relic, { after: () => this.checkCleared() });
     const message = pickFind(this.boons)();
     if (!message) return;                     // the trading pendant shows its own popups
     UI.log(message, 'good');
@@ -226,10 +237,10 @@ const Treasure = {
   },
 
   /* ---- the trading pendant: move 1 point from one ability to another ---- */
-  // A point can come from any ability above 3, if another has room for it.
+  // A point can come from any ability above its lowest, if another has room for it.
   canGive(key) {
     const { stats } = state.player;
-    return stats[key] > 3 && STATS.some(([k]) => k !== key && stats[k] < 18);
+    return stats[key] > Player.lowest(key) && STATS.some(([k]) => k !== key && stats[k] < Player.highest(k));
   },
 
   // A button for one ability: "Strength 12 → 13", and what that changes.
@@ -255,7 +266,7 @@ const Treasure = {
   // Second popup: which ability gets it.
   tradeTo([from, fromName]) {
     UI.choose(`${fromName} gives up a point. Which ability gets it?`, [
-      ...STATS.map(stat => this.tradeOption(stat, 1, stat[0] === from || state.player.stats[stat[0]] >= 18, () => {
+      ...STATS.map(stat => this.tradeOption(stat, 1, stat[0] === from || state.player.stats[stat[0]] >= Player.highest(stat[0]), () => {
         const [to, toName] = stat;
         Player.adjustStat(from, -1, true);
         Player.adjustStat(to, 1, true);
@@ -287,7 +298,7 @@ const Treasure = {
     } else {
       UI.log('You leap clear of the trap, empty-handed but unharmed.', 'good');
     }
-    UI.updateHud();
+    UI.updateHud(true);                       // the wheel has already told you
     this.checkCleared();
   },
 

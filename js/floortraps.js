@@ -36,29 +36,30 @@ const FloorTraps = {
         return `A grate gives way into a flame pit! Fire roars up for ${dmg} damage. Your eyebrows may never recover.`;
     } },
     { name: 'rolling boulder', fire() {           // comes at you head on, and bowls you back the way you came
-        const p = state.player, [dx, dy] = FloorTraps.heading(), dmg = trapDamage(10);
+        const [dx, dy] = FloorTraps.heading(), dmg = trapDamage(10);
+        let { x, y } = state.player, pushed = 0;
         Player.hurt(dmg);
-        let pushed = 0;
-        while (pushed < CONFIG.BOULDER_PUSH && FloorTraps.clear(p.x - dx, p.y - dy)) {
-          Player.place({ x: p.x - dx, y: p.y - dy });
+        while (pushed < CONFIG.BOULDER_PUSH && FloorTraps.clear(x - dx, y - dy)) {
+          x -= dx;
+          y -= dy;
           pushed++;
         }
-        GameMap.revealAroundPlayer();
+        if (pushed) Player.whisk({ x, y });
         return `A click, a rumble... a boulder thunders down the corridor! It flattens you for ${dmg} damage` +
           (pushed ? ` and bowls you back ${pushed} ${pushed === 1 ? 'square' : 'squares'}.` : ' and pins you to the wall.');
     } },
     { name: 'grease slick', fire() {              // you skid on until something stops you: a wall hurts
-        const p = state.player, [dx, dy] = FloorTraps.heading();
+        const [dx, dy] = FloorTraps.heading(), at = { x: state.player.x, y: state.player.y };
         let skid = 0, end;
         for (;;) {
-          const x = p.x + dx, y = p.y + dy, tile = GameMap.tileAt(x, y), lair = GameMap.lairAt(x, y);
+          const x = at.x + dx, y = at.y + dy, tile = GameMap.tileAt(x, y), lair = GameMap.lairAt(x, y);
           if (lair) {                               // a headliner: straight into a fight
             end = `straight into the arms of the ${lair.name}!`;
             FloorTraps.then = () => Lairs.fight(lair);
             break;
           }
           if (tile === TILES.FLOOR || tile === TILES.TRAP) {
-            Player.place({ x, y });
+            Object.assign(at, { x, y });
             skid++;
             if (tile === TILES.TRAP) {                // another trap: it goes off too
               const trap = FloorTraps.at(x, y);
@@ -72,10 +73,10 @@ const FloorTraps = {
           if (slam) Player.hurt(slam);
           end = tile === TILES.WALL
             ? (skid ? `and slam into the wall for ${slam} damage.` : 'and land hard on your backside. Undignified, but unhurt.')
-            : `and bump into ${{ [TILES.TREASURE]: 'a coffer', [TILES.STAIRS]: 'the stairwell', [TILES.MERCHANT]: 'the monk', [TILES.HOARD]: 'a hoard', [TILES.SHRINE]: 'a shrine', [TILES.FOUNTAIN]: 'a fountain', [TILES.PRISONER]: 'a chained prisoner', [TILES.STATUE]: 'a golden statue' }[tile] || 'something'}.`;
+            : `and bump into ${{ [TILES.TREASURE]: 'a coffer', [TILES.STAIRS]: 'the stairwell', [TILES.MERCHANT]: 'the monk', [TILES.HOARD]: 'a hoard', [TILES.SHRINE]: 'a shrine', [TILES.FOUNTAIN]: 'a fountain', [TILES.PRISONER]: 'a chained prisoner', [TILES.STATUE]: 'a golden statue', [TILES.FALLEN]: 'a fallen adventurer' }[tile] || 'something'}.`;
           break;
         }
-        GameMap.revealAroundPlayer();
+        if (skid) Player.whisk(at);
         return `Your feet shoot out from under you on a grease slick! You ${skid ? `skid ${skid} ${skid === 1 ? 'square' : 'squares'}` : 'flail'} ${end}`;
     } }
   ],

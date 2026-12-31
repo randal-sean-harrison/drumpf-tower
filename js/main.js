@@ -196,7 +196,9 @@ const Game = {
     $('#dead-summary').text(`${name ? `${name}, a` : 'A'} ${Player.heroClass().name} LVL ${level}, you were slain by ${cause} on floor ${state.depth}. ` +
       `You vanquished ${kills || 'no'} ${kills === 1 ? 'foe' : 'foes'} and left behind ${gold || 'no'} gold. ` +
       'So many chances! So many choices! You really should have brushed more—and voted!');
-    $('#trump-offer').toggleClass('hidden', !!state.player.trumped);
+    const played = !!state.player.trumped;                 // the Trump Card works once: after that, it's a new hero
+    $('#trump-offer, #btn-trump').toggleClass('hidden', played);
+    $('#btn-restart').toggleClass('hidden', !played);
     UI.showScreen('dead');
     Sound.boom();                        // your own skull pops up
   },
@@ -215,6 +217,7 @@ const Game = {
     delete p.blessing;
     p.tan = 0;
     delete p.tanStat;
+    delete p.gift;                       // a Deva's, or it would be taken off again upstairs
     Player.recalcMaximums();
     p.hp = p.maxHp;
     p.mp = p.maxMp;
@@ -272,6 +275,8 @@ const Game = {
         return;
       }
       if (modal.sheet && (key === 'arrowup' || key === 'arrowdown')) modal.sheet.scrollBy(0, key === 'arrowup' ? -70 : 70);   // a long journal
+      if (modal.turn && (key === 'arrowleft' || key === 'arrowright')) return modal.turn(key === 'arrowleft' ? -1 : 1);   // your collected journals
+      if (modal.relics && once && (key === 'e' || key === 'b')) return Relics.use(key === 'e' ? 'bread' : 'clapper');
       const deleteKey = modal.del && (key === 'backspace' || key === 'delete');
       if (deleteKey) e.preventDefault();
       if (once && ((key === 'y' && !modal.noY) || (key === 'enter' && modal.enter))) UI.answer(true);
@@ -283,6 +288,8 @@ const Game = {
       if (once && key === 'h') Magic.cast('heal');
       if (once && key === 'm') Music.toggle();
       if (once && key === 'v') Slots.open('save');
+      if (once && key === 'j') Fallen.open();
+      if (once && key === 'r') Relics.open();
       if (once && key === 'escape') this.quit();
       return;
     }
@@ -301,6 +308,8 @@ const Game = {
       if (key === 'r') Combat.flee();
       if (key === 'c') Combat.toggleSpells();
       if (key === 'd') Deva.summon();
+      if (key === 'a') Relics.shoot();
+      if (key === 'e') Relics.eat();
       if (key === 'm') Music.toggle();
       if (state.combat && state.combat.menu) {
         if (key === 'escape') Combat.toggleSpells();
@@ -308,8 +317,8 @@ const Game = {
         if (spell) Magic.cast(spell.id);
       }
       if (key === 'enter') Combat.leave();
-    } else if ((state.screen === 'dead' || state.screen === 'victory') && key === 'enter') this.restart();
-    else if (state.screen === 'dead' && key === 't') this.trumpCard();
+    } else if (state.screen === 'dead' && key === 'enter' && !state.player.trumped) this.trumpCard();
+    else if ((state.screen === 'dead' || state.screen === 'victory') && key === 'enter') this.restart();
   },
 
   loop(time) {
@@ -400,6 +409,12 @@ $(function () {
   drawPortrait($('#trump-face')[0], 'lich');             // the face on the Trump card
   $('#btn-begin').on('click', () => Game.toCreation());
   $('#btn-load, #btn-dead-load').on('click', function () { this.blur(); Slots.open('load'); });
+  $('#btn-relics').on('click', function () { this.blur(); Relics.open(); });
+  $('#modal-text').on('click', '[data-relic]', function () { Relics.use($(this).data('relic')); });
+  $('#btn-arrow').on('click', function () { this.blur(); Relics.shoot(); });
+  $('#btn-bread').on('click', function () { this.blur(); Relics.eat(); });
+  $('#btn-pages').on('click', function () { this.blur(); Fallen.open(); });
+  $('[data-turn]').on('click', function () { this.blur(); if (state.modal && state.modal.turn) state.modal.turn(Number(this.dataset.turn)); });
   $('#btn-save').on('click', function () { this.blur(); Slots.open('save'); });
   Slots.init();
   UI.refreshLoadButtons();

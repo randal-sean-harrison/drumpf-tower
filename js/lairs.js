@@ -3,10 +3,12 @@
      guard   stands by the stairs. The stairwell stays chained shut until it
              is beaten: every floor has one fight you can't skip.
      hoard   sits on a hoard (TILES.HOARD): never trapped, and sealed until its
-             keeper is beaten. A risk you can choose to take, or not.
+             keeper is beaten. Yours to skip, if the keeper never sees you.
      boss    Drumpf the Lich in the penthouse (penthouse.js): stays on his throne.
-   A guard or keeper sleeps until it sees you, then wakes and chases you,
-   one step for every CONFIG.CHASE_EVERY of yours. Thieves often sneak past unseen.
+   A guard or keeper sleeps until it sees you, then wakes and chases you: the keeper takes
+   a step for every one of yours, the guard for every other one (KEEPER_EVERY and
+   GUARD_EVERY in state.js). Both stand still while you step onto something (a coffer, a
+   trap, a fountain), and for CONFIG.SAFE_STEPS after a fight.
    A lair is saved with the level: { x, y, name, role, hp?, awake? }. */
 
 const Lairs = {
@@ -70,11 +72,11 @@ const Lairs = {
       return `A heap of ${gold} gold coins, many of them genuine!`;
     },
     Object.assign(() => {                       // +1 to one of your class's two key stats, for good
-      const keys = Classes.keyStats(Player.heroClass()).filter(key => state.player.stats[key] < 18);
+      const keys = Classes.keyStats(Player.heroClass()).filter(key => state.player.stats[key] < Player.highest(key));
       const key = pick(keys);
       Player.adjustStat(key, 1);
       return `A golden idol in your own likeness. Gazing at it, your ${Player.statName(key)} rises to ${state.player.stats[key]}, for good!`;
-    }, { chance: CONFIG.IDOL_CHANCE, pointless: () => Classes.keyStats(Player.heroClass()).every(key => state.player.stats[key] >= 18) }),
+    }, { chance: CONFIG.IDOL_CHANCE, pointless: () => Classes.keyStats(Player.heroClass()).every(key => state.player.stats[key] >= Player.highest(key)) }),
     () => {
       const p = state.player;
       p.hp = p.maxHp;
@@ -92,6 +94,8 @@ const Lairs = {
       return;
     }
     state.level.tiles[p.y][p.x] = TILES.FLOOR;   // emptied
+    const relic = Relics.turnsUp('hoard');       // rarely (relics.js)
+    if (relic) return Relics.found(relic);
     const message = pickFind(this.hoards)();
     UI.log(message, 'good');
     UI.updateHud();
@@ -100,19 +104,19 @@ const Lairs = {
   },
 
   /* ---- waking and chasing ---- */
-  // After each of your steps. Returns true if a headliner caught you.
+  // After each of your steps onto bare floor. Returns true if a headliner caught you.
   update() {
-    const p = state.player, thief = p.classId === 'thief';
+    const p = state.player;
     for (const lair of this.all()) {
       if (this.role(lair) === 'boss') continue;      // Drumpf never leaves his throne
       if (!lair.awake) {
         if (Shrines.has('quiet') || !GameMap.isVisible(lair.x, lair.y)) continue;
-        if (thief && Math.random() >= CONFIG.THIEF_WAKE_CHANCE) continue;   // sneaking past
         lair.awake = true;
         UI.log(`The ${lair.name} sees you! It wakes and comes after you.`, 'bad');
         continue;                                    // a head start
       }
-      if (state.safeSteps > 0 || state.steps % CONFIG.CHASE_EVERY) continue;   // catching its breath
+      if (state.safeSteps > 0) continue;             // catching its breath after a fight
+      if (state.steps % (this.role(lair) === 'hoard' ? CONFIG.KEEPER_EVERY : CONFIG.GUARD_EVERY)) continue;
       const next = this.stepToward(lair, p);
       if (!next) continue;
       if (next.x === p.x && next.y === p.y) {
