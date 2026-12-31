@@ -73,6 +73,7 @@ const Game = {
     state.depth++;
     Player.washOff();                    // all of these end before the new floor is drawn
     Player.relight();
+    Player.giftEnds();
     Shrines.fade();
     this.enterLevel();
     Player.heal(Math.ceil(state.player.maxHp * CONFIG.REST_SHARE));      // a rest on the stairs
@@ -104,7 +105,10 @@ const Game = {
       return;
     }
     UI.log(`Floor ${state.depth}. The air grows grumpier.`);
-    if (GameMap.hasMonk(state.depth)) UI.log('A small bell chimes. A wandering monk is resting on this floor.', 'good');
+    if (GameMap.hasMonk(state.depth)) {
+      Sound.abbey();
+      UI.log('An abbey bell rings twice. A wandering monk is resting on this floor.', 'good');
+    }
     this.announceLairs();
     UI.log('All is quiet on the stairs. A good moment to save, before something notices you...');
   },
@@ -128,6 +132,7 @@ const Game = {
       return Lairs.fight(lair);
     }
     if (!Player.tryMove(dx, dy)) return;
+    Fallen.notice();
     Player.tickPoison();
     Player.tickConfusion();
     if (++state.steps % CONFIG.MANA_REGEN_STEPS === 0) {
@@ -145,6 +150,7 @@ const Game = {
     if (tile === TILES.FOUNTAIN) return Shrines.visitFountain();
     if (tile === TILES.PRISONER) return Prisoners.visit();
     if (tile === TILES.STATUE) return Statues.visit();
+    if (tile === TILES.FALLEN) return Fallen.visit();
     if (tile === TILES.STAIRS && Lairs.guard()) return Lairs.barred();
     if (tile === TILES.STAIRS) {
       const top = Penthouse.is(state.depth + 1);
@@ -265,6 +271,7 @@ const Game = {
         if (once && stat) modal.choose(stat[0]);
         return;
       }
+      if (modal.sheet && (key === 'arrowup' || key === 'arrowdown')) modal.sheet.scrollBy(0, key === 'arrowup' ? -70 : 70);   // a long journal
       const deleteKey = modal.del && (key === 'backspace' || key === 'delete');
       if (deleteKey) e.preventDefault();
       if (once && ((key === 'y' && !modal.noY) || (key === 'enter' && modal.enter))) UI.answer(true);
@@ -293,6 +300,7 @@ const Game = {
       if (key === 'b') Combat.brace();
       if (key === 'r') Combat.flee();
       if (key === 'c') Combat.toggleSpells();
+      if (key === 'd') Deva.summon();
       if (key === 'm') Music.toggle();
       if (state.combat && state.combat.menu) {
         if (key === 'escape') Combat.toggleSpells();
@@ -409,6 +417,7 @@ $(function () {
   $('#btn-brace').on('click', () => Combat.brace());
   $('#btn-flee').on('click', () => Combat.flee());
   $('#btn-cast').on('click', () => Combat.toggleSpells());
+  $('#btn-deva').on('click', function () { this.blur(); Deva.summon(); });
   UI.buildSpellBar();
   $('#spell-bar').on('click', '[data-spell]', function () { Magic.cast($(this).data('spell')); });
   $('#spell-bar').on('click', '#btn-spell-back', () => Combat.toggleSpells());

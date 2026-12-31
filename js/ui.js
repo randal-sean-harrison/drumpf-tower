@@ -85,7 +85,8 @@ const UI = {
       // Every bonus and penalty added into one (+n) or (-n), left of the score:
       // green or red, or orange while it includes a spray tan (until next floor).
       const tan = p.tan && key === Player.tanStat() ? p.tan : 0;
-      const net = Player.netChange(key) - tan;
+      const gift = p.gift && p.gift.key === key ? p.gift.n : 0;      // a Deva's, until the next floor
+      const net = Player.netChange(key) - tan + gift;
       const kind = tan ? 'tanned' : net > 0 ? 'gained' : 'lost';
       const hint = tan ? ` title="Includes -${tan} orange powder on this floor"` : '';
       const tag = net ? `<span class="${kind}"${hint}>(${net > 0 ? '+' : ''}${net})</span> ` : '';
@@ -95,7 +96,7 @@ const UI = {
   },
 
   updateHud() {
-    $('#hud-stats').html(this.rows([['Floor', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : []), ...(state.player.confused ? [['Confused', `${state.player.confused} steps`]] : []), ...(state.player.snuffed ? [['Torch', 'Sputtering']] : []), ...(Shrines.current() ? [[Shrines.current().good ? 'Blessed' : 'Cursed', Shrines.current().name]] : [])]) + this.heroRows());   // floor of the tower
+    $('#hud-stats').html(this.rows([['Floor', Penthouse.is() ? 'Penthouse' : state.depth], ['Chests left', GameMap.chestsLeft()], ['Pendant', Deva.spent() ? 'Cold' : 'Warm'], ...(state.player.poison ? [['Poisoned', `${state.player.poison} steps`]] : []), ...(state.player.confused ? [['Confused', `${state.player.confused} steps`]] : []), ...(state.player.snuffed ? [['Torch', 'Sputtering']] : []), ...(Shrines.current() ? [[Shrines.current().good ? 'Blessed' : 'Cursed', Shrines.current().name]] : [])]) + this.heroRows());   // floor of the tower
     $('#hud-name').html(this.heroTitle());
     const heal = Magic.find('heal');
     $('#btn-heal').text(`${heal.name} · ${Magic.cost(heal)} Mana [H]`).toggleClass('unaffordable', state.player.mp < Magic.cost(heal));
@@ -106,11 +107,25 @@ const UI = {
   prompt(text, yesLabel, noLabel, onYes, onNo) {
     state.modal = { onYes, onNo };
     $('#modal-wheel, #modal-choices').addClass('hidden');
-    $('.modal-box').removeClass('wide');
+    $('.modal-box').removeClass('wide reading');
     $('#modal-text').text(text);
     $('#modal-yes').text(yesLabel).toggleClass('hidden', !onYes);
     $('#modal-no').text(noLabel).toggleClass('hidden', !onNo);
     $('#modal').removeClass('hidden');
+  },
+
+  // A fallen adventurer's journal (journals.js): their picture and what you see, then the page
+  // itself. A long one scrolls (arrow keys too). Enter or Escape closes it.
+  journal({ title, year, sight, page }, sprite) {
+    const close = () => {};
+    this.prompt('', 'Close the journal [Enter]', '', close, null);
+    Object.assign(state.modal, { enter: true, noY: true, onNo: close });
+    $('#modal .modal-box').addClass('wide reading');
+    $('#modal-text').html('<span class="fallen-sight"><canvas width="64" height="64" aria-hidden="true"></canvas><span></span></span>' +
+      `<span class="sheet"><strong>${title}</strong><em>Set down in ${year}</em>${page.map(p => `<span>${p}</span>`).join('')}</span>`);
+    $('.fallen-sight > span').text(sight);
+    drawPortrait($('.fallen-sight canvas')[0], sprite);
+    state.modal.sheet = $('.sheet')[0];
   },
 
   // A popup with one button per option ({ label, note, disabled, key, pick }; key: orange); number keys choose too.
@@ -310,6 +325,7 @@ const UI = {
     $('#btn-ability').text(`${ability.name}${wait ? ` (${wait})` : ''} [Q]`).attr('title', ability.hint)
       .toggleClass('unaffordable', wait > 0);
     $('#btn-fight, #btn-ability, #btn-brace, #btn-flee, #btn-cast').toggleClass('hidden', over || menu);
+    $('#btn-deva').toggleClass('hidden', over || menu || Deva.spent()).prop('disabled', busy);
     $('#spell-bar').toggleClass('hidden', over || !menu);
     SPELLS.forEach((s, i) => $(`[data-spell="${s.id}"]`).text(`${s.name} · ${Magic.cost(s)} Mana [${i + 1}]`)
       .toggleClass('unaffordable', state.player.mp < Magic.cost(s)));
@@ -323,6 +339,16 @@ const UI = {
     const $log = $('#combat-log');
     $('<p>').addClass(kind || '').text(text).appendTo($log);
     $log.scrollTop($log[0].scrollHeight);
+  },
+
+  // The Deva flies down, strikes the monster, blesses you and leaves (deva.js).
+  devaVisit(deva) {
+    const $visit = $('#deva-visit');
+    drawPortrait($visit.find('canvas')[0], deva.sprite || 'deva');
+    $visit.find('.deva-latin').text(deva.latin || '');
+    $visit.removeClass('show');
+    void $visit[0].offsetWidth;                    // start the animation again
+    $visit.addClass('show');
   },
 
   // The monster is dead: a bell tolls, and flash the skull and crossbones, then let it fade.

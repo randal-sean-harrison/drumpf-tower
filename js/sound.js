@@ -64,6 +64,30 @@ const BELL = {
   hallLevel: 0.7        // how much of the church you hear
 };
 
+// You reach a floor where the monk is resting: "bing, bing", an abbey bell struck twice.
+// Higher and warmer than BELL (a major third in place of the sad minor one), so it never sounds
+// like a death.
+const ABBEY = {
+  volume: 0.1,
+  pitch: 165,           // an E, nearly an octave above BELL
+  second: 165,          // the second strike: the same note (131 is a "bong" below it; leave out for one strike)...
+  gap: 1.1,             // ...this many seconds later
+  partials: [
+    [0.5,  0.65, 6.5, 0.5],
+    [1,    0.75, 5.0, 0.8],
+    [1.25, 0.35, 3.4, 0],
+    [1.5,  0.35, 3.0, 0],
+    [2,    0.55, 3.2, 1.2],
+    [3,    0.16, 1.4, 0],
+    [4.2,  0.08, 0.7, 0]
+  ],
+  clang: 0.3,
+  echoDelay: 0.5,
+  echoStrength: 0.25,
+  hallTime: 4.5,
+  hallLevel: 0.8
+};
+
 const GRIM = {          // horn version of the kill sound (not used: see BELL)
   volume: 0.073,        // overall loudness
   notes: [              // pitch (Hz), when (s), how long (s): "Ta" on low D, then a held G minor "Duuum"
@@ -99,6 +123,19 @@ const ROYAL = {         // every coffer on a floor is yours: a soft, simple "ta-
   brightness: 1900,     // lower is mellower, higher is brassier
   hallTime: 1.6,
   hallLevel: 0.45
+};
+
+const ANGEL = {         // a Deva answers the silver pendant (deva.js): a high, slow, rising call
+  volume: 0.045,        // overall loudness
+  notes: [              // D, A, high D, then a long D major chord
+    [587.33, 0.00, 0.30],
+    [880.00, 0.28, 0.30],
+    [1174.66, 0.56, 0.45],
+    [[587.33, 739.99, 880.00, 1174.66], 1.00, 2.2]
+  ],
+  brightness: 1700,     // soft: more choir than trumpet
+  hallTime: 3,
+  hallLevel: 0.8
 };
 
 const Sound = {
@@ -219,7 +256,7 @@ const Sound = {
     setTimeout(() => ctx.close(), (BOOM.length + 0.3) * 1000);   // let the fade finish
   },
 
-  // Play a tune (GRIM, FANFARE or ROYAL). Its own short-lived engine, like the boom.
+  // Play a tune (GRIM, FANFARE, ROYAL or ANGEL). Its own short-lived engine, like the boom.
   fanfare(tune = FANFARE) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx || document.hidden) return;
@@ -231,14 +268,20 @@ const Sound = {
 
   grim() { this.fanfare(GRIM); },
   royal() { this.fanfare(ROYAL); },          // the last chest on a floor
+  angel() { this.fanfare(ANGEL); },          // the Deva comes down
 
-  // A bell tolls: a monster falls. Its own short-lived engine, like the boom.
-  toll() {
+  abbey() { this.toll(ABBEY); },             // the monk is on this floor
+
+  // A bell tolls: a monster falls (BELL), or the monk is near (ABBEY). Its own short-lived
+  // engine, like the boom.
+  toll(tune = BELL) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx || document.hidden) return;
     const ctx = new Ctx();
     ctx.resume();
-    const end = this.bell(ctx, BELL, ctx.currentTime + 0.02);
+    const start = ctx.currentTime + 0.02;
+    let end = this.bell(ctx, tune, start);
+    if (tune.second) end = this.bell(ctx, { ...tune, pitch: tune.second }, start + tune.gap);
     setTimeout(() => ctx.close(), (end - ctx.currentTime + 0.3) * 1000);   // let the hall ring out
   },
 

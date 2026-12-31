@@ -2,7 +2,7 @@
    Random level generation, tile queries, fog of war, and canvas rendering.
    A level is: { tiles[y][x], seen[y][x], start: {x, y}, rooms[] } */
 
-const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5, HOARD: 6, SHRINE: 7, FOUNTAIN: 8, PRISONER: 9, STATUE: 10 };   // TRAP: hidden floor trap; HOARD: a headliner's (lairs.js); SHRINE, FOUNTAIN: shrines.js; PRISONER: prisoners.js; STATUE: statues.js
+const TILES = { WALL: 0, FLOOR: 1, TREASURE: 2, STAIRS: 3, MERCHANT: 4, TRAP: 5, HOARD: 6, SHRINE: 7, FOUNTAIN: 8, PRISONER: 9, STATUE: 10, FALLEN: 11 };   // TRAP: hidden floor trap; HOARD: a headliner's (lairs.js); SHRINE, FOUNTAIN: shrines.js; PRISONER: prisoners.js; STATUE: statues.js; FALLEN: journals.js
 
 // A cobweb in the top-left corner of a tile, as [x, y] art pixels (16x16): five threads fanning
 // out from the corner, crossed by three rings. Other corners are drawn mirrored (see drawTile).
@@ -98,6 +98,7 @@ const GameMap = {
     if (Math.random() < CONFIG.FOUNTAIN_CHANCE) this.placeFeature(level, TILES.FOUNTAIN);
     if (Math.random() < CONFIG.PRISONER_CHANCE) this.placePrisoner(level);
     if (Math.random() < CONFIG.STATUE_CHANCE) this.placeStatue(level);
+    this.placeFallen(level);
     this.placeFloorTraps(level, CONFIG.FLOOR_TRAPS);
     this.placeLairs(level, Combat.headliners());
     this.placeCobwebs(level);
@@ -141,21 +142,26 @@ const GameMap = {
     return spots;
   },
 
-  // Cobwebs: in a corner or two of some rooms (CONFIG.COBWEB_CHANCE), on a square with wall on
-  // both sides. Only ever on plain floor: never over a floor trap or a headliner. What's in one
-  // is found out by walking in (cobwebs.js).
+  // A room's free corners, as { x, y, c }: plain floor with wall on both sides, and nothing in it.
+  // c is which corner: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right.
+  corners(level, r) {
+    const { tiles } = level;
+    return [0, 1, 2, 3].map(c => {
+      const right = c & 1, bottom = c >> 1;
+      const x = right ? r.x + r.w - 1 : r.x, y = bottom ? r.y + r.h - 1 : r.y;
+      const tucked = tiles[y][x + (right ? 1 : -1)] === TILES.WALL && tiles[y + (bottom ? 1 : -1)][x] === TILES.WALL;
+      const taken = (level.lairs || []).some(l => l.x === x && l.y === y) || (level.webs || {})[`${x},${y}`] !== undefined;
+      return tiles[y][x] === TILES.FLOOR && !taken && tucked ? { x, y, c } : null;
+    }).filter(Boolean);
+  },
+
+  // Cobwebs: in a corner or two of some rooms (CONFIG.COBWEB_CHANCE). Only ever on plain floor:
+  // never over a floor trap or a headliner. What's in one is found out by walking in (cobwebs.js).
   placeCobwebs(level) {
-    const { tiles, rooms } = level;
-    level.webs = {};                          // "x,y" -> corner: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
-    rooms.forEach(r => {
+    level.webs = {};                          // "x,y" -> corner (see corners)
+    level.rooms.forEach(r => {
       if (Math.random() >= CONFIG.COBWEB_CHANCE) return;
-      const corners = [0, 1, 2, 3].map(c => {
-        const right = c & 1, bottom = c >> 1;
-        const x = right ? r.x + r.w - 1 : r.x, y = bottom ? r.y + r.h - 1 : r.y;
-        const tucked = tiles[y][x + (right ? 1 : -1)] === TILES.WALL && tiles[y + (bottom ? 1 : -1)][x] === TILES.WALL;
-        const taken = (level.lairs || []).some(l => l.x === x && l.y === y);
-        return tiles[y][x] === TILES.FLOOR && !taken && tucked ? { x, y, c } : null;
-      }).filter(Boolean);
+      const corners = this.corners(level, r);
       const count = Math.random() < 0.35 ? 2 : 1;
       for (let i = 0; i < count && corners.length; i++) {
         const { x, y, c } = corners.splice(rand(corners.length), 1)[0];
@@ -193,6 +199,18 @@ const GameMap = {
     if (!spot) return;
     level.tiles[spot.y][spot.x] = TILES.STATUE;
     level.statue = { x: spot.x, y: spot.y, met: false, rewarded: false, last: -1 };
+  },
+
+  // The fallen adventurer (journals.js): in the corner of a room, never the one you start in.
+  // level.fallen remembers whether you've seen them and read their journal. `flip` turns them
+  // to face the room.
+  placeFallen(level) {
+    const here = state.player || {};
+    const spots = level.rooms.slice(1).flatMap(r => this.corners(level, r)).filter(s => !(s.x === here.x && s.y === here.y));
+    const spot = pick(spots) || this.wallSpot(level);
+    if (!spot) return;
+    level.tiles[spot.y][spot.x] = TILES.FALLEN;
+    level.fallen = { x: spot.x, y: spot.y, flip: !!(spot.c & 1), seen: false, read: false };
   },
 
   // Floor traps go inside rooms only (see roomSpots).
@@ -379,6 +397,7 @@ const GameMap = {
     if (type === TILES.MERCHANT) drawSprite(ctx, 'monk', sx, sy, T);
     if (type === TILES.SHRINE) drawSprite(ctx, Shrines.spent(x, y) ? 'shrine_spent' : 'shrine', sx, sy, T);
     if (type === TILES.STATUE) drawSprite(ctx, 'statue', sx, sy, T);
+    if (type === TILES.FALLEN && Fallen.journal()) drawSprite(ctx, Fallen.sprite(Fallen.journal().look), sx, sy, T, state.level.fallen && state.level.fallen.flip);
     if (type === TILES.PRISONER) drawSprite(ctx, state.level.prisoner && state.level.prisoner.freed ? 'prisoner_freed' : 'prisoner', sx, sy, T);
     if (type === TILES.FOUNTAIN) drawSprite(ctx, Shrines.spent(x, y) ? 'fountain_dry' : 'fountain', sx, sy, T);
     if (type === TILES.TRAP && FloorTraps.visible(x, y)) drawSprite(ctx, 'floortrap', sx, sy, T);   // thieves, or once found

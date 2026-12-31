@@ -416,7 +416,7 @@ const SPRITES = {
     'wwwwwwwwwwe.....', 'wsss.eeeeee.....', 's..eeeeeeeeee.g.', '..eeeeddeeeeesgg',
     '..se.eddeee..ggg', '....eeddeee.....', '...eeeddeeee....', '...eeeeeeeee....'
   ],
-  hag: [   // not used at the moment
+  hag: [
     '................', '....dddddddd....', '...ddddddddddd..', '..dddggggggddd..',
     '..ddgygggyggd...', '...dggggGgggd...', '....ggkkkkgg....', '.....gggggg.....',
     '...PPPPPPPPPP...', '..PPPPPPPPPPPP..', '..gPPPPPPPPPPrr.', '...PPPPPPPPPPrr.',
@@ -463,6 +463,12 @@ const SPRITES = {
     'PPPPooffffooPPPP', '.PPPofkffkfoPPP.', '..PPoffkkffoPP..', '....oooffooo....',
     '...llllllllll...', '..llllllllllll.d', '..llllllllllll.d', '..ll.llllll.lldd',
     '..ll.l....l.ll.d', '..ll......ll..ss', '.lll.....lll....', '................'
+  ],
+  siren: [
+    '................', '.....BBBBBB.....', '....BBBBBBBB....', '....BffffffB....',
+    '....BfkffkfB....', '.f..BffffffB..f.', '.f..BffRRffB..f.', '.ff.BfRkkRfB.ff.',
+    '..ffBBfRRfBBff..', '...fffuuuufff...', '....BffffffB....', '.....cccccc.....',
+    '....cccccccc....', '....cccccccc.c..', '.....ccccccccc..', '..dddddddddddcc.'
   ],
   ettin: [
     '................', '..bbbb..bbbb....', '.bffffb.bffffb..', '.fkffkf.fkffkf..',
@@ -698,11 +704,121 @@ const SPRITES = {
     '................', '................', '................', '................',
     '................', '.....bBbBb......', '....BbbBbbB.....', '................'
   ],
+  /* ---- wanderers with no lair, in floor order ---- */
+  bullywug: [
+    '................', '...gg....gg...w.', '..gykg..gykg..w.', '..gggggggggg..b.',
+    '.gggggggggggg.b.', '.grRRRRRRRRrg.b.', '.gRkkkkkkkkRg.b.', '.ggRRRRRRRRgg.b.',
+    '..gggggggggg.gb.', '.ggmmmmmmmmgggb.', 'ggmmmmmmmmmmg.b.', 'ggmmmmmmmmmmg.b.',
+    'g.mmmmmmmmmm..b.', '..gggmmmmggg..b.', '.ggg......ggg.b.', 'gggg......gggg..'
+  ],
+  rug: [
+    '................', '..l.l.l.l.l.l...', '..RRRRRRRRRRRR..', '..RyyyyyyyyyyR..',
+    '..RyRRRRRRRRyR..', '..RyRwkRRwkRyR..', '..RyRRRRRRRRyR..', '..RyRkkkkkkRyR..',
+    '..RyRRuuuuRRyR..', '..RyRuuyyuuRyR..', '..RyRRuuuuRRyR..', '..RyyyyyyyyyyR..',
+    '..RRRRRRRRRRRRR.', '...RRRRRRRRRRRRR', '....l.l.l.l.l.l.', '................'
+  ],
+  displacerbeast: [
+    '.y..........y...', 'yPy........yPy..', '.P..........P...', '.PP........PP...',
+    '..PP......PP....', '.U.UPP..PPP.....', '.UUUUPPPP......U', 'UgUUgUUUUUUUU.UU',
+    'UUUUUUUUUUUUUUU.', 'UkwkUUUUUUUUUUU.', '.UUUUUUUUUUUUU..', '....UUUUUUUUUU..',
+    '....UU.UU.UU.UU.', '....UU.UU.UU.UU.', '....U..U..U..U..', '...UU.UU.UU.UU..'
+  ],
+  werewolf: [
+    '....d......d....', '....dd....dd....', '....dddddddd....', '....ddyddydd....',
+    '....dddssddd....', '....dsskkssd....', '.....swrrws.....', '......ssss......',
+    '...dyyyyyyyyd...', '..ddddddyddddd..', '.ddd.ddddyd.ddd.', '.dd..ddssdy..dd.',
+    'w.w..ddssdd.w.w.', '.....dddddd.....', '....dd....dd....', '...ddd....ddd...'
+  ],
+  otyugh: [
+    '......www.......', '.....wkwkw......', '......www.......', 'g......b......g.',
+    'gg.....b.....gg.', '.b...bbbbbb..b..', '.bb.bbbbbbbbbb..', '..bbbbbbbbbbbb..',
+    '..bwkwkwkwkwbb..', '..bkrrrrrrrkbb..', '..bkkrrrrrkkbb..', '..bwkwkwkwkwbb..',
+    '..bbbmbbbbmbbb..', '...bbbbbbbbbb...', '...bb..bb..bb...', '..bbb..bb..bbb..'
+  ],
+  invisiblestalker: [
+    '................', '......e.e.e.....', '.....e.....e....', '....e.w..w..e...',
+    '.....e.....e....', '......e...e.....', '...e.e..e..e.e..', '..e..........w..',
+    '.e.wwwwww...ww..', '.e.wddddw..ww...', '...wrrrrw.wk....', '.e.wddddw..e....',
+    '...wrrrrw.......', '...wddddw.e.....', '...wwwwww.......', '....dd....dd....'
+  ],
+  beholder: [
+    '..w...w..w...w..', '.wkw.wkwwkw.wkw.', '..c...c..c...c..', 'w..c..c..c..c..w',
+    'kw..cccccccc..wk', '.c.cccccccccc.c.', '..ccccwwwwcccc..', '..cccwwRRwwccc..',
+    '.ccccwRkkRwcccc.', '.ccccwRkkRwcccc.', '.ccccwwRRwwcccc.', '..ccccwwwwcccc..',
+    '..ckwkwkwkwkwc..', '...ckrrrrrrkc...', '....cccccccc....', '......cccc......'
+  ],
+  foxconfessor: [
+    '..o..........o..', '..oo........oo..', '..ono......ono..', '..oooooooooooo..',
+    '..oooooooooooo..', '..ooykooookyoo..', '..wwwoooooowww..', '...wwwoooowww...',
+    '....wwwwwwww....', '......wkkw......', '.....eewwee.....', '...eeeewweeee...',
+    '..eeeeeeeeeeee..', '..eeeeeyyeeeee..', '..eeeeeyyeeeee..', '.eeeeeeeeeeeeee.'
+  ],
+  intellectdevourer: [
+    '................', '................', '.....nnnnnn.....', '...nnrnnrnnnn...',
+    '..nnrnnnnrnrnn..', '.nnrnnrrnnnnrnn.', '.nrnnrnnnrrnnrn.', '.nnnrnnnrnnnrnn.',
+    '.nrnnnrrnnrnnnn.', '..nnrnnnnrnnrn..', '..RnnnnnnnnnnR..', '.RR.RR....RR.RR.',
+    'RR..RR....RR..RR', 'R...R......R...R', 'R...R......R...R', 'w...w......w...w'
+  ],
+  vargouille: [
+    '................', '.....BBBBBB.....', 'P...BBBBBBBB...P', 'PP..BBBBBBff..PP',
+    'PPPpffffffffpPPP', 'PPPPfyyffyyfPPPP', 'PpPPfykffkyfPPpP', 'P.PPffffffffPP.P',
+    '..P.fkkkkkkf.P..', '....fwkwwkwf....', '....fkrrrrkf....', '....fkrrrrkf....',
+    '....fwkwwkwf....', '.....ffffff.....', '.....n.nn.n.....', '....n..n...n....'
+  ],
+  mindflayer: [
+    '................', '.....pppppp.....', '....pppppppp....', '...pppppppppp...',
+    '...pppppppppp...', '...pwwppppwwp...', '...pppppppppp...', 'R...pppppppp...R',
+    'RR.pPpPppPpPp.RR', 'RRRp.Pp..pP.pRRR', 'RRRp.P.pp.P.pRRR', '.RRRPR.pp.RPRRR.',
+    '.RRRRRRPPRRRRRR.', '..RRRRRyyRRRRR..', '..RRRRRRRRRRRR..', '.RRRRRRRRRRRRRR.'
+  ],
+  demilich: [
+    '....p......p....', '.....wwwwww.....', '...wwwwwwwwww...', '..wwwwwwwwwwww..',
+    '..wwwwswwwwwww..', '..wkkkwwwwkkkw..', '..wkrkwwwwkrkw..', '..wkkkwkkwkkkw..',
+    '..wwwwwkkwwwww..', '...wwwwwwwwww...', '....wkwkwkww....', '................',
+    '....wkykwkyw....', '....ssssssss....', '..P...PPPP...P..', '....PP....PP....'
+  ],
+  /* ---- the silver pendant, and who answers it (deva.js) ---- */
+  deva: [
+    '.....yyyyyy.....', '................', '......BBBB......', 'w....BffffB....w',
+    'ww...BkffkB...ww', 'www..BffffB..www', 'wwwww.ffff.wwwww', 'wwwwwsssssswwwww',
+    'wwwwfssssssfwwww', 'www.fssssssf.www', 'ww..fyyyyyyf..ww', 'w....ssssssd...w',
+    '.....ssssssd....', '....sssssssyyy..', '....sssssssyyy..', '......f..f.y....'
+  ],
+  devahe: [
+    '.....yyyyyy.....', '................', '......BBBB......', 'w....BffffB....w',
+    'ww...fkffkf...ww', 'www..ffffff..www', 'wwwww.ffff.wwwww', 'wwwwwsssssswwwww',
+    'wwwwfssssssfwwww', 'www.fssssssf.www', 'ww..fyyyyyyf..ww', 'w....ssssssd...w',
+    '.....ssssssd....', '....sssssssyyy..', '....sssssssyyy..', '......f..f.y....'
+  ],
+  devagrey: [
+    '.....yyyyyy.....', '................', '......ssss......', 'w....sffffs....w',
+    'ww...fkffkf...ww', 'www..ffffff..www', 'wwwww.ffff.wwwww', 'wwwwwsssssswwwww',
+    'wwwwfssssssfwwww', 'www.fssssssf.www', 'ww..fyyyyyyf..ww', 'w....ssssssd...w',
+    '.....ssssssd....', '....sssssssyyy..', '....sssssssyyy..', '......f..f.y....'
+  ],
+  devabald: [
+    '.....yyyyyy.....', '................', '......bbbb......', 'w....bbbbbb....w',
+    'ww...bkbbkb...ww', 'www..bbbbbb..www', 'wwwww.bbbb.wwwww', 'wwwwwsssssswwwww',
+    'wwwwbssssssbwwww', 'www.bssssssb.www', 'ww..byyyyyyb..ww', 'w....ssssssd...w',
+    '.....ssssssd....', '....sssssssyyy..', '....sssssssyyy..', '......b..b.y....'
+  ],
+  pendant: [
+    '..s..........s..', '..d..........d..', '...s........s...', '...d........d...',
+    '....s......s....', '.....d....d.....', '......s..s......', '.......dd.......',
+    '......ssss......', '.....swwwws.....', '....swwuuwws....', '....swuuuuws....',
+    '....swwuuwws....', '.....swwwws.....', '......ssss......', '................'
+  ],
   statue: [  // a golden statue, mid-sentence (statues.js)
     '................', '.......yyy..y...', '......yyyyy.y...', '......ykyky.y...',
     '......ykkky.y...', '.....yyyyyyyy...', '.....yyyyyyy....', '.....yyllyyy....',
     '.....yyyyyyy....', '......yyyyy.....', '....ssssssss....', '....dddddddd....',
     '...sssyyyyssss..', '...dddddddddd...', '..eeeeeeeeeeee..', '................'
+  ],
+  fallen: [  // a fallen adventurer sitting in a corner with a journal (journals.js swaps G, g, B and f for each one's own colors)
+    '................', '................', '....BBBB........', '...BBBBBB.......',
+    '...BBffff.......', '...BBfbbf.......', '....BBff........', '...GGGGG........',
+    '..GGGGGGG.......', '..GGgGGGGG......', '..GGgGGGwwewwl..', '..GGGggffwewwl..',
+    '..GGGGGgwwewwf..', '.GGGGGGGGGGGGGee', '.GgGGgGGGgGGGGee', '................'
   ],
   chains: [  // drawn over the stairs while the guard lives
     'sd............ds', '.ds..........sd.', '..sd........ds..', '...ds......sd...',

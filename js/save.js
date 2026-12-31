@@ -56,6 +56,7 @@ const Save = {
     resetState();
     SAVED_FIELDS.forEach(key => { state[key] = data[key]; });
     state.slot = slot;
+    if (!state.level.fallen && !Penthouse.is()) GameMap.placeFallen(state.level);   // a floor saved before there were journals
     GameMap.snapCamera();
     UI.showScreen('explore');
     UI.updateHud();

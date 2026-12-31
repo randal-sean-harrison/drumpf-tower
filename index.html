@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Drumpf Tower</title>
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=34">
+  <link rel="stylesheet" href="css/style.css?v=45">
 </head>
 <body>
 
@@ -34,17 +34,20 @@
     <p class="subtitle">Once was a lich so consumed by his own narcissism and megalomania that
       his body shriveled and bloated so hideously that he was trapped in his own sad domain. There he festers still,
       ringed by sycophantic monsters who applaud his every wheeze in a deadly maze known as Drumpf&nbsp;Tower. Yet his corruption spills out upon the landscape.
-      Only an able-bodied adventurer can destroy this monstrosity and restore our lands&hellip;</p>
+      Only an able-bodied adventurer can destroy this monstrosity and restore our lands.</p>
+    <!-- The way into the guide (about.html), which has the creator credit at its foot, and how
+         every hero comes by the silver pendant (deva.js). -->
+    <p class="journal">
+      You notice the last adventurer has dropped <a href="about.html" title="The guide: bestiary, features and strategies">a tattered journal</a> beside the door.
+      The journal is held closed by a silver pendant depicting a beautiful winged woman.
+      Without quite deciding to, you hang it around your neck. As you do, courage wells in you&hellip;
+    </p>
     <div class="title-actions">
       <button id="btn-begin" class="btn">Dare you enter?</button>
       <div class="saved-row load-game hidden">
         <button id="btn-load">Continue saved game</button>
       </div>
     </div>
-    <!-- The way into the guide (about.html), which has the creator credit at its foot. -->
-    <p class="journal">
-      You notice the last adventurer has dropped <a href="about.html" title="The guide: bestiary, features and strategies">a journal</a> beside the door.
-    </p>
   </section>
 
   <!-- CHARACTER CREATION -->
@@ -150,12 +153,18 @@
         <canvas id="hero-portrait" class="portrait" width="128" height="128"></canvas>
         <div class="card"></div>
       </div>
+      <!-- The Deva: flies down over both panels when you summon her (deva.js). -->
+      <div id="deva-visit" aria-hidden="true">
+        <canvas width="128" height="128"></canvas>
+        <p>Deva<span class="deva-latin"></span></p>
+      </div>
     </div>
     <div id="combat-log"></div>
     <div class="buttons">
       <button id="btn-fight" class="btn primary">Fight [F]</button>
       <button id="btn-ability" class="btn primary"></button>
       <button id="btn-brace" class="btn" title="Soften the next attack. Against a big one, it leaves the monster open.">Brace [B]</button>
+      <button id="btn-deva" class="btn hidden">Deva [D]</button>
       <button id="btn-flee" class="btn">Flee [R]</button>
       <button id="btn-cast" class="btn">Cast [C]</button>
       <button id="btn-continue" class="btn primary hidden">Continue [Enter]</button>
@@ -236,30 +245,32 @@
   </div>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script src="js/state.js?v=19"></script>
-  <script src="js/sprites.js?v=24"></script>
+  <script src="js/state.js?v=22"></script>
+  <script src="js/sprites.js?v=33"></script>
   <script src="js/classes.js?v=5"></script>
-  <script src="js/map.js?v=16"></script>
-  <script src="js/player.js?v=7"></script>
-  <script src="js/ui.js?v=18"></script>
-  <script src="js/save.js?v=5"></script>
+  <script src="js/map.js?v=17"></script>
+  <script src="js/player.js?v=8"></script>
+  <script src="js/ui.js?v=23"></script>
+  <script src="js/save.js?v=6"></script>
   <script src="js/slots.js?v=5"></script>
-  <script src="js/sound.js?v=5"></script>
+  <script src="js/sound.js?v=9"></script>
   <script src="js/music.js?v=3"></script>
-  <script src="js/treasure.js?v=18"></script>
+  <script src="js/treasure.js?v=20"></script>
   <script src="js/floortraps.js?v=6"></script>
   <script src="js/cobwebs.js?v=8"></script>
   <script src="js/shrines.js?v=23"></script>
   <script src="js/prisoners.js?v=15"></script>
   <script src="js/statues.js?v=6"></script>
-  <script src="js/monsters.js?v=105"></script>
+  <script src="js/journals.js?v=2"></script>
+  <script src="js/monsters.js?v=129"></script>
   <script src="js/specials.js?v=3"></script>
   <script src="js/combat.js?v=8"></script>
   <script src="js/penthouse.js?v=7"></script>
+  <script src="js/deva.js?v=19"></script>
   <script src="js/lairs.js?v=8"></script>
   <script src="js/spells.js?v=6"></script>
   <script src="js/abilities.js?v=5"></script>
   <script src="js/shop.js?v=5"></script>
-  <script src="js/main.js?v=23"></script>
+  <script src="js/main.js?v=29"></script>
 </body>
 </html>

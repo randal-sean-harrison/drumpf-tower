@@ -159,6 +159,15 @@ const Player = {
     UI.log(`The orange powder finally flakes off. Your ${this.statName(key)} returns.`, 'good');
   },
 
+  // A Deva's gift to an ability (deva.js) lasts until the next floor.
+  giftEnds() {
+    const p = state.player;
+    if (!p.gift) return;
+    p.stats[p.gift.key] = Math.max(3, p.stats[p.gift.key] - p.gift.n);
+    delete p.gift;
+    this.recalcMaximums();
+  },
+
   // Snuffed-torch trap: your torch flares back up on the next floor.
   relight() {
     if (!state.player.snuffed) return;

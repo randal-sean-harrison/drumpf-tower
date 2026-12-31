@@ -13,7 +13,7 @@
        floors below you: on floor 21 you meet monsters from floors 16-20.
        So a headliner turns up again as an ordinary wanderer later on.
      - The small fry at the top (floors 0-4) only wander the first few floors.
-     - A monster with a floor but no headliner line (the Gargoyle) has no lair:
+     - A monster with a floor but no headliner line (like the Gargoyle) has no lair:
        it only wanders, on the five floors above its own.
      - Each monster's picture is in sprites.js, under its sprite name. */
 
@@ -67,7 +67,7 @@ const MONSTERS = [
     name: "Cellar Pudding",
     latin: "Reincicus priebicus",
     description:
-      "Soft, wobbly and easily pushed about. It takes the shape of whomever leaned on it last.",
+      "Soft, wobbly and easily pushed about. It takes the shape of whoever leaned on it last.",
     sprite: "slime",
     floor: 0,
     level: 1,
@@ -137,7 +137,7 @@ const MONSTERS = [
     name: "Kenku",
     latin: "Marcus meadowsicus",
     description:
-      "A crow in a cloak, with no voice of its own. It tells whomever is at the door exactly what they just said.",
+      "A crow in a cloak, with no voice of its own. It tells whoever is at the door exactly what they just said.",
     sprite: "kenku",
     floor: 1,
     level: 2,
@@ -154,7 +154,7 @@ const MONSTERS = [
     name: "Animated Armor",
     latin: "Billicus barricus",
     description:
-      "An empty suit of armor, sworn to guard the throne whoever sits on it. One day it looked up to see who.",
+      "An empty suit of armor, sworn to guard the throne, whoever sits upon it. One day it looked up to see who.",
     sprite: "animatedarmor",
     floor: 2,
     level: 3,
@@ -364,7 +364,7 @@ const MONSTERS = [
     name: "Hobgoblin",
     latin: "Tedlicus moronicus cruzilicus",
     description:
-      "Hobgoblins follow orders to the death. The orders of whomever wins. It will try to talk you to death. If that fails, it has a sword.",
+      "Hobgoblins follow orders to the death. The orders of whoever wins. It will try to talk you to death. If that fails, it has a sword.",
     sprite: "hobgoblin",
     floor: 5,
     headliner: true,
@@ -376,6 +376,22 @@ const MONSTERS = [
     blow: "moves on to a bedtime story, and your eyelids droop",
     weak: "wits",
     hint: "Drilled for debate, helpless at riddles.",
+  },
+  {
+    name: "Bullywug",
+    latin: "Alexicus madmanicus jonesicus",
+    description:
+      "An enormous frog man, swollen purple with fury. His croaking wakes the swamps against intruders, and if that don't work, he has a spear!",
+    sprite: "bullywug",
+    floor: 5,
+    hp: 30,
+    attack: 6,
+    intro: "puffs up and croaks that somebody sent you.",
+    special: "rage",
+    tell: "swells, turns red, and croaks louder and louder...",
+    blow: "tears off his own tunic",
+    weak: "wits",
+    hint: "Ask him for proof.",
   },
   {
     name: "Cockatrice",
@@ -457,10 +473,26 @@ const MONSTERS = [
     hint: "Its armor is all noise. A plain blow goes right through.",
   },
   {
+    name: "Rug of Smothering",
+    latin: "Mikeus lindellicus",
+    description:
+      "It looks like any other bedding until you rest on it. Then it wraps around you, blinds you, and squeezes out your last air. You die in the comforting dark.",
+    sprite: "rug",
+    floor: 7,
+    hp: 37,
+    attack: 9,
+    intro: "unrolls itself and asks how you have been sleeping.",
+    special: "grab",
+    tell: "lifts at one corner and creeps toward your face...",
+    blow: "lies down on top of you, and goes on talking",
+    weak: "fire",
+    hint: "Keep it away from candles. Or do not.",
+  },
+  {
     name: "Will-o'-Wisp",
     latin: "Vivekus ramaswaminicus",
     description:
-      "A dazzling, quick-talking light that darts every way at once. Follow it and you get nowhere very fast.",
+      "A dazzling, quick-talking light that darts every way at once. Follow it and you get nowhere very fast. Unless it's to the bottom of the bog!",
     sprite: "willowisp",
     floor: 8,
     headliner: true,
@@ -525,6 +557,22 @@ const MONSTERS = [
     blow: "snaps shut on you like a hymnbook",
     weak: "fire",
     hint: "Old, dry and very well polished wood.",
+  },
+  {
+    name: "Displacer Beast",
+    latin: "Laurenicus boeberticus",
+    description:
+      "A six-legged predator. Gives new meaning to \"catty.\" You strike... and hit nothing! It's never where it's supposed to be.",
+    sprite: "displacerbeast",
+    floor: 9,
+    hp: 56,
+    attack: 8,
+    intro: "is on your left. No, your right.",
+    special: "crush",
+    tell: "flickers, and is suddenly somewhere else...",
+    blow: "comes at you from entirely the wrong side",
+    weak: "patience",
+    hint: "Do not chase it. Let it come to you.",
   },
   {
     name: "Bridge Troll",
@@ -621,6 +669,13 @@ const MONSTERS = [
     latin: "Mehmeticus ozicus",
     description:
       "It arrives before the plague, sells you the cure, and is gone before either one takes hold. Suddenly, you don't feel so good...",
+    shared: [
+      {
+        latin: "Roberticus disowndedicus kennedicus",
+        description:
+          "Its cure for the plague is more plague. In fact, what plague?! Yeah, that's the ticket.",
+      },
+    ],
     sprite: "plaguedoctor",
     floor: 12,
     headliner: true,
@@ -652,6 +707,22 @@ const MONSTERS = [
     blow: "turns out to be the grizzly",
     weak: "steel",
     hint: "It is mostly fluff. Swing hard.",
+  },
+  {
+    name: "Werewolf",
+    latin: "Marjoricus greenicus",
+    description:
+      "Savage by moonlight, sorry by morn. Must mind the teeth! It's half wolf, even in human form.",
+    sprite: "werewolf",
+    floor: 12,
+    hp: 76,
+    attack: 9,
+    intro: "throws back its head and howls.",
+    special: "rage",
+    tell: "catches sight of the moon, and its hackles rise...",
+    blow: "howls itself into a frenzy",
+    weak: "steel",
+    hint: "They say it must be silver. Any good blade will do.",
   },
   {
     name: "Minotaur",
@@ -759,6 +830,22 @@ const MONSTERS = [
     hint: "The tail takes a while to reload.",
   },
   {
+    name: "Siren",
+    latin: "Kimberlicus guilfoylicus",
+    description:
+      "Sirens lure sailors onto the rocks with a sweet song. This one shouts. The sailors choose the rocks.",
+    sprite: "siren",
+    floor: 15,
+    hp: 78,
+    attack: 12,
+    intro: "throws its arms wide and greets the empty hall.",
+    special: "song",
+    tell: "throws both arms in the air and fills its lungs...",
+    blow: "announces that the best is yet to come, until you cannot hear yourself think",
+    weak: "wits",
+    hint: "It never listens. Ask it something while it is shouting.",
+  },
+  {
     name: "Ettin",
     latin: "Nikkicus haleycus",
     description:
@@ -828,6 +915,23 @@ const MONSTERS = [
     blow: "asks it so sweetly that you forget you were fighting",
     weak: "wits",
     hint: "Answer with a riddle and it has to stop and think.",
+  },
+  {
+    name: "Hag",
+    latin: "Laurenicus ingrahamicus",
+    description:
+      "Just a kindly old neighbor lady selling apples—in your throat they'll cruelly catch. And her gossip turns villager against villager for fun and profit.",
+    sprite: "hag",
+    floor: 17,
+    hp: 70,
+    attack: 15,
+    curse: 0.15,
+    intro: "smiles sweetly and stirs the pot.",
+    special: "curse",
+    tell: "drops something small and wriggling into the pot...",
+    blow: "tells the whole village that it was you",
+    weak: "fire",
+    hint: "What is good for the pot is bad for the cook.",
   },
   {
     name: "Lamia",
@@ -902,6 +1006,22 @@ const MONSTERS = [
     hint: "It prefers the dark for a reason.",
   },
   {
+    name: "Beholder",
+    latin: "Laurenicus loomericus",
+    description:
+      "Eleven eyes, and every one of them sees a traitor. One look from the right one, and you were never here.",
+    sprite: "beholder",
+    floor: 19,
+    hp: 114,
+    attack: 13,
+    intro: "turns every one of its eyes on you.",
+    special: "stone",
+    tell: "narrows its great eye and looks you up on its list...",
+    blow: "finds you disloyal, and looks at you with the wrong eye",
+    weak: "wits",
+    hint: "It cannot watch everyone at once. Give it another name.",
+  },
+  {
     name: "Revenant",
     latin: "Emilicus bovecus",
     description:
@@ -970,6 +1090,22 @@ const MONSTERS = [
     blow: "strikes a pose, and you turn to stone looking at it",
     weak: "wits",
     hint: "Ask it to hold that pose, and it will.",
+  },
+  {
+    name: "Fox Confessor",
+    latin: "Vulpes nekocasicus newsicus",
+    description:
+      "The Fox Confessor forgives you everything as it hands you a knife and a parchment. Written on the parchment is your own name.",
+    sprite: "foxconfessor",
+    floor: 21,
+    hp: 112,
+    attack: 15,
+    intro: "slides open the little grille and beckons you closer.",
+    special: "daze",
+    tell: "sets your sins upon a crooked scale, and calls it balanced...",
+    blow: "swears the sea will never touch you, and brings the flood",
+    weak: "wits",
+    hint: "It has a star witness, but no case.",
   },
   {
     name: "Spirit Naga",
@@ -1044,6 +1180,22 @@ const MONSTERS = [
 
   /* ---- ACT 5: THE EXECUTIVE SUITES (floors 24-29) ---- */
   {
+    name: "Vargouille",
+    latin: "Seanicus hanniticus",
+    description:
+      "A talking head on bat's wings. It shrieks of doom until you cannot move. Its kiss will have your own head off, shrieking with the rest.",
+    sprite: "vargouille",
+    floor: 23,
+    hp: 108,
+    attack: 17,
+    intro: "flaps in at its usual hour, already shouting.",
+    special: "stone",
+    tell: "draws a deep breath and announces the end of the world...",
+    blow: "shrieks that tomorrow will be worse",
+    weak: "steel",
+    hint: "There is nothing to it but a mouth. Aim for that.",
+  },
+  {
     name: "Hydra",
     latin: "Kellyannicus conwayica",
     description:
@@ -1098,7 +1250,7 @@ const MONSTERS = [
     name: "Genie",
     latin: "Pamelicus bondicus",
     description:
-      "It serves whomever holds the lamp. Drumpf wished for his enemies in chains, and got only smoke. He has since wished for another genie.",
+      "It serves whoever holds the lamp. Drumpf wished for his enemies in chains, and got only smoke. He has since wished for another genie.",
     sprite: "genie",
     floor: 25,
     headliner: true,
@@ -1110,6 +1262,22 @@ const MONSTERS = [
     blow: "takes payment in full, and keeps the wish",
     weak: "steel",
     hint: "Once the big reveal is over, there is not much left to stand behind.",
+  },
+  {
+    name: "Mind Flayer",
+    latin: "Ruperticus murdochicus",
+    description:
+      "A tentacled tyrant that rules by devouring minds. It never raises its voice—it has your mouth for that.",
+    sprite: "mindflayer",
+    floor: 25,
+    hp: 152,
+    attack: 16,
+    intro: "considers you as one considers a menu.",
+    special: "grab",
+    tell: "uncurls its tentacles, one for each ear and two to spare...",
+    blow: "settles on your head and tells you what you think",
+    weak: "fire",
+    hint: "It has lived in the dark a very long time. It does not care for light.",
   },
   {
     name: "Rakshasa",
@@ -1181,6 +1349,23 @@ const MONSTERS = [
     blow: "trims you for the good of the realm",
     weak: "patience",
     hint: "It breaks things first, then has to stop and put them back.",
+  },
+  {
+    name: "Demilich",
+    latin: "Roylicus toxiclicus cohnicus",
+    description:
+      "What's left of a lich that has lived too long, it serves Drumpf unending. Body crumbled to a floating skull with gems for teeth. Its howl can kill you outright, as it traps your soul in the gems.",
+    sprite: "demilich",
+    floor: 27,
+    hp: 162,
+    attack: 16,
+    curse: 0.15,
+    intro: "rolls off its shelf, grinning.",
+    special: "drain",
+    tell: "opens its jaws, and every candle leans toward it...",
+    blow: "howls, and your soul catches in its teeth",
+    weak: "wits",
+    hint: "Tell it you are sorry. It has no idea what to do with that.",
   },
   {
     name: "Dragon Turtle",

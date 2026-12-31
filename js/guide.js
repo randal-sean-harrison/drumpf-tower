@@ -30,7 +30,8 @@ const Guide = {
   whereabouts(m) {
     if (m.boss) return 'Penthouse';
     if (m.trapOnly) return 'Trap';               // (it only springs out of a trapped chest)
-    return m.headliner ? `Floor ${m.floor}` : `Floors ${m.floor + 1}–${m.floor + 5}`;
+    const top = MONSTERS.find(b => b.boss).floor - 1;                    // nothing wanders in the penthouse
+    return m.headliner ? `Floor ${m.floor}` : `Floors ${m.floor + 1}–${Math.min(m.floor + 5, top)}`;
   },
 
   // Everything you can meet, as { name, sprite, where, kinds: [{ latin, description }] }. A
@@ -40,6 +41,7 @@ const Guide = {
       name: m.personalName || m.name, sprite: m.sprite, where: this.whereabouts(m), kinds: [m, ...(m.shared || [])]
     }));
     list.push({ name: 'Turncoat Soldier', sprite: 'knight', where: 'Any floor', kinds: TURNCOATS });   // prisoners.js
+    list.push({ name: 'Deva', sprite: 'deva', where: 'When summoned', kinds: DEVAS });                    // deva.js
     return list.sort((a, b) => a.name.localeCompare(b.name));
   },
 
@@ -62,9 +64,14 @@ const Guide = {
       add(picture, 'div', 'card-floor', where);
       const words = add(card, 'div', 'card-text');
       add(words, 'h2', '', name);
-      kinds.forEach(({ latin, description }) => {
-        add(words, 'p', 'genus', latin);
-        add(words, 'p', '', description);
+      kinds.forEach(kind => {
+        add(words, 'p', 'genus', kind.latin);
+        add(words, 'p', '', kind.description);
+        if (kind.boon) {
+          const line = add(words, 'p', 'tip', '');
+          add(line, 'strong', '', 'Blessing:');
+          line.append(` ${Deva.blessing(kind)}.`);
+        }
       });
     });
     this.filter(box);
