@@ -211,18 +211,26 @@ tr.key td { color: var(--accent); }
 .snugger .vitals { margin: 3px 0; }
 #screen-explore .snugger h3 { font-size: 23px; line-height: 1.05; margin: 0 0 2px; }
 #screen-explore .snugger .btn, #screen-explore .snugger .panel-actions .btn { padding-top: 0; padding-bottom: 0; font-size: 20px; }
-#screen-explore #btn-pages, #screen-explore #btn-relics { flex: none; margin-top: 4px; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }   /* your collected journals and relics, under the Chronicle */
+#screen-explore #btn-voice, #screen-explore #btn-pages, #screen-explore #btn-relics { flex: none; margin-top: 4px; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }   /* read aloud, journals and relics, under the Chronicle */
 /* Save and Quit share a row pinned to the bottom of the hero panel. */
 .panel-actions { margin-top: auto; display: flex; gap: 8px; }
 #screen-explore .panel-actions .btn { flex: 1; padding: 6px 2px; letter-spacing: 1px; word-spacing: 0; white-space: nowrap; }
 .btn.quit { color: var(--red); }
 #hud-stats td { padding: 0; font-size: var(--font-sm); }
 #message-log { flex: 1 1 0; min-height: 200px; overflow-y: auto; font-size: var(--font-sm); line-height: 1.7; background: var(--bg); padding: 8px; }
-#message-log p { color: var(--dim); }
+#message-log p { color: var(--text); }
 #message-log p + p { margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--line); }  /* rule between events */
-#message-log p:first-child { color: var(--text); }
 #message-log p.good, p.good { color: var(--green) !important; }
 #message-log p.bad, p.bad { color: var(--red) !important; }
+/* A new line slides in at the top and glows like wet ink in the torchlight, then cools to its own color (UI.ink). */
+#message-log p.fresh { animation: ink-slide .5s ease-out, ink-glow 2.8s ease-out; }
+@keyframes ink-slide { from { margin-top: var(--up); opacity: 0; } }
+@keyframes ink-glow {
+  0%, 25% { -webkit-text-fill-color: #ffe7a3; text-shadow: 0 0 10px rgba(255, 176, 60, .9); }
+  100%    { -webkit-text-fill-color: currentcolor; text-shadow: 0 0 10px rgba(255, 176, 60, 0); }
+}
+@media (prefers-reduced-motion: reduce) { #message-log p.fresh { animation-name: ink-fade, ink-glow; } }
+@keyframes ink-fade { from { opacity: 0; } }
 p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 
 .lvl { margin-left: 2em; font-size: var(--font-sm); }
@@ -261,18 +269,44 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 #screen-dead .buttons { margin-top: 36px; }
 /* The Trump card: a picture of a playing card. The button that plays it is below. */
 #trump-offer { margin-top: 28px; }
-.trump-card {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  width: 250px; height: 364px; padding: 16px 22px 30px;
+.trump-card { width: 250px; height: 364px; perspective: 1100px; }
+.trump-turn { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .9s ease-in-out; }   /* what turns over (trumpcard.js) */
+.trump-card.turned .trump-turn { transform: rotateY(180deg); }
+.trump-side {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 16px 22px 30px;
   background: #f1e6c8; color: #2b1a14;
   border: 3px solid #c9a23a; border-radius: 14px;
   box-shadow: inset 0 0 0 5px #f1e6c8, inset 0 0 0 7px #8f2c24, 0 8px 18px rgba(0, 0, 0, .55);
   letter-spacing: 1px; word-spacing: 1px; line-height: 1.1; text-align: center;
 }
-.trump-corner { position: absolute; top: 14px; left: 14px; font-size: 40px; color: #8f2c24; line-height: .9; letter-spacing: 0; }
+/* The back: his picture, and one phrase at a time under it. Each rises into place, and leaves
+   by slipping up behind the picture. */
+.trump-side.back { transform: rotateY(180deg); }
+.trump-side.back .trump-face { position: absolute; z-index: 1; top: 74px; }
+#trump-fates p { position: absolute; left: 24px; right: 24px; top: 236px; margin: 0; font-size: 30px; line-height: 1.15; text-wrap: balance; transform: translateY(-50%); }
+#trump-fates .last { white-space: pre-line; color: #8f2c24; }
+#trump-fates .rising { animation: fate-in .8s ease-out both; }
+#trump-fates .leaving { animation: fate-out .6s ease-in-out both; }
+@keyframes fate-in { from { opacity: 0; transform: translateY(calc(-50% + 64px)); } }
+@keyframes fate-out { to { opacity: 0; transform: translateY(calc(-50% - 64px)); } }
+#screen-dead .buttons { transition: opacity .4s; }
+#screen-dead .buttons.gone { opacity: 0; pointer-events: none; }
+#blackout { position: fixed; inset: 0; z-index: 1000; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.3s ease-in-out; }
+#blackout.on { opacity: 1; pointer-events: auto; }
+@keyframes fate-still { from { opacity: 0; } }
+@keyframes fate-gone { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {      /* no turning or rising: it all just fades */
+  .trump-turn { transition: none; }
+  #trump-fates .rising { animation-name: fate-still; }
+  #trump-fates .leaving { animation-name: fate-gone; }
+}
+.trump-corner { position: absolute; top: 14px; left: 14px; display: flex; flex-direction: column; align-items: center; width: 26px; font-size: 32px; color: #8f2c24; line-height: .9; letter-spacing: 0; }   /* a D over a crown, as on a real playing card */
+.trump-corner b { font-size: 30px; font-weight: 400; line-height: .95; }
 .trump-corner.flip { top: auto; left: auto; bottom: 14px; right: 14px; transform: rotate(180deg); }
 .trump-title { font-size: 28px; color: #8f2c24; line-height: 1; margin-top: 18px; }
-#trump-face { width: 108px; height: 108px; background: #1f1b2b; border: 3px solid #c9a23a; box-shadow: 0 0 0 2px #8f2c24; }
+.trump-face { width: 108px; height: 108px; background: #1f1b2b; border: 3px solid #c9a23a; box-shadow: 0 0 0 2px #8f2c24; }
 .trump-rule { font-size: 20px; }
 .trump-price { font-size: 16px; color: #6d5a4a; }
 .trump-use { font-size: 16px; color: #8f2c24; text-transform: uppercase; letter-spacing: 2px; padding: 0 22px; }
@@ -285,7 +319,7 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
   #dead-summary { line-height: 1.4; }
   #trump-offer { margin-top: 18px; }
   .trump-card { height: 360px; }
-  #trump-face { width: 96px; height: 96px; }
+  .trump-face { width: 96px; height: 96px; }
   #trump-offer + .buttons { margin-top: calc(18px + 2rem); }
 }
 #screen-combat .btn, #screen-dead .btn, #screen-victory .btn { padding: 6px 14px; letter-spacing: inherit; word-spacing: inherit; }

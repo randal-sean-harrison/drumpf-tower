@@ -19,6 +19,7 @@ const statUse = (key) => {
 };
 
 const UI = {
+  inkDry: 0,           // when the next line may be written in the Chronicle (ink)
   showScreen(name) {
     state.screen = name;
     $('.screen').addClass('hidden');
@@ -27,6 +28,7 @@ const UI = {
     if (name === 'explore') this.fitHud();
     Sound.update();
     Music.update();
+    if (name !== 'explore' && name !== 'combat') Voice.hush();   // the climb is over, or hasn't begun
     if (document.activeElement) document.activeElement.blur();  // so Enter can't re-click a hidden button
   },
 
@@ -38,17 +40,35 @@ const UI = {
   },
 
   /* ---- message log ---- */
+  // A new line for the Chronicle. It waits its turn in the inkwell, and ink() puts it on the page.
   log(text, kind) {
-    state.log.push({ text, kind });
+    const entry = { text, kind };
+    state.log.push(entry);
     if (state.log.length > 60) state.log.shift();
-    this.renderLog();
+    if (this.chronicle !== state.log) {            // a new or loaded game: set out what's already written
+      this.chronicle = state.log;
+      this.inkwell = [];
+      Voice.hush();
+      const $log = $('#message-log').empty();
+      state.log.slice(0, -1).forEach(e => this.entry(e).prependTo($log));   // newest first
+    }
+    this.inkwell.push(entry);
   },
 
-  renderLog() {
-    const $log = $('#message-log').empty();
-    // Newest first: prepending in order leaves the latest entry on top.
-    state.log.forEach(e => $('<p>').addClass(e.kind || '').text(e.text).prependTo($log));
-    $log.scrollTop(0);
+  entry(e) { return $('<p>').addClass(e.kind || '').text(e.text); },
+
+  // Called on every frame of the map (Game.loop). The next waiting line slides in at the top, glowing,
+  // and the rest move down. One at a time, and never behind a popup, where you'd miss it.
+  ink(time) {
+    if (!this.inkwell || !this.inkwell.length || state.modal || time < this.inkDry) return;
+    this.inkDry = time + 260;                      // ms before another may follow
+    const $log = $('#message-log'), entry = this.inkwell.shift(), line = this.entry(entry).prependTo($log)[0];
+    Voice.say(entry.text);                         // only if the player has asked for it (voice.js)
+    const next = line.nextElementSibling, rule = next ? parseFloat(getComputedStyle(next).marginTop) + parseFloat(getComputedStyle(next).paddingTop) + next.clientTop : 0;
+    line.style.setProperty('--up', `${-Math.ceil(line.offsetHeight + rule)}px`);
+    line.classList.add('fresh');
+    $log.children().slice(60).remove();
+    if ($log[0].scrollTop) $log[0].scrollTo({ top: 0, behavior: 'smooth' });
   },
 
   bar(value, max, kind) {

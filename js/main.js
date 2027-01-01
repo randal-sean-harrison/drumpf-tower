@@ -199,15 +199,20 @@ const Game = {
     const played = !!state.player.trumped;                 // the Trump Card works once: after that, it's a new hero
     $('#trump-offer, #btn-trump').toggleClass('hidden', played);
     $('#btn-restart').toggleClass('hidden', !played);
+    TrumpCard.reset();
     UI.showScreen('dead');
     Sound.boom();                        // your own skull pops up
   },
 
   // Death screen, once per hero: get up again, but every ability becomes TRUMP_SCORE.
   // The drop can't be bought back from the monk; later bonuses count from there.
+  // The card turns over first (trumpcard.js), then resurrect() does the rest in the dark.
   trumpCard() {
+    if (state.screen === 'dead' && state.player && !state.player.trumped) TrumpCard.play();
+  },
+
+  resurrect() {
     const p = state.player;
-    if (state.screen !== 'dead' || !p || p.trumped) return;
     p.trumped = true;
     STATS.forEach(([key]) => { p.stats[key] = CONFIG.TRUMP_SCORE; });
     p.changes = {};
@@ -257,6 +262,7 @@ const Game = {
       return;
     }
     const key = e.key.toLowerCase();
+    if (TrumpCard.playing) return e.preventDefault();                  // nothing to press while the card is played
     if (state.modal && state.modal.shop) return Shop.onKey(e, key);   // lets you type amounts
     if (state.modal && state.modal.slots) return Slots.onKey(e, key);
     if (KEY_MOVES[key] || key === 'enter') e.preventDefault();
@@ -294,6 +300,7 @@ const Game = {
       if (once && key === 'm') Music.toggle();
       if (once && key === 'v') Slots.open('save');
       if (once && key === 'j') Fallen.open();
+      if (once && key === 't') Voice.toggle();
       if (once && key === 'r') Relics.open();
       if (once && key === 'escape') this.quit();
       return;
@@ -327,7 +334,10 @@ const Game = {
   },
 
   loop(time) {
-    if (state.screen === 'explore') GameMap.render(time);
+    if (state.screen === 'explore') {
+      GameMap.render(time);
+      UI.ink(time);
+    }
     requestAnimationFrame(t => Game.loop(t));
   }
 };
@@ -411,7 +421,7 @@ $(function () {
 
   $('#death-mark svg').clone().appendTo('#dead-mark');     // one drawing, two places
   $('#trump-score').text(CONFIG.TRUMP_SCORE);
-  drawPortrait($('#trump-face')[0], 'lich');             // the face on the Trump card
+  $('.trump-face').each((n, face) => drawPortrait(face, 'lich'));   // on both sides of the Trump card
   $('#btn-begin').on('click', () => Game.toCreation());
   $('#btn-load, #btn-dead-load').on('click', function () { this.blur(); Slots.open('load'); });
   $('#btn-relics').on('click', function () { this.blur(); Relics.open(); });
@@ -446,6 +456,8 @@ $(function () {
   $('#btn-music-corner').on('click', function () { this.blur(); Music.toggle(); });
   $('[data-tune]').on('click', function () { this.blur(); Music.choose(this.dataset.tune); });
   Music.init();
+  $('#btn-voice').on('click', function () { this.blur(); Voice.toggle(); });
+  Voice.init();
   $('#btn-quit').on('click', function () { this.blur(); Game.quit(); });
   $('#btn-continue').on('click', () => Combat.leave());
   $('#btn-restart').on('click', () => Game.restart());

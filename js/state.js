@@ -89,6 +89,10 @@ const CONFIG = {
   TOUGH_FROM: 10,        // above this floor, monsters get steadily tougher. For each floor above it:
   TOUGH_HP: 0.045,       // ...this much more HP (0.045 = 4.5%)
   TOUGH_ATTACK: 0.05,    // ...and this much more attack
+  LAIR_TOUGH_FROM: 4,    // guards and keepers start sooner: from this floor up...
+  LAIR_TOUGH: 0.25,      // ...they have at least this much more HP and attack (0.25 = 25%). By floor 15 the lines above have caught up
+  MAGIC_DIE_EVERY: 5,    // wizards and sorcerers: one more die in Ember Bolt and their special skill for every this many levels
+  BACKSTAB: 1.5,         // a thief's Backstab does this many times his usual DEX damage
   TANTRUM_ATTACK: 1.35,  // Drumpf's last stage: his attack grows this many times
   FEEDINGS_MAX: 3,       // Drumpf can drink a servant's soul this many times...
   FEEDING_HEAL: 0.12,    // ...and each one that succeeds gives back this share of his HP
@@ -100,9 +104,11 @@ const CONFIG = {
   RUST_BONUS: 3,         // ...rusted armour: added to that monster's rolls to hit you
   CURSE_RATE: 0.5,       // monsters' curses (`curse` in monsters.js) land this share as often as listed: 1 = in full, 0 = never
   XP_PER_LEVEL: 120,     // next level needs (your LVL x this) XP; higher = tougher
+  XP_FADE: 0.12,         // a monster below your level teaches you this much less for each level between you (0.12 = 12%)...
+  XP_FADE_MIN: 0.1,      // ...but always at least this share of its XP (Combat.worth)
   HEAL_PRICE: 2,         // monk: gold per hit point
   MANA_PRICE: 2,         // monk: gold per mana point
-  TRAIN_PRICE: 3,        // monk: gold per experience point
+  TRAIN_PRICE: 5,        // monk: gold per experience point
   RESTORE_PRICE: 25,     // monk: gold to win back 1 lost ability point, or to lift the orange powder or a curse
   MOVE_DELAY: 110,       // ms between steps when a key is held
   MANA_REGEN_STEPS: 15,  // walk this many steps to recover 1 mana
@@ -147,6 +153,7 @@ resetState();
 /* ---- dice ---- */
 const rand = (n) => Math.floor(Math.random() * n);          // 0 .. n-1
 const die = (sides) => 1 + rand(sides);                     // 1 .. sides
+const dice = (n, sides) => Array.from({ length: n }, () => die(sides)).reduce((sum, d) => sum + d, 0);   // 3d6 = dice(3, 6)
 const pick = (list) => list[rand(list.length)];
 const trapDamage = (sides) => die(sides) + state.depth;      // a trap: its die plus the floor number, so higher floors hurt more
 const poisonSteps = () => CONFIG.POISON_STEPS + state.depth;   // a poison trap: 5 steps on floor 1, one more each floor up

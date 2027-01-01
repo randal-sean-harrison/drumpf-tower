@@ -46,6 +46,7 @@ const Player = {
 
   // The bonus behind the hero's offensive spells, and behind Heal.
   castBonus() { return modifier(state.player.stats[Classes.castStat(this.heroClass())]); },
+  magicDice() { return this.heroClass().magic ? Math.floor(state.player.level / CONFIG.MAGIC_DIE_EVERY) : 0; },   // extra dice for wizards and sorcerers
   healBonus() { return modifier(state.player.stats[Classes.healStat(this.heroClass())]); },
 
   heroClass() { return Classes.find(state.player.classId); },

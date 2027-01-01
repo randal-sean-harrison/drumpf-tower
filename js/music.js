@@ -161,6 +161,7 @@ const Music = {
   timers: [],           // pending scheduler wake-ups
   closer: null,         // pending shut-down after a fade-out
   off: false,
+  ducked: false,        // turned down under the reading voice
 
   init() {
     try {
@@ -183,6 +184,15 @@ const Music = {
 
   theme() { return THEMES[this.mood]; },
 
+  // Softer while the Chronicle is being read aloud (voice.js).
+  loudness() { return this.theme().volume * (this.ducked ? 0.35 : 1); },
+
+  duck(on) {
+    if (this.ducked === on) return;
+    this.ducked = on;
+    if (this.ctx && !this.closer) this.fade(this.loudness(), on ? 0.3 : 1.2);
+  },
+
   // Start the theme this moment calls for; with none, fade out and throw the audio engine away.
   update() {
     const mood = this.wanted();
@@ -193,7 +203,7 @@ const Music = {
       this.mood = mood;
       if (!this.ctx && !this.build()) return;
       this.ctx.resume();
-      this.fade(this.theme().volume, this.theme().fadeIn);
+      this.fade(this.loudness(), this.theme().fadeIn);
       if (!this.timers.length) {
         this.nextBar = Math.max(this.nextBar || 0, this.ctx.currentTime + this.theme().wait);
         this.schedule();

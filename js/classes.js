@@ -8,6 +8,7 @@
    Optional extras, which keep the classes evenly matched:
      hp       extra max HP to start with, and for each level after that
      mana     extra max mana for each level
+     magic    true: Ember Bolt and the special skill gain a die every MAGIC_DIE_EVERY levels (state.js)
      casts    the stat behind Ember Bolt, Befuddle and mana (if left out, int)
      heals    the stat behind Heal and mana (if left out, wis)
 
@@ -27,10 +28,10 @@ const CLASSES = [
   { id: 'thief',    name: 'Thief',    sprite: 'thief',    weights: { dex: 0.5, int: 0.3, cha: 0.2 },
     role: 'A nimble rogue who finds more treasure and is best at dodging traps.',
     hit: 'Your dagger finds a gap', miss: 'You stab a suspicious shadow.' },
-  { id: 'wizard',   name: 'Wizard',   sprite: 'wizard',   weights: { int: 0.5, wis: 0.3, dex: 0.2 }, mana: 1,
+  { id: 'wizard',   name: 'Wizard',   sprite: 'wizard',   weights: { int: 0.5, wis: 0.3, dex: 0.2 }, mana: 2, magic: true,
     role: 'A scholar of magic whose power comes from study and sharp wits.',
     hit: 'Your staff cracks down',  miss: 'Your staff whooshes past.' },
-  { id: 'sorcerer', name: 'Sorcerer', sprite: 'sorcerer', weights: { cha: 0.5, con: 0.3, int: 0.2 }, mana: 1, casts: 'cha',
+  { id: 'sorcerer', name: 'Sorcerer', sprite: 'sorcerer', weights: { cha: 0.5, con: 0.3, int: 0.2 }, mana: 2, magic: true, casts: 'cha',
     role: 'A born spellcaster whose power flows from wild magic.',
     hit: 'Your orb thumps home',    miss: 'Your orb merely glows at it.' },
   { id: 'cleric',   name: 'Cleric',   sprite: 'cleric',   weights: { wis: 0.5, con: 0.3, str: 0.2 },

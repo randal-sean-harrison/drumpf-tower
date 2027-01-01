@@ -42,8 +42,9 @@ const Combat = {
     const bonus = Math.max(0, state.depth - baseLevel);   // old foes toughen up
     const hp = Math.round((base.hp + bonus * 5) * (lair ? CONFIG.LAIR_HP : 1));
     const above = Math.max(0, state.depth - CONFIG.TOUGH_FROM);   // the upper floors are tougher
-    const full = Math.round(hp * (1 + above * CONFIG.TOUGH_HP));
-    const strength = state.depth <= CONFIG.EARLY_FLOORS ? CONFIG.EARLY_ATTACK : 1 + above * CONFIG.TOUGH_ATTACK;
+    const least = lair && !base.boss && state.depth >= CONFIG.LAIR_TOUGH_FROM ? 1 + CONFIG.LAIR_TOUGH : 0;   // guards and keepers start sooner
+    const full = Math.round(hp * Math.max(least, 1 + above * CONFIG.TOUGH_HP));
+    const strength = state.depth <= CONFIG.EARLY_FLOORS ? CONFIG.EARLY_ATTACK : Math.max(least, 1 + above * CONFIG.TOUGH_ATTACK);
     const who = pick([base, ...(base.shared || [])]);   // shared monsters: whose turn it is
     return { ...base, latin: who.latin, description: who.description,
              level: baseLevel + bonus, hp: full, maxHp: full,
@@ -303,11 +304,18 @@ const Combat = {
     UI.log(message, 'bad');
   },
 
+  // What a monster teaches you: less and less, the further you've outgrown it. (So fighting
+  // everything in sight can't carry you far ahead of the tower.) Drumpf is always worth it.
+  worth(m) {
+    const ahead = m.boss ? 0 : Math.max(0, state.player.level - m.level);
+    return Math.max(1, Math.round(m.level * 12 * Math.max(CONFIG.XP_FADE_MIN, 1 - CONFIG.XP_FADE * ahead)));
+  },
+
   win() {
     const p = state.player, m = state.combat.monster;
     this.sayNote();
     const reward = m.lair ? CONFIG.LAIR_REWARD : 1;
-    const gold = Shrines.gold(die(10) * m.level * reward), xp = m.level * 12 * reward;
+    const gold = Shrines.gold(die(10) * m.level * reward), xp = this.worth(m) * reward;
     const taxed = Shrines.has('gold') < 1 ? ' after taxes' : '';
     p.gold += gold + (m.loot || 0);
     p.kills++;

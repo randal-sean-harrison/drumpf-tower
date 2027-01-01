@@ -15,7 +15,7 @@ const SPELLS = [
     id: 'ember', name: 'Ember Bolt', cost: 3, combatOnly: true,
     effect() {
       const p = state.player;
-      const dmg = Combat.damageMonster(die(6) + die(6) + Player.castBonus() + p.level - 1, 'fire');
+      const dmg = Combat.damageMonster(dice(2 + Player.magicDice(), 6) + Player.castBonus() + p.level - 1, 'fire');
       return { text: `A spiteful spark leaps from your hand: ${dmg} damage.`, kind: 'good' };
     }
   },

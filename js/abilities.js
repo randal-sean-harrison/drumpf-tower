@@ -45,10 +45,10 @@ const ABILITIES = {
 
   thief: {
     name: 'Backstab',
-    hint: 'A sneaky strike (+4 to hit), double DEX damage, and you pinch some gold.',
+    hint: 'A sneaky strike (+4 to hit): 1.5 times your DEX damage, and you pinch some gold.',
     effect() {
       if (!Combat.rollToHit(4)) return { text: 'They turned around. How rude.' };
-      const dmg = Combat.damageMonster(2 * Combat.weaponDamage('dex'), 'steel');
+      const dmg = Combat.damageMonster(Math.round(CONFIG.BACKSTAB * Combat.weaponDamage('dex')), 'steel');
       const gold = Shrines.gold(die(6) * state.depth);
       state.player.gold += gold;
       return { text: `Backstab for ${dmg}! You also pocket ${gold} gold.`, kind: 'good' };
@@ -57,16 +57,18 @@ const ABILITIES = {
 
   wizard: {
     name: 'Arcane Darts',
-    hint: 'Three darts (3d4 + INT bonus) that never miss and cost no mana.',
+    hint: 'Darts that never miss: 3d4 + INT bonus, and one more dart every 5 levels.',
     effect() {
-      const dmg = Combat.damageMonster(die(4) + die(4) + die(4) + bonusFor('int') + state.player.level - 1);
-      return { text: `Three smug little darts hit for ${dmg}.`, kind: 'good' };
+      const darts = 3 + Player.magicDice();
+      const dmg = Combat.damageMonster(dice(darts, 4) + bonusFor('int') + state.player.level - 1);
+      const count = ['Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][darts - 3] || darts;
+      return { text: `${count} smug little darts hit for ${dmg}.`, kind: 'good' };
     }
   },
 
   sorcerer: {
     name: 'Wild Surge',
-    hint: 'Raw magic: 3d6 + CHA bonus. Small chance it backfires on you.',
+    hint: 'Raw magic: 3d6 + CHA bonus, and 1d6 more every 5 levels. It can backfire.',
     effect() {
       if (Math.random() < 0.07) {                 // backfires 7% of the time
         const dmg = die(6);
@@ -75,7 +77,7 @@ const ABILITIES = {
         if (state.player.hp <= 0) state.combat.cause = 'your own wild magic';
         return { text: `The surge backfires! You take ${dmg}.`, kind: 'bad' };
       }
-      const dmg = Combat.damageMonster(die(6) + die(6) + die(6) + bonusFor('cha') + state.player.level - 1);
+      const dmg = Combat.damageMonster(dice(3 + Player.magicDice(), 6) + bonusFor('cha') + state.player.level - 1);
       return { text: `Wild magic erupts for ${dmg} damage!`, kind: 'good' };
     }
   },
