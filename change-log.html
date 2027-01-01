@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<!--
+  DRUMPF TOWER — change-log.html
+  The Timeline (linked from the acknowledgments on about.html): how the game grew, one card for each big change, oldest first.
+  The cards take turns, left then right, down a line in the middle (guide.css);
+  on a phone they stack on one side.
+  To add one, copy the last <li>, paste it below, and raise its --i by one.
+  data-sprite is any picture in js/sprites.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timeline — Drumpf Tower</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=56">
+  <link rel="stylesheet" href="css/guide.css?v=25">
+</head>
+<body class="guide wide">
+  <header class="guide-head">
+    <a class="guide-title" href="index.html"><canvas data-sprite="lich" width="96" height="96" aria-hidden="true"></canvas>Drumpf Tower</a>
+    <nav class="guide-nav" aria-label="Guide">
+      <a href="about.html">About</a>
+      <a href="bestiary.html">Bestiary</a>
+      <a href="features.html">Features</a>
+      <a href="strategies.html">Strategy</a>
+    </nav>
+  </header>
+  <p class="shut">
+    <a href="index.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>You close the journal and return to the tower</a>
+  </p>
+
+  <main>
+    <h1>Timeline</h1>
+    <p class="lead">I used conversational programming to build this game—specifically, Claude Desktop. These were the changes that mattered most—there were many hundreds of prompts—and why I made them.</p>
+
+    <ol class="timeline">
+      <li class="event" style="--i:1">
+        <canvas class="sprite" data-sprite="knight" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 3</p>
+          <h2>The first version</h2>
+          <p>Seven heroes, nine monsters, random floors, trapped coffers and a monk who sells healing. It was small, but you could play it on the first day. Well done, Claude!</p>
+        </div>
+      </li>
+      <li class="event" style="--i:2">
+        <canvas class="sprite" data-sprite="chest" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 3</p>
+          <h2>Save slots</h2>
+          <p>The first version kept only one saved game. By that evening there were three slots, and later a fourth, so a bad decision doesn't have to end the climb.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:3">
+        <canvas class="sprite" data-sprite="floortrap" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 7</p>
+          <h2>Traps and music</h2>
+          <p>I hid traps in the floors, so that even walking is a risk. The music is written in code and played live, with no sound files. I eventually added four different options for background music.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:4">
+        <canvas class="sprite" data-sprite="troll" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 7</p>
+          <h2>Sixty(ish) more monsters</h2>
+          <p>The cast went from 10 to 71. Each floor got a guard you must beat to climb, and a keeper you may leave alone. Eventually we landed at 82 monsters, and added seven Devas (celestial spirits who help you in combat) to even out the difficulty of the game. I rewrote the descriptions for each of the monsters. Bringing the funny was my contribution, but Claude helped me know which IP (intellectual property) was protected.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:5">
+        <canvas class="sprite" data-sprite="lich" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 7</p>
+          <h2>An ending</h2>
+          <p>Until now, the tower went up forever. I added a penthouse, with Drumpf the Lich on floor 30, so there was something to win.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:6">
+        <canvas class="sprite" data-sprite="fountain" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 8</p>
+          <h2>Altars and fountains</h2>
+          <p>Pray or drink, and take your chances. They give you a decision to make between fights.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:7">
+        <canvas class="sprite" data-sprite="prisoner" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 9</p>
+          <h2>Prisoners and statues</h2>
+          <p>Free a prisoner, and you may gain a blessing or lose your purse. The golden statues talk at length and say nothing.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:8">
+        <canvas class="sprite" data-sprite="paladin" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 9</p>
+          <h2>Fair starts</h2>
+          <p>Every hero now begins with the same number of points. Re-rolling moves them around, so nobody wins or loses on the first screen.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:9">
+        <canvas class="sprite" data-sprite="cobweb" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 9</p>
+          <h2>Cobwebs</h2>
+          <p>In the afternoon they were only decoration. By night you could search them, and half of them held something good.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:10">
+        <canvas class="sprite" data-sprite="cockatrice" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 9</p>
+          <h2>A real cast</h2>
+          <p>The monsters became people from Drumpf's circle. Who they are decides what they look like and how they behave.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:11">
+        <canvas class="sprite" data-sprite="trumpcard" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 9</p>
+          <h2>The Trump Card</h2>
+          <p>Cheat death once, because the rules don't apply to you. It began as a plain button, and two days later it was a playing card.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:12">
+        <canvas class="sprite" data-sprite="thief" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 10</p>
+          <h2>Beta, and phones</h2>
+          <p>I added arrow buttons for touch screens. They took four versions in one day to get right.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:13">
+        <canvas class="sprite" data-sprite="chains" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 17</p>
+          <h2>Online</h2>
+          <p>The game went up on the web, behind a password, while I kept working on it.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:14">
+        <canvas class="sprite" data-sprite="minotaur" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 26</p>
+          <h2>Fights that make you think</h2>
+          <p>Monsters now warn you before a heavy blow, and each has a weakness to find. You can brace, outwit them or run, so mashing "Fight" no longer wins.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:15">
+        <canvas class="sprite" data-sprite="stairs" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 26</p>
+          <h2>A longer last fight</h2>
+          <p>Drumpf's fight got three stages, each with its own trick. You also rest on the stairs between floors, so you can live long enough to reach him.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:16">
+        <canvas class="sprite" data-sprite="medusa" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 29</p>
+          <h2>A special attack for everyone</h2>
+          <p>Every monster got one of its own. There are only four types to learn, so you can work out a monster you have never met.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:17">
+        <canvas class="sprite" data-sprite="owlbear" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 29</p>
+          <h2>The guide</h2>
+          <p>Four pages, written like a player's manual. The Bestiary builds itself from the game's own files, so it never goes out of date.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:18">
+        <canvas class="sprite" data-sprite="fallen" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 31</p>
+          <h2>Twenty-nine journals</h2>
+          <p>A fallen adventurer on every floor, each with a page to read. Together they tell a true history as a medieval tale.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:19">
+        <canvas class="sprite" data-sprite="pendant" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">December 31</p>
+          <h2>The silver pendant</h2>
+          <p>Once on each floor, it summons a Deva: an angel with a very large mace. In a tower this unfriendly, somebody had to be on your side.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:20">
+        <canvas class="sprite" data-sprite="hoard" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">January 1</p>
+          <h2>Relics</h2>
+          <p>Rare things the fallen left behind. I had the computer play fight after fight to find the ones that were too strong.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:21">
+        <canvas class="sprite" data-sprite="cleric" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">January 1</p>
+          <h2>In real life</h2>
+          <p>Every journal now has an #IRL button, which shows what really happened and where to read more.</p>
+        </div>
+      </li>
+      <li class="event" style="--i:22">
+        <canvas class="sprite" data-sprite="argus" width="128" height="128" aria-hidden="true"></canvas>
+        <div>
+          <p class="when">January 1</p>
+          <h2>Names of our own</h2>
+          <p>Eight monsters had names from other people's games and books. I renamed them, redrew three, and thanked everybody I borrowed from.</p>
+        </div>
+      </li>
+    </ol>
+  </main>
+
+  <footer class="credit">
+    <a class="credit-link" href="https://randalseanharrison.com" target="_blank" rel="noopener" title="randalseanharrison.com (opens in a new tab)">
+      <img src="img/portrait.jpg" width="45" height="45" alt="Portrait of the creator: visit randalseanharrison.com">
+    </a>
+    <span>Copyright <span id="copyright-year">2026</span></span>
+  </footer>
+
+  <script src="js/sprites.js?v=37"></script>
+  <script src="js/guide.js?v=8"></script>
+</body>
+</html>

@@ -893,6 +893,12 @@ const SPRITES = {
     '..R..d..d..d.R..', '..R..........R..', '..R.s..s..s..R..', '..R.d..d..d..R..',
     '..R..........R..', '..RRRRRRRRRRRR..', '................', '................'
   ],
+  trumpcard: [   // the Trump Card, for the Timeline (change-log.html)
+    '..yyyyyyyyyyyy..', '..ywwwwwwwwwwy..', '..yRwwwwwwwwwy..', '..ywkkkkkkkkwy..',
+    '..ywkkyyyyykwy..', '..ywkyyyyyykwy..', '..ywkyoooookwy..', '..ywkkokokokwy..',
+    '..ywkkoooookwy..', '..ywkkowkwokwy..', '..ywkkkoookkwy..', '..ywkUUwrwUUwy..',
+    '..ywUUUwrwUUwy..', '..ywwwwwwwwwwy..', '..ywwwwwwwwwRy..', '..yyyyyyyyyyyy..'
+  ],
   stairs: [
     'dddddddddddddddd', 'dkkkkkkkkkkkkkkd', 'dsssssssssssssdd', 'dkdddddddddddddd',
     'dkkkksssssssssdd', 'dkkkkddddddddddd', 'dkkkkkkssssssssd', 'dkkkkkkddddddddd',
