@@ -250,7 +250,7 @@ const Game = {
 
   onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Enter' && $(e.target).is('.journal a')) return;   // let the link work
+    if (e.key === 'Enter' && $(e.target).is('.journal a, #irl a')) return;   // let the link work
     if ($(e.target).is('#hero-name')) {        // typing a name: letters aren't shortcuts
       if (e.key === 'Enter' && !e.repeat && !(e.originalEvent || e).isComposing) { e.preventDefault(); this.accept(); }
       if (e.key === 'Escape') e.target.blur();
@@ -273,6 +273,11 @@ const Game = {
         const stat = STATS[Number(key) - 1];
         if (once && stat) modal.choose(stat[0]);
         return;
+      }
+      if (modal.irl && once && key === 'i') return UI.irl();             // the real story, over a journal
+      if (modal.irl && UI.irlOpen()) {                                   // while it's open, it gets the keys
+        if (once && (key === 'enter' || key === 'escape')) return UI.irl();
+        if (key === 'arrowup' || key === 'arrowdown') return $('#irl-story')[0].scrollBy(0, key === 'arrowup' ? -70 : 70);
       }
       if (modal.sheet && (key === 'arrowup' || key === 'arrowdown')) modal.sheet.scrollBy(0, key === 'arrowup' ? -70 : 70);   // a long journal
       if (modal.turn && (key === 'arrowleft' || key === 'arrowright')) return modal.turn(key === 'arrowleft' ? -1 : 1);   // your collected journals
@@ -414,6 +419,7 @@ $(function () {
   $('#btn-arrow').on('click', function () { this.blur(); Relics.shoot(); });
   $('#btn-bread').on('click', function () { this.blur(); Relics.eat(); });
   $('#btn-pages').on('click', function () { this.blur(); Fallen.open(); });
+  $('#irl-link, #irl-close, #irl-x').on('click', function () { this.blur(); UI.irl(); });
   $('[data-turn]').on('click', function () { this.blur(); if (state.modal && state.modal.turn) state.modal.turn(Number(this.dataset.turn)); });
   $('#btn-save').on('click', function () { this.blur(); Slots.open('save'); });
   Slots.init();

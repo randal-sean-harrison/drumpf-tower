@@ -408,6 +408,26 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
 .relic .btn { margin-top: 8px; }
 .relic.spent { opacity: .5; }
 #btn-arrow, #btn-bread { color: #f2c14e; }
+/* #IRL: the link at the bottom right of a journal, and the card it lays over it. The card is
+   plainly from another century: white paper and ordinary modern type. */
+#modal .modal-box.reading { position: relative; }
+#irl-link { position: absolute; right: 24px; bottom: 26px; padding: 4px 2px; border: 0; background: none; color: var(--accent); font: inherit; letter-spacing: 1.5px; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+#irl-link:hover, #irl-link:focus-visible { color: #f2c14e; }
+#irl { position: absolute; left: 50%; top: 50%; z-index: 2; display: flex; flex-direction: column; width: min(620px, calc(100vw - 32px)); max-height: 88vh; padding: 26px 30px 20px; background: #f7f6f2; color: #1d1d20; border-radius: 4px; box-shadow: 0 18px 50px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .25); text-align: left; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; word-spacing: 0; transform: translate(calc(-50% + 90px), calc(-50% + 26px)); animation: irl .22s ease-out; }
+@keyframes irl { from { opacity: 0; transform: translate(calc(-50% + 90px), calc(-50% + 46px)); } }
+#irl-story { min-height: 0; overflow-y: auto; }
+#irl .irl-when { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #b3261e; }
+#irl h3 { margin: 2px 0 12px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; color: #1d1d20; }
+#irl p + p { margin-top: 12px; }
+#irl .irl-sources { margin-top: 16px; padding-top: 12px; border-top: 1px solid #d6d3ca; font-size: 14px; color: #5c5a55; }
+#irl a { color: #14549c; text-underline-offset: 2px; }
+#irl-close { align-self: flex-end; flex: none; margin-top: 14px; padding: 7px 14px; border: 1px solid #1d1d20; border-radius: 3px; background: #1d1d20; color: #fff; font: 600 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; cursor: pointer; }
+#irl-x { position: absolute; top: 10px; right: 12px; z-index: 1; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 3px; background: none; color: #5c5a55; font: 28px/1 Arial, sans-serif; cursor: pointer; }
+#irl-x:hover, #irl-x:focus-visible { background: #e6e3da; color: #b3261e; }
+#irl h3, #irl .irl-when { padding-right: 34px; }
+#irl-close:hover { background: #b3261e; border-color: #b3261e; }
+#irl.hidden, #irl-link.hidden { display: none; }
+@media (prefers-reduced-motion: reduce) { #irl { animation: none; } }
 #page-count { align-self: center; min-width: 5em; font-size: var(--font-sm); color: #aaa5b5; }     /* 3 of 12 */
 
 /* Merchant: one row per service: what it is, how much, and the buy button. */
@@ -526,6 +546,9 @@ p.warn { color: var(--accent) !important; }      /* a big attack is coming */
   .modal-box.wide { padding: 14px; max-height: 94vh; overflow-y: auto; }
   #modal .modal-box.reading { padding: 12px; gap: 12px; }
   .fallen-sight { gap: 12px; font-size: 17px; }
+  #irl-link { position: static; align-self: flex-end; margin-top: -4px; }
+  #irl { max-height: 84vh; padding: 18px 18px 14px; font-size: 16px; transform: translate(calc(-50% + 6px), calc(-50% + 12px)); }
+  #irl h3 { font-size: 22px; }
   .sheet { padding: 14px 16px; font-size: 19px; }
   .sheet strong { font-size: 27px; }
   #screen-combat, #screen-dead, #screen-victory { --font-sm: 15px; --font: 18px; --font-h: 30px; }

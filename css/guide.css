@@ -59,6 +59,9 @@ body.guide {
 .door:hover { border-color: var(--accent); }
 .door strong { color: var(--accent); font-weight: 400; font-size: 32px; line-height: 1.1; }
 
+/* About: the license credit, whose long links must wrap on a phone. */
+.license { overflow-wrap: anywhere; }
+
 /* Strategies: long reading, in one column. */
 .contents { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 22px 0 8px; }
 .contents a, .guide section a { color: var(--accent); text-underline-offset: 4px; }

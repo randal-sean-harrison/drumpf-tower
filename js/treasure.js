@@ -37,7 +37,7 @@ const PURSE_SMELLS = {
    "Warm bread with a hint of cinnamon.",
    "Honey cakes fresh from the abbey oven.",
    "Orange peel and cloves. Someone spends Yule in style.",
-   "The cedar chest where a hobbit keeps his good waistcoats.",
+   "The cedar chest where a halfling keeps his good waistcoats.",
    "Garlic butter sizzling in a tavern skillet.",
    "Peppermint strong enough to wake the dead.",
    "Roast apples stuffed with brown sugar and a generous splash of brandy.",

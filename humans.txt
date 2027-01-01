@@ -7,12 +7,19 @@ Site: https://randalseanharrison.com
 /* AI */
 This game was built with the help of AI: Claude, by Anthropic (https://www.anthropic.com),
 used through Claude Code. Claude helped with the code, pixel art, sound, music and
-writing, under Randal's direction.
+writing, under Randal Harrison's direction.
 
 /* THANKS */
 jQuery: https://jquery.com
-Google Fonts: Pirata One, Press Start 2P and Germania One
-"Dies irae": the 13th-century chant behind the battle music
+Google Fonts: Pirata One and Press Start 2P
+"Dies irae": the 13th-century chant sung by the drowned choir
+Neko Case: the Fox Confessor comes from her album "Fox Confessor Brings the Flood"
+The Terminator (1984): the Purple Worm's speech
+AC/DC: the Rakshasa's dirty deeds
+
+/* LICENSE */
+This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd.
+The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 /* SITE */
 Name: Drumpf Tower

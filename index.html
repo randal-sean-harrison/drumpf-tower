@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Drumpf Tower</title>
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=54">
+  <link rel="stylesheet" href="css/style.css?v=56">
 </head>
 <body>
 
@@ -255,29 +255,37 @@
         <button id="modal-yes" class="btn primary"></button>
         <button id="modal-no" class="btn"></button>
       </div>
+      <button id="irl-link" class="hidden" title="What this is really about [I]">#IRL</button>   <!-- journals only -->
     </div>
+    <!-- In real life: the true story behind a journal, laid over it (irl.js, UI.irl). -->
+    <aside id="irl" class="hidden" role="dialog" aria-label="In real life">
+      <button id="irl-x" aria-label="Close" title="Close">&times;</button>
+      <div id="irl-story"></div>
+      <button id="irl-close">Close</button>
+    </aside>
   </div>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="js/state.js?v=31"></script>
-  <script src="js/sprites.js?v=34"></script>
+  <script src="js/sprites.js?v=36"></script>
   <script src="js/classes.js?v=5"></script>
   <script src="js/map.js?v=19"></script>
   <script src="js/player.js?v=11"></script>
-  <script src="js/ui.js?v=35"></script>
-  <script src="js/save.js?v=7"></script>
+  <script src="js/ui.js?v=38"></script>
+  <script src="js/save.js?v=8"></script>
   <script src="js/slots.js?v=6"></script>
   <script src="js/sound.js?v=9"></script>
   <script src="js/music.js?v=9"></script>
-  <script src="js/treasure.js?v=26"></script>
+  <script src="js/treasure.js?v=27"></script>
   <script src="js/floortraps.js?v=7"></script>
   <script src="js/cobwebs.js?v=12"></script>
   <script src="js/shrines.js?v=26"></script>
   <script src="js/prisoners.js?v=17"></script>
   <script src="js/statues.js?v=7"></script>
   <script src="js/journals.js?v=12"></script>
+  <script src="js/irl.js?v=3"></script>
   <script src="js/relics.js?v=3"></script>
-  <script src="js/monsters.js?v=132"></script>
+  <script src="js/monsters.js?v=137"></script>
   <script src="js/specials.js?v=3"></script>
   <script src="js/combat.js?v=12"></script>
   <script src="js/penthouse.js?v=9"></script>
@@ -286,6 +294,6 @@
   <script src="js/spells.js?v=6"></script>
   <script src="js/abilities.js?v=8"></script>
   <script src="js/shop.js?v=6"></script>
-  <script src="js/main.js?v=37"></script>
+  <script src="js/main.js?v=39"></script>
 </body>
 </html>

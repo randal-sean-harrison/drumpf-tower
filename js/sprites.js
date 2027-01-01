@@ -332,7 +332,7 @@ const SPRITES = {
     '...bbbbbbbbbb...', '..bb.BBBBBBb.bb.', '..f..BBBBBBB..f.', '.....BBBBBBB....',
     '.....bb...bb....', '.....bb...bbnnn.', '....bbb..bbb...n', '..............n.'
   ],
-  fallenking: [   // the Ringwraith: a faded king, crown askew, dripping a little
+  fallenking: [   // the Fallen King: a faded king, crown askew, dripping a little
     '................', '....y.yy.y......', '....yyyyyy......', '....ssssss......',
     '...Bsrssrs......', '...BssssssB.....', '...B.skks.B.....', '......ss..B.....',
     '...eeeeeeee.....', '..eeePyyPeee....', '..ee.PPPP.ee....', '.ss.PPPPPP.ssy..',
@@ -717,11 +717,11 @@ const SPRITES = {
     '..RyRRuuuuRRyR..', '..RyRuuyyuuRyR..', '..RyRRuuuuRRyR..', '..RyyyyyyyyyyR..',
     '..RRRRRRRRRRRRR.', '...RRRRRRRRRRRRR', '....l.l.l.l.l.l.', '................'
   ],
-  displacerbeast: [
-    '.y..........y...', 'yPy........yPy..', '.P..........P...', '.PP........PP...',
-    '..PP......PP....', '.U.UPP..PPP.....', '.UUUUPPPP......U', 'UgUUgUUUUUUUU.UU',
-    'UUUUUUUUUUUUUUU.', 'UkwkUUUUUUUUUUU.', '.UUUUUUUUUUUUU..', '....UUUUUUUUUU..',
-    '....UU.UU.UU.UU.', '....UU.UU.UU.UU.', '....U..U..U..U..', '...UU.UU.UU.UU..'
+  flickercat: [   // a panther, its back half flickering away
+    '................', '................', '.............ee.', '.ee..ee........e',
+    '.eeeeee.........', 'eeeeeeeeeeee...e', 'eykeekyedeed.ee.', 'eeenneeeeedeed..',
+    'ewwkkwwedeed.ee.', '.wkrrkweedeede..', '..wwww.eeeee.ee.', '.....eee....ee.e',
+    '....ee.ee..e..e.', '....ee..ee.ee..e', '...eee..ee.e..e.', '................'
   ],
   werewolf: [
     '....d......d....', '....dd....dd....', '....dddddddd....', '....ddyddydd....',
@@ -741,11 +741,11 @@ const SPRITES = {
     '.e.wwwwww...ww..', '.e.wddddw..ww...', '...wrrrrw.wk....', '.e.wddddw..e....',
     '...wrrrrw.......', '...wddddw.e.....', '...wwwwww.......', '....dd....dd....'
   ],
-  beholder: [
-    '..w...w..w...w..', '.wkw.wkwwkw.wkw.', '..c...c..c...c..', 'w..c..c..c..c..w',
-    'kw..cccccccc..wk', '.c.cccccccccc.c.', '..ccccwwwwcccc..', '..cccwwRRwwccc..',
-    '.ccccwRkkRwcccc.', '.ccccwRkkRwcccc.', '.ccccwwRRwwcccc.', '..ccccwwwwcccc..',
-    '..ckwkwkwkwkwc..', '...ckrrrrrrkc...', '....cccccccc....', '......cccc......'
+  argus: [   // a giant with eyes all over him
+    '.....bbbbbb.....', '...bbbbbbbbbb...', '..bbbwwbbwwbbb..', '..bbbwkbbkwbbb..',
+    '..wwbbbbbbbbww..', '..wkbbbwwbbbkw..', '..bbbbbwkbbbbb..', '..bwwbbbbbbwwb..',
+    '..bwkbbbbbbkwb..', '...bbbbbbbbbb...', '...bbBkkkkBbb...', '....BBBBBBBB....',
+    '.bbbbbbbbbbbbbb.', 'bwwbbwwbbwwbbwwb', 'bwkbbwkbbkwbbkwb', 'bbbbbbbbbbbbbbbb'
   ],
   foxconfessor: [
     '..o..........o..', '..oo........oo..', '..ono......ono..', '..oooooooooooo..',
@@ -765,11 +765,11 @@ const SPRITES = {
     '..P.fkkkkkkf.P..', '....fwkwwkwf....', '....fkrrrrkf....', '....fkrrrrkf....',
     '....fwkwwkwf....', '.....ffffff.....', '.....n.nn.n.....', '....n..n...n....'
   ],
-  mindflayer: [
-    '................', '.....pppppp.....', '....pppppppp....', '...pppppppppp...',
-    '...pppppppppp...', '...pwwppppwwp...', '...pppppppppp...', 'R...pppppppp...R',
-    'RR.pPpPppPpPp.RR', 'RRRp.Pp..pP.pRRR', 'RRRp.P.pp.P.pRRR', '.RRRPR.pp.RPRRR.',
-    '.RRRRRRPPRRRRRR.', '..RRRRRyyRRRRR..', '..RRRRRRRRRRRR..', '.RRRRRRRRRRRRRR.'
+  mindleech: [   // fanged and slithering, feelers up
+    '.y...y..........', '..R.R...........', '..RRRR..........', '.RRRRRR.........',
+    '.RyRRyR.........', '.RRRRRRR........', '.kkkkkRR........', '.wkwkwRRR.......',
+    '.kkkkkRRR....RR.', '..RRRRRRRR..RRRR', '...RrRRrRRRRRrRR', '...RRRrRRRrRRRRR',
+    '..RRrRRRrRRRrRR.', '.RRRRRRRRRRRRR..', '.nRnnRnnRnnRnn..', '..nnnnnnnnnnn...'
   ],
   demilich: [
     '....p......p....', '.....wwwwww.....', '...wwwwwwwwww...', '..wwwwwwwwwwww..',

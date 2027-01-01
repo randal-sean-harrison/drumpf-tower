@@ -9,6 +9,17 @@
 
 const SAVE_KEYS = ['drumpfTower.save', 'drumpfTower.save2', 'drumpfTower.save3', 'drumpfTower.save4'];
 const SAVE_VERSION = 1;
+// Monsters renamed since some games were saved: old name -> new. (Saves know them by name.)
+const RENAMED = {
+  'Beholder': 'Argus',
+  'Mind Flayer': 'Mind Leech',
+  'Displacer Beast': 'Flicker Cat',
+  'Kenku': 'Cloaked Crow',
+  'Bullywug': 'Bog Bellower',
+  'Demilich': 'Whispering Skull',
+  'Vargouille': 'Talking Head',
+  'Ringwraith': 'Fallen King'
+};
 const SAVED_FIELDS = ['player', 'level', 'depth', 'log', 'steps', 'safeSteps'];
 
 const Save = {
@@ -57,10 +68,21 @@ const Save = {
     resetState();
     SAVED_FIELDS.forEach(key => { state[key] = data[key]; });
     state.slot = slot;
+    this.rename();
     if (!state.level.fallen && !Penthouse.is()) GameMap.placeFallen(state.level);   // a floor saved before there were journals
     GameMap.snapCamera();
     UI.showScreen('explore');
     UI.updateHud();
     UI.log('Your adventure resumes.');
+  },
+
+  // Bring an older save's monsters up to date: those in lairs, and the weaknesses you've learned.
+  rename() {
+    (state.level.lairs || []).forEach(lair => { lair.name = RENAMED[lair.name] || lair.name; });
+    const known = state.player.known || {};
+    Object.keys(known).filter(name => RENAMED[name]).forEach(name => {
+      known[RENAMED[name]] = known[name];
+      delete known[name];
+    });
   }
 };

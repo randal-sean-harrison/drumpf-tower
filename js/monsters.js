@@ -134,7 +134,7 @@ const MONSTERS = [
     hint: "It always apologizes first. Brace while it does.",
   },
   {
-    name: "Kenku",
+    name: "Cloaked Crow",
     latin: "Marcus meadowsicus",
     description:
       "A crow in a cloak, with no voice of its own. It tells whoever is at the door exactly what they just said.",
@@ -378,7 +378,7 @@ const MONSTERS = [
     hint: "Drilled for debate, helpless at riddles.",
   },
   {
-    name: "Bullywug",
+    name: "Bog Bellower",
     latin: "Alexicus madmanicus jonesicus",
     description:
       "An enormous frog man, swollen purple with fury. His croaking wakes the swamps against intruders, and if that don't work, he has a spear!",
@@ -431,10 +431,10 @@ const MONSTERS = [
     hint: "Halfway through a change, it has no guard at all.",
   },
   {
-    name: "Ringwraith",
+    name: "Fallen King",
     latin: "Rudicus giulianicus",
     description:
-      "Once a great king, now neither living nor dead. Drumpf the deceiver offered him a ring of power, and he fell into darkness.",
+      "Once a great king, now a dripping shadow of one. Drumpf offered him a ring of gold, and he fell for it.",
     sprite: "fallenking",
     floor: 7,
     headliner: true,
@@ -559,11 +559,11 @@ const MONSTERS = [
     hint: "Old, dry and very well polished wood.",
   },
   {
-    name: "Displacer Beast",
+    name: "Flicker Cat",
     latin: "Laurenicus boeberticus",
     description:
-      "A six-legged predator. Gives new meaning to \"catty.\" You strike... and hit nothing! It's never where it's supposed to be.",
-    sprite: "displacerbeast",
+      "A silent predator. Gives new meaning to \"catty.\" You strike... and hit nothing! It's never where it's supposed to be.",
+    sprite: "flickercat",
     floor: 9,
     hp: 56,
     attack: 8,
@@ -1006,17 +1006,17 @@ const MONSTERS = [
     hint: "It prefers the dark for a reason.",
   },
   {
-    name: "Beholder",
+    name: "Argus",
     latin: "Laurenicus loomericus",
     description:
-      "Eleven eyes, and every one of them sees a traitor. One look from the right one, and you were never here.",
-    sprite: "beholder",
+      "A hundred eyes, and every one of them sees a traitor. One look from the right one, and you were never here.",
+    sprite: "argus",
     floor: 19,
     hp: 114,
     attack: 13,
     intro: "turns every one of its eyes on you.",
     special: "stone",
-    tell: "narrows its great eye and looks you up on its list...",
+    tell: "narrows all hundred of its eyes, looking you up and down...",
     blow: "finds you disloyal, and looks at you with the wrong eye",
     weak: "wits",
     hint: "It cannot watch everyone at once. Give it another name.",
@@ -1180,10 +1180,10 @@ const MONSTERS = [
 
   /* ---- ACT 5: THE EXECUTIVE SUITES (floors 24-29) ---- */
   {
-    name: "Vargouille",
+    name: "Talking Head",
     latin: "Seanicus hanniticus",
     description:
-      "A talking head on bat's wings. It shrieks of doom until you cannot move. Its kiss will have your own head off, shrieking with the rest.",
+      "A talking head on bat's wings. It shrieks of doom until you cannot move. Listen too long and you'll have your own head off, shrieking with the rest.",
     sprite: "vargouille",
     floor: 23,
     hp: 108,
@@ -1264,17 +1264,17 @@ const MONSTERS = [
     hint: "Once the big reveal is over, there is not much left to stand behind.",
   },
   {
-    name: "Mind Flayer",
+    name: "Mind Leech",
     latin: "Ruperticus murdochicus",
     description:
-      "A tentacled tyrant that rules by devouring minds. It never raises its voice—it has your mouth for that.",
-    sprite: "mindflayer",
+      "A slithering tyrant that rules by devouring minds. It never raises its voice—it has your mouth for that.",
+    sprite: "mindleech",
     floor: 25,
     hp: 152,
     attack: 16,
     intro: "considers you as one considers a menu.",
     special: "grab",
-    tell: "uncurls its tentacles, one for each ear and two to spare...",
+    tell: "uncurls its feelers, one for each ear and two to spare...",
     blow: "settles on your head and tells you what you think",
     weak: "fire",
     hint: "It has lived in the dark a very long time. It does not care for light.",
@@ -1351,10 +1351,10 @@ const MONSTERS = [
     hint: "It breaks things first, then has to stop and put them back.",
   },
   {
-    name: "Demilich",
+    name: "Whispering Skull",
     latin: "Roylicus toxiclicus cohnicus",
     description:
-      "What's left of a lich that has lived too long, it serves Drumpf unending. Body crumbled to a floating skull with gems for teeth. Its howl can kill you outright, as it traps your soul in the gems.",
+      "What's left of a lich that has lived too long, it serves Drumpf unending. Body crumbled to a floating skull with gems for teeth. Its whisper can kill you outright.",
     sprite: "demilich",
     floor: 27,
     hp: 162,
@@ -1363,7 +1363,7 @@ const MONSTERS = [
     intro: "rolls off its shelf, grinning.",
     special: "drain",
     tell: "opens its jaws, and every candle leans toward it...",
-    blow: "howls, and your soul catches in its teeth",
+    blow: "whispers softly as your soul catches in its teeth",
     weak: "wits",
     hint: "Tell it you are sorry. It has no idea what to do with that.",
   },

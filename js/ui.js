@@ -135,7 +135,7 @@ const UI = {
   prompt(text, yesLabel, noLabel, onYes, onNo) {
     state.modal = { onYes, onNo, alert: !!onYes && !onNo };   // an alert only has one way out
     queueMicrotask(() => this.showHud());
-    $('#modal-wheel, #modal-choices, .pager').addClass('hidden');
+    $('#modal-wheel, #modal-choices, .pager, #irl-link, #irl').addClass('hidden');
     $('.modal-box').removeClass('wide reading relics');
     $('#modal-text').text(text);
     $('#modal-yes').text(yesLabel).toggleClass('hidden', !onYes);
@@ -146,7 +146,9 @@ const UI = {
   // A fallen adventurer's journal (journals.js): their picture and what you see, then the page
   // itself. A long one scrolls (arrow keys too). Enter or Escape closes it.
   // book: when it's one of your collected pages: { floor, at, of, turn(step) } to leaf through them.
-  journal({ title, year, sight, page }, sprite, book) {
+  // #IRL, at the bottom right, lays the real story over it (irl.js).
+  journal(entry, sprite, book) {
+    const { title, year, sight, page } = entry, floor = JOURNALS.indexOf(entry) + 1;
     const close = () => {};
     this.prompt('', book ? 'Close [Enter]' : 'Close the journal [Enter]', '', close, null);
     Object.assign(state.modal, { enter: true, noY: true, onNo: close });
@@ -156,6 +158,10 @@ const UI = {
     $('.fallen-sight > span').text(sight);
     drawPortrait($('.fallen-sight canvas')[0], sprite);
     state.modal.sheet = $('.sheet')[0];
+    if (IRL[floor - 1]) {
+      state.modal.irl = floor;
+      $('#irl-link').removeClass('hidden');
+    }
     if (!book) return;
     state.modal.turn = book.turn;
     $('.pager').removeClass('hidden');
@@ -163,6 +169,18 @@ const UI = {
     $('[data-turn="-1"]').prop('disabled', book.at === 1);
     $('[data-turn="1"]').prop('disabled', book.at === book.of);
   },
+
+  // What the journal is really about: a second card, laid over the first and a little to one side. Ask
+  // again (or Enter, Escape) and it goes, leaving the journal as it was.
+  irl() {
+    if (!state.modal || !state.modal.irl) return;
+    if (this.irlOpen()) return $('#irl').addClass('hidden');
+    const { when, title, text, sources } = IRL[state.modal.irl - 1];
+    $('#irl-story').html(`<p class="irl-when">In real life, ${when}</p><h3>${title}</h3>${text.map(p => `<p>${p}</p>`).join('')}` +
+      `<p class="irl-sources">Sources: ${sources.map(([who, link]) => `<a href="${link}" target="_blank" rel="noopener">${who}</a>`).join(' &middot; ')}</p>`).scrollTop(0);
+    $('#irl').removeClass('hidden');
+  },
+  irlOpen() { return !$('#irl').hasClass('hidden'); },
 
   // A relic turns up (relics.js): its picture, then the words.
   relic(sprite, text, yesLabel, noLabel, onYes, onNo) {
