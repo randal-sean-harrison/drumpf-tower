@@ -120,6 +120,12 @@ const Game = {
     return ` ${left} ${left === 1 ? 'coffer remains. Clear it' : 'coffers remain. Clear them'} for ${Treasure.clearBonus(state.depth)} gold.`;
   },
 
+  // And if you'd be leaving without this floor's page of the story.
+  journalReminder() {
+    if (!state.level.fallen || !Fallen.journal() || Fallen.pages().includes(state.depth)) return '';
+    return ' Somewhere on this floor, a fallen adventurer’s journal lies unread.';
+  },
+
   step(dx, dy) {
     const now = performance.now();
     if (now - state.lastMove < CONFIG.MOVE_DELAY) return;
@@ -155,8 +161,8 @@ const Game = {
     if (tile === TILES.STAIRS) {
       const top = Penthouse.is(state.depth + 1);
       return UI.prompt(top
-        ? `A golden staircase glides upward all by itself, by some lazy enchantment, to a sign: PENTHOUSE, FLOOR 68. (It is floor ${CONFIG.PENTHOUSE}.)${this.chestReminder()} Ride it up to face Drumpf?`
-        : `A stairwell stretches up into the dark.${this.chestReminder()} Go higher?`,
+        ? `A golden staircase glides upward all by itself, by some lazy enchantment, to a sign: PENTHOUSE, FLOOR 68. (It is floor ${CONFIG.PENTHOUSE}.)${this.chestReminder()}${this.journalReminder()} Ride it up to face Drumpf?`
+        : `A stairwell stretches up into the dark.${this.chestReminder()}${this.journalReminder()} Go higher?`,
         'Ascend [Y]', 'Stay [N]',
         () => this.descend(),
         () => UI.log('You decide this floor still has charm.'));
@@ -306,7 +312,7 @@ const Game = {
       return;
     }
     if (!once) return;
-    if (key === 'l' && (state.screen === 'intro' || state.screen === 'dead')) return Slots.open('load');
+    if (key === 'l' && state.screen === 'intro') return Slots.open('load');
     if (state.screen === 'intro' && key === 'm') return Sound.toggle();
     if (state.screen === 'intro' && key === 'enter') this.toCreation();
     else if (state.screen === 'create') {
@@ -329,7 +335,8 @@ const Game = {
         if (spell) Magic.cast(spell.id);
       }
       if (key === 'enter') Combat.leave();
-    } else if (state.screen === 'dead' && key === 'enter' && !state.player.trumped) this.trumpCard();
+    } else if (state.screen === 'dead' && key === 'escape') this.toTitle();
+    else if (state.screen === 'dead' && key === 'enter' && !state.player.trumped) this.trumpCard();
     else if ((state.screen === 'dead' || state.screen === 'victory') && key === 'enter') this.restart();
   },
 
@@ -423,7 +430,8 @@ $(function () {
   $('#trump-score').text(CONFIG.TRUMP_SCORE);
   $('.trump-face').each((n, face) => drawPortrait(face, 'lich'));   // on both sides of the Trump card
   $('#btn-begin').on('click', () => Game.toCreation());
-  $('#btn-load, #btn-dead-load').on('click', function () { this.blur(); Slots.open('load'); });
+  $('#btn-load').on('click', function () { this.blur(); Slots.open('load'); });
+  $('#btn-dead-quit').on('click', function () { this.blur(); if (!TrumpCard.playing) Game.toTitle(); });
   $('#btn-relics').on('click', function () { this.blur(); Relics.open(); });
   $('#modal-text').on('click', '[data-relic]', function () { Relics.use($(this).data('relic')); });
   $('#btn-arrow').on('click', function () { this.blur(); Relics.shoot(); });
@@ -458,6 +466,7 @@ $(function () {
   Music.init();
   $('#btn-voice').on('click', function () { this.blur(); Voice.toggle(); });
   Voice.init();
+  $('#message-log').on('animationend', 'p', function () { $(this).removeClass('fresh push'); });   // or it would play again after every fight
   $('#btn-quit').on('click', function () { this.blur(); Game.quit(); });
   $('#btn-continue').on('click', () => Combat.leave());
   $('#btn-restart').on('click', () => Game.restart());

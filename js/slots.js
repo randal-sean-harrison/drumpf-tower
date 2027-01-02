@@ -11,7 +11,7 @@ const Slots = {
     $('#slots-close').on('click', () => this.close());
   },
 
-  // mode: 'save' (from the dungeon) or 'load' (title and death screens).
+  // mode: 'save' (from the dungeon) or 'load' (title screen).
   open(mode) {
     if (state.modal) return;
     if (mode === 'save' && state.screen !== 'explore') return;

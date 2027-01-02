@@ -24,7 +24,7 @@ const UI = {
     state.screen = name;
     $('.screen').addClass('hidden');
     $(`#screen-${name}`).removeClass('hidden');
-    if (name === 'intro' || name === 'dead') this.refreshLoadButtons();
+    if (name === 'intro') this.refreshLoadButtons();
     if (name === 'explore') this.fitHud();
     Sound.update();
     Music.update();
@@ -57,16 +57,19 @@ const UI = {
 
   entry(e) { return $('<p>').addClass(e.kind || '').text(e.text); },
 
-  // Called on every frame of the map (Game.loop). The next waiting line slides in at the top, glowing,
-  // and the rest move down. One at a time, and never behind a popup, where you'd miss it.
+  // Called on every frame of the map (Game.loop). Whatever is waiting goes in at the top together, and
+  // gently pushes the older lines down. Never behind a popup, where you'd miss it.
   ink(time) {
     if (!this.inkwell || !this.inkwell.length || state.modal || time < this.inkDry) return;
-    this.inkDry = time + 260;                      // ms before another may follow
-    const $log = $('#message-log'), entry = this.inkwell.shift(), line = this.entry(entry).prependTo($log)[0];
-    Voice.say(entry.text);                         // only if the player has asked for it (voice.js)
-    const next = line.nextElementSibling, rule = next ? parseFloat(getComputedStyle(next).marginTop) + parseFloat(getComputedStyle(next).paddingTop) + next.clientTop : 0;
-    line.style.setProperty('--up', `${-Math.ceil(line.offsetHeight + rule)}px`);
-    line.classList.add('fresh');
+    this.inkDry = time + 400;                      // ms: one push finishes before the next
+    const $log = $('#message-log'), old = $log.children()[0];
+    const top = () => old.offsetTop + old.clientTop + parseFloat(getComputedStyle(old).paddingTop);   // where its words start
+    const before = old ? top() : 0;
+    for (const entry of this.inkwell.splice(0)) {
+      this.entry(entry).addClass('fresh').prependTo($log);
+      Voice.say(entry.text);                       // only if the player has asked for it (voice.js)
+    }
+    if (old) $log.children().first().addClass('push').css('--up', `${before - top()}px`);
     $log.children().slice(60).remove();
     if ($log[0].scrollTop) $log[0].scrollTo({ top: 0, behavior: 'smooth' });
   },
